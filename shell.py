@@ -9,7 +9,8 @@ from pathlib import Path
 PROFILE = """(version 1)(allow default)(deny network*)(deny file-write*)
 (allow file-write* (subpath (param "WORK")) (literal "/dev/null") (literal "/dev/tty") (subpath "/dev/fd"))
 (deny file-read* (subpath "/Users") (subpath "/Volumes"))
-(allow file-read* (subpath (param "WORK")))
+(deny file-read-data (subpath "/private/tmp"))
+(allow file-read* file-read-data (subpath (param "WORK")))
 (deny process-exec (subpath "/opt/homebrew") (subpath "/usr/local"))"""
 
 
@@ -29,6 +30,7 @@ def build(files: dict[str, str], work: Path) -> None:
 # Claude Code tells a model its working folder and its scratch folder. Both belonged to the asking step and are gone now.
 ASKED_IN = re.compile(r"(?:/private)?/var/folders/[^/\s\"']+/[^/\s\"']+/T/tmp[a-z0-9_]{8}(?![\w.])")
 SCRATCH = re.compile(r"/private/tmp/claude-\d+/[^/\s\"']+/[0-9a-f-]{36}/scratchpad")
+LIMIT = "ulimit -f 40960; "  # 20 MB a file, output included, so an endless command cannot fill the memory
 MKTEMP = 'mktemp() { command mktemp -p "$TMPDIR" "$@" }; '  # the Mac's own temp folder is locked here
 
 
@@ -42,14 +44,17 @@ def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, in
         build(files, work)
         command = SCRATCH.sub(str(temp), ASKED_IN.sub(str(work), command))
         env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(work), "TMPDIR": str(temp), "TMPPREFIX": str(temp / "zsh"), "LANG": "en_US.UTF-8"}
-        p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={top}", "-p", PROFILE, "/bin/zsh", "-f", "-c", MKTEMP + 'eval "$1"', "zsh", command],
-                             cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
-        try:
-            out, _ = p.communicate(timeout=seconds)
-            code = p.returncode
-        except subprocess.TimeoutExpired:
-            os.killpg(p.pid, signal.SIGKILL)
-            out, code = p.communicate()[0], 124
+        with tempfile.TemporaryFile() as printed:
+            p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={top}", "-p", PROFILE, "/bin/zsh", "-f", "-c", LIMIT + MKTEMP + 'eval "$1"', "zsh", command],
+                                 cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=printed, stderr=subprocess.STDOUT, start_new_session=True)
+            try:
+                code = p.wait(timeout=seconds)
+            except subprocess.TimeoutExpired:
+                os.killpg(p.pid, signal.SIGKILL)
+                p.wait()
+                code = 124
+            printed.seek(0)
+            out = printed.read()
         try:
             os.killpg(p.pid, signal.SIGKILL)  # anything the command left running
         except (ProcessLookupError, PermissionError):

@@ -41,3 +41,14 @@ def test_published_numbers_match_the_grades():
     for arm in ("none", "learned", "generic"):
         mine = [r for r in rows if r["notes"] == arm]
         assert len(mine) == 270 and res[arm]["passed"] == round(100 * sum(r["passed"] for r in mine) / 270, 1)
+
+
+def test_endless_output_is_cut_and_other_temp_files_are_closed(tmp_path):
+    out, _ = run("yes", FILES)
+    assert len(out) <= 21_000_000
+    secret = Path("/private/tmp/papercuts-secret")
+    secret.write_text("private")
+    try:
+        assert "private" not in run(f"cat {secret}", FILES)[0].splitlines()
+    finally:
+        secret.unlink()
