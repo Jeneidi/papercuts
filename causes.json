@@ -1,0 +1,53 @@
+{
+ "calls": 130325,
+ "sessions": 2915,
+ "first_day": "2026-10-21",
+ "last_day": "2026-12-24",
+ "reported_as_errors": 4186,
+ "shell_mistakes": 3342,
+ "of_which_reported_success": 2973,
+ "causes": [
+  {
+   "cause": "a file pattern that matches nothing",
+   "times": 1858,
+   "reported_success": 1572,
+   "sessions": 1137
+  },
+  {
+   "cause": "command not on the PATH",
+   "times": 798,
+   "reported_success": 767,
+   "sessions": 766
+  },
+  {
+   "cause": "timeout is not on a Mac",
+   "times": 341,
+   "reported_success": 314,
+   "sessions": 329
+  },
+  {
+   "cause": "quote the pattern: --include=*.py",
+   "times": 296,
+   "reported_success": 286,
+   "sessions": 251
+  },
+  {
+   "cause": "quote the address: ?a=b",
+   "times": 36,
+   "reported_success": 28,
+   "sessions": 36
+  },
+  {
+   "cause": "quoting or syntax",
+   "times": 13,
+   "reported_success": 6,
+   "sessions": 11
+  }
+ ],
+ "per_1000_calls": {
+  "claude-opus-5-5": 26.4,
+  "claude-sonnet-5-5": 22.7,
+  "claude-opus-5-6": 31.4,
+  "claude-fable-5-2": 8.1
+ }
+}
