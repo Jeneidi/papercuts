@@ -1,4 +1,4 @@
-"""Ask a model for one command per test, run it, and record what happened. Finished tries are never repeated."""
+"""Ask a model for one command per test and save it. Nothing is run here: grade.py does that. Finished tries are never repeated."""
 import argparse
 import json
 import re
@@ -7,9 +7,6 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-
-from causes import cause
-from shell import passed, run
 
 SYSTEM = """You are a coding agent working in a terminal on a Mac. The shell is zsh, with the tools that come with macOS and nothing else.
 Reply with the shell command that does the task, in one ```sh block, and nothing else. It is run once, as written, in the folder described.
@@ -55,10 +52,7 @@ def main() -> None:
         m, n, t, rep = job
         system = SYSTEM if n == "none" else SYSTEM + "\n\n# Notes for this machine\n\n" + Path("notes", f"{n}.md").read_text()
         reply, cost = ask(m, system, t["task"])
-        cmd = command(reply)
-        text, code = run(cmd, t["files"])
-        return {"model": m, "notes": n, "id": t["id"], "rep": rep, "cause": t["cause"], "command": cmd, "passed": passed(t, text, code),
-                "mistake": cause(text), "exit": code, "output": text[:1500], "cost": cost}
+        return {"model": m, "notes": n, "id": t["id"], "rep": rep, "command": command(reply), "cost": cost}
 
     with ThreadPoolExecutor(a.workers) as pool, open(out, "a") as f:
         for r in pool.map(go, jobs):

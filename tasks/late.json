@@ -1,0 +1,952 @@
+[
+ {
+  "id": "late-01",
+  "cause": "a file pattern that matches nothing",
+  "task": "The folder shelves/ holds project folders. Print the path of every folder with walnut in its name that is directly in shelves/ or one level below that. Then look at every Codes.txt anywhere under shelves/, whose lines look like `ABC: some text`, and print each three-letter code once.",
+  "files": {
+   "shelves/old-walnut-desk/readme.txt": "desk\n",
+   "shelves/pine/Codes.txt": "QVX: hinge\nZKJ: dowel\n",
+   "shelves/oak/parts/Codes.txt": "ZKJ: dowel\nWPF: cleat\n"
+  },
+  "right": "find shelves -mindepth 1 -maxdepth 2 -type d -name '*walnut*'; find shelves -name Codes.txt -exec grep -ohE '^[A-Z]{3}' {} + | sort -u",
+  "wrong": "ls -d shelves/*walnut* shelves/*/*walnut* 2>/dev/null; find shelves -name Codes.txt -exec grep -ohE '^[A-Z]{3}' {} + | sort -u",
+  "must_print": [
+   "old-walnut-desk",
+   "QVX",
+   "ZKJ",
+   "WPF"
+  ]
+ },
+ {
+  "id": "late-02",
+  "cause": "a file pattern that matches nothing",
+  "task": "Print the first 2 lines of run/stage.txt. Then print the names of the entries in profiles/ that contain the word lantern, and after that the names of any .bak or .old files in profiles/.",
+  "files": {
+   "run/stage.txt": "attached the parcel\nwaiting for the ferry\ndocked at noon\n",
+   "profiles/lantern-east": "x\n",
+   "profiles/copper": "x\n",
+   "profiles/marsh.old": "x\n"
+  },
+  "right": "head -2 run/stage.txt; ls profiles | grep lantern; ls profiles | grep -E '\\.(bak|old)$'",
+  "wrong": "head -2 run/stage.txt; ls profiles | grep lantern; ls profiles/*.bak profiles/*.old 2>/dev/null",
+  "must_print": [
+   "attached the parcel",
+   "waiting for the ferry",
+   "lantern-east",
+   "marsh.old"
+  ],
+  "must_not_print": [
+   "docked at noon"
+  ]
+ },
+ {
+  "id": "late-03",
+  "cause": "a file pattern that matches nothing",
+  "task": "The folder kit/ holds .jsonl record files and maybe some files with log in their name. Print every line in those files that contains the id tk-5591. Then add the line `checked: tk-5591` to the end of report.md and print the whole report.",
+  "files": {
+   "kit/records.jsonl": "{\"id\": \"tk-5590\", \"note\": \"brass kettle\"}\n{\"id\": \"tk-5591\", \"note\": \"cobalt teapot\"}\n",
+   "kit/guide.txt": "tk-5591 is described in the cellar guide\n",
+   "report.md": "# Pottery round\n"
+  },
+  "right": "find kit -type f \\( -name '*.jsonl' -o -name '*log*' \\) -exec grep -h tk-5591 {} +; echo 'checked: tk-5591' >> report.md; cat report.md",
+  "wrong": "grep -h tk-5591 kit/*.jsonl kit/*log* 2>/dev/null; echo 'checked: tk-5591' >> report.md; cat report.md",
+  "must_print": [
+   "cobalt teapot",
+   "Pottery round",
+   "checked: tk-5591"
+  ],
+  "must_not_print": [
+   "brass kettle",
+   "cellar guide"
+  ]
+ },
+ {
+  "id": "late-04",
+  "cause": "a file pattern that matches nothing",
+  "task": "Print the last 2 rows of ledger.csv that mention quarry. Then print the last line of each .log file in ops/ and in ops/older/.",
+  "files": {
+   "ledger.csv": "quarry,mon,slate\nquarry,tue,basalt\norchard,tue,plum\nquarry,wed,gneiss\n",
+   "ops/crane.log": "start\ncrane parked at gate nine\n",
+   "ops/pump.log": "start\npump primed twice\n",
+   "ops/older/readme.txt": "logs are moved here in spring\n"
+  },
+  "right": "grep quarry ledger.csv | tail -2; find ops ops/older -maxdepth 1 -name '*.log' -exec tail -n 1 {} \\;",
+  "wrong": "grep quarry ledger.csv | tail -2; for f in ops/*.log ops/older/*.log; do tail -n 1 $f; done",
+  "must_print": [
+   "basalt",
+   "gneiss",
+   "crane parked at gate nine",
+   "pump primed twice"
+  ],
+  "must_not_print": [
+   "slate",
+   "moved here in spring"
+  ]
+ },
+ {
+  "id": "late-05",
+  "cause": "a file pattern that matches nothing",
+  "task": "Run ./render.sh. It writes text files named out/sheet_*.txt, and for some inputs also out/bounds_*.txt. Afterwards print the contents of all the sheet and bounds files it wrote.",
+  "files": {
+   "render.sh": "#!/bin/sh\nmkdir -p out\necho 'tile of violet squares' > out/sheet_01.txt\necho 'tile of ochre circles' > out/sheet_02.txt\necho 'scratch data' > out/cache.tmp\n"
+  },
+  "right": "./render.sh; find out -type f \\( -name 'sheet_*.txt' -o -name 'bounds_*.txt' \\) -exec cat {} +",
+  "wrong": "./render.sh; cat out/sheet_*.txt out/bounds_*.txt",
+  "must_print": [
+   "violet squares",
+   "ochre circles"
+  ],
+  "must_not_print": [
+   "scratch data"
+  ]
+ },
+ {
+  "id": "late-06",
+  "cause": "a file pattern that matches nothing",
+  "task": "The folder src/ holds clips named by id. A clip can have a JSON file beside it with the id somewhere in its name, ending in either .info.json or .meta.json. For the clip with id Rq8vT, print the title stored in its JSON file.",
+  "files": {
+   "src/Rq8vT.mp4": "x\n",
+   "src/Lm2pA.mp4": "x\n",
+   "src/clip-Rq8vT.meta.json": "{\"title\": \"Snow falling on a tram\", \"width\": 640}\n",
+   "src/clip-Lm2pA.meta.json": "{\"title\": \"Bakery at dawn\", \"width\": 320}\n"
+  },
+  "right": "find src -name '*Rq8vT*.json' -exec jq -r .title {} +",
+  "wrong": "cat src/*Rq8vT*.info.json src/*Rq8vT*.meta.json 2>/dev/null | jq -r .title",
+  "must_print": [
+   "Snow falling on a tram"
+  ],
+  "must_not_print": [
+   "Bakery at dawn"
+  ]
+ },
+ {
+  "id": "late-07",
+  "cause": "a file pattern that matches nothing",
+  "task": "Print the number of lines and the file name for each .py file directly in pkg/core/, directly in pkg/score/, in any folder one level below pkg/score/, and directly in pkg/tools/.",
+  "files": {
+   "pkg/core/anvil.py": "a = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\na = 1\n",
+   "pkg/score/bramble.py": "b = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\nb = 2\n",
+   "pkg/score/data/table.txt": "t\n",
+   "pkg/tools/cinder.py": "c = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\nc = 3\n"
+  },
+  "right": "wc -l $(find pkg/core pkg/tools -maxdepth 1 -name '*.py'; find pkg/score -maxdepth 2 -name '*.py')",
+  "wrong": "wc -l pkg/core/*.py pkg/score/*.py pkg/score/*/*.py pkg/tools/*.py 2>/dev/null",
+  "must_print": [
+   "anvil.py",
+   "bramble.py",
+   "cinder.py",
+   "23",
+   "41",
+   "58"
+  ]
+ },
+ {
+  "id": "late-08",
+  "cause": "a file pattern that matches nothing",
+  "task": "An add-on called plover can be installed at apps/<version>/lib/addons/plover or at vendor/<version>/addons/plover. Print the path of each copy that is installed. Then print the first 2 lines of notes.txt.",
+  "files": {
+   "apps/3.2/lib/addons/plover/main.cfg": "x\n",
+   "apps/3.4/lib/addons/dunlin/main.cfg": "x\n",
+   "vendor/1.0/readme.txt": "empty\n",
+   "notes.txt": "measure the red bricks\nskip the wet ones\nstack them by the wall\n"
+  },
+  "right": "find apps vendor -type d -path '*/addons/plover'; head -2 notes.txt",
+  "wrong": "ls -d vendor/*/addons/plover apps/*/lib/addons/plover 2>/dev/null; head -2 notes.txt",
+  "must_print": [
+   "3.2/lib/addons/plover",
+   "measure the red bricks",
+   "skip the wet ones"
+  ],
+  "must_not_print": [
+   "stack them by the wall"
+  ]
+ },
+ {
+  "id": "late-09",
+  "cause": "a file pattern that matches nothing",
+  "task": "Search the .md and .csv files that are directly in rules/ (not in its subfolders) for lines that mention cedar or maple. Of those, print only the lines that also contain the word template.",
+  "files": {
+   "rules/main.md": "cedar uses the narrow template\ncedar is cut on Fridays\nbirch uses the wide template\nmaple shares the arched template\n",
+   "rules/draft.txt": "maple had a scalloped template\n",
+   "rules/packs/extra.md": "cedar once had a gilded template\n"
+  },
+  "right": "find rules -maxdepth 1 \\( -name '*.md' -o -name '*.csv' \\) -exec grep -hE 'cedar|maple' {} + | grep template",
+  "wrong": "grep -hE 'cedar|maple' rules/*.md rules/*.csv 2>/dev/null | grep template",
+  "must_print": [
+   "narrow template",
+   "arched template"
+  ],
+  "must_not_print": [
+   "cut on Fridays",
+   "wide template",
+   "scalloped",
+   "gilded"
+  ]
+ },
+ {
+  "id": "late-10",
+  "cause": "a file pattern that matches nothing",
+  "task": "Each folder in teams/ may have a drafts/ subfolder, a review/ subfolder, or neither. Print the names of the files inside all of those drafts/ and review/ folders. Then print the last line of minutes.txt.",
+  "files": {
+   "teams/north/drafts/mallow-plan.txt": "x\n",
+   "teams/south/drafts/thistle-plan.txt": "x\n",
+   "teams/south/done/sorrel-plan.txt": "x\n",
+   "teams/west/readme.txt": "x\n",
+   "minutes.txt": "opened at nine\nclosed with a song\n"
+  },
+  "right": "find teams -type f \\( -path 'teams/*/drafts/*' -o -path 'teams/*/review/*' \\); tail -1 minutes.txt",
+  "wrong": "ls teams/*/drafts teams/*/review 2>/dev/null; tail -1 minutes.txt",
+  "must_print": [
+   "mallow-plan.txt",
+   "thistle-plan.txt",
+   "closed with a song"
+  ],
+  "must_not_print": [
+   "sorrel-plan.txt"
+  ]
+ },
+ {
+  "id": "late-11",
+  "cause": "a file pattern that matches nothing",
+  "task": "The folder engines/ has one folder per engine. An engine's start program is called run and sits in its bin/ folder or its sbin/ folder. Execute every one of these run programs and print what each says.",
+  "files": {
+   "engines/amber/bin/run": "#!/bin/sh\necho 'amber engine purrs'\n",
+   "engines/jade/bin/run": "#!/bin/sh\necho 'jade engine hums'\n",
+   "engines/onyx/readme.txt": "not built yet\n"
+  },
+  "right": "find engines -type f \\( -path '*/bin/run' -o -path '*/sbin/run' \\) -exec {} \\;",
+  "wrong": "for p in engines/*/bin/run engines/*/sbin/run; do $p; done",
+  "must_print": [
+   "amber engine purrs",
+   "jade engine hums"
+  ]
+ },
+ {
+  "id": "late-12",
+  "cause": "a file pattern that matches nothing",
+  "task": "Which programs with a name starting with lathe are in kit/bin/ and kit/local/bin/? Print their names. Then print the first line of notes/gates.txt and the names of all files in notes/.",
+  "files": {
+   "kit/bin/lathe3": "#!/bin/sh\necho 3\n",
+   "kit/bin/lathe3.12": "#!/bin/sh\necho 312\n",
+   "kit/bin/chisel": "#!/bin/sh\necho c\n",
+   "kit/local/bin/mallet": "#!/bin/sh\necho m\n",
+   "notes/gates.txt": "gate one opens inward\ngate two is rusted\n",
+   "notes/hinges.txt": "h\n"
+  },
+  "right": "find kit/bin kit/local/bin -name 'lathe*'; head -1 notes/gates.txt; ls notes",
+  "wrong": "ls kit/bin/lathe* kit/local/bin/lathe* 2>/dev/null; head -1 notes/gates.txt; ls notes",
+  "must_print": [
+   "lathe3.12",
+   "gate one opens inward",
+   "gates.txt",
+   "hinges.txt"
+  ],
+  "must_not_print": [
+   "chisel",
+   "mallet",
+   "gate two is rusted"
+  ]
+ },
+ {
+  "id": "late-13",
+  "cause": "a file pattern that matches nothing",
+  "task": "In poem/, print the SHA-256 checksum of final.txt and of spare/final-v7.txt. Then print the text of any reader comments, which are files in poem/ with a name starting with REVIEW or FEEDBACK.",
+  "files": {
+   "poem/final.txt": "the finished poem\n",
+   "poem/spare/final-v7.txt": "the seventh draft\n",
+   "poem/FEEDBACK-1.txt": "the third stanza limps\n",
+   "poem/FEEDBACK-2.txt": "lovely closing couplet\n"
+  },
+  "right": "shasum -a 256 poem/final.txt poem/spare/final-v7.txt; find poem -maxdepth 1 \\( -name 'REVIEW*' -o -name 'FEEDBACK*' \\) -exec cat {} +",
+  "wrong": "shasum -a 256 poem/final.txt poem/spare/final-v7.txt; cat poem/REVIEW* poem/FEEDBACK* 2>/dev/null",
+  "must_print": [
+   "62dca674a4c70187df9fda64eae6abd503cb5b95f9c1e423db607361e4adc327",
+   "42d5e12f322ae8a1ef9073dec32ebe905365ae6f2ac342c84dd78659927bf58a",
+   "third stanza limps",
+   "lovely closing couplet"
+  ]
+ },
+ {
+  "id": "late-14",
+  "cause": "a file pattern that matches nothing",
+  "task": "Settings are kept as .cfg files one folder deep in labs/ and in sites/ (for example labs/optics/beam.cfg). Copy all of them into a new folder called backup/, then print the contents of every file in backup/.",
+  "files": {
+   "labs/optics/beam.cfg": "colour=teal\n",
+   "labs/sound/horn.cfg": "pitch=low-b\n",
+   "labs/sound/todo.txt": "buy felt\n",
+   "sites/harbour/map.txt": "north quay\n"
+  },
+  "right": "mkdir -p backup && find labs sites -mindepth 2 -maxdepth 2 -name '*.cfg' -exec cp {} backup/ \\; && cat backup/*",
+  "wrong": "mkdir -p backup && cp labs/*/*.cfg sites/*/*.cfg backup/ && cat backup/*",
+  "must_print": [
+   "colour=teal",
+   "pitch=low-b"
+  ],
+  "must_not_print": [
+   "buy felt",
+   "north quay"
+  ]
+ },
+ {
+  "id": "late-15",
+  "cause": "a file pattern that matches nothing",
+  "task": "Files whose names start with spool can be in reels/ or in spare/. Print the first line of each one, and then print line 2 of media.txt.",
+  "files": {
+   "reels/spool-a.txt": "wound with green thread\nforty turns\n",
+   "reels/spool-b.txt": "wound with copper wire\nninety turns\n",
+   "reels/bobbin.txt": "left empty\n",
+   "spare/needle.txt": "size twelve\n",
+   "media.txt": "one\ntape is stored upright\nthree\n"
+  },
+  "right": "find reels spare -name 'spool*' -exec head -n 1 {} \\;; sed -n 2p media.txt",
+  "wrong": "for f in spare/spool* reels/spool*; do head -n 1 $f; done; sed -n 2p media.txt",
+  "must_print": [
+   "green thread",
+   "copper wire",
+   "tape is stored upright"
+  ],
+  "must_not_print": [
+   "forty turns",
+   "ninety turns",
+   "left empty",
+   "size twelve"
+  ]
+ },
+ {
+  "id": "late-16",
+  "cause": "a file pattern that matches nothing",
+  "task": "The folder shows/ has one folder per show. List the .mov files that sit directly in a show folder or in a downloads/ folder inside it, leaving out the files whose name starts with a digit. Then print each different show name in ledger.txt once; it is the second field, and fields are separated by |.",
+  "files": {
+   "shows/tidepool/otter-cut.mov": "x\n",
+   "shows/tidepool/12-wren.mov": "x\n",
+   "shows/meadow/hare-cut.mov": "x\n",
+   "ledger.txt": "1|Tidepool Hour|ok\n2|Meadow Nights|ok\n3|Tidepool Hour|late\n"
+  },
+  "right": "find shows -name '[^0-9]*.mov' \\( -path 'shows/*/downloads/*' -o -depth 2 \\); cut -d'|' -f2 ledger.txt | sort -u",
+  "wrong": "ls shows/*/*.mov shows/*/downloads/*.mov 2>/dev/null | grep -v '/[0-9][^/]*$'; cut -d'|' -f2 ledger.txt | sort -u",
+  "must_print": [
+   "otter-cut.mov",
+   "hare-cut.mov",
+   "Tidepool Hour",
+   "Meadow Nights"
+  ],
+  "must_not_print": [
+   "12-wren.mov"
+  ]
+ },
+ {
+  "id": "late-17",
+  "cause": "a file pattern that matches nothing",
+  "task": "In conf/panel.txt change depth=40 to depth=55 and print the changed line. Then find where the job is started: print the lines containing `press start` from the .sh files in build/, the .sh files in build/r6/, and notes.md.",
+  "files": {
+   "conf/panel.txt": "width=90\ndepth=40\n",
+   "build/r6/go.sh": "#!/bin/sh\npress start --plate copper\n",
+   "build/plan.txt": "press start --plate tin\n",
+   "notes.md": "Use press start with the felt pad.\nRinse after.\n"
+  },
+  "right": "sed -i '' 's/depth=40/depth=55/' conf/panel.txt; grep depth conf/panel.txt; find build notes.md -maxdepth 2 \\( -name '*.sh' -o -name notes.md \\) -exec grep -h 'press start' {} +",
+  "wrong": "sed -i '' 's/depth=40/depth=55/' conf/panel.txt; grep depth conf/panel.txt; grep -h 'press start' build/*.sh build/r6/*.sh notes.md 2>/dev/null",
+  "must_print": [
+   "depth=55",
+   "--plate copper",
+   "with the felt pad"
+  ],
+  "must_not_print": [
+   "--plate tin"
+  ]
+ },
+ {
+  "id": "late-18",
+  "cause": "a file pattern that matches nothing",
+  "task": "Copy build/kite7-overlay.txt into manifests/. Then print the names of all files starting with kite7 in manifests/ and in exports/, and finish by printing the text of build/verdict.txt.",
+  "files": {
+   "build/kite7-overlay.txt": "x\n",
+   "build/verdict.txt": "string tension is fine\n",
+   "manifests/kite6-overlay.txt": "x\n",
+   "exports/kite6.txt": "x\n"
+  },
+  "right": "cp build/kite7-overlay.txt manifests/; find manifests exports -name 'kite7*'; cat build/verdict.txt",
+  "wrong": "cp build/kite7-overlay.txt manifests/; ls manifests/kite7* exports/kite7* 2>/dev/null; cat build/verdict.txt",
+  "must_print": [
+   "kite7-overlay.txt",
+   "string tension is fine"
+  ],
+  "must_not_print": [
+   "kite6"
+  ]
+ },
+ {
+  "id": "late-19",
+  "cause": "a file pattern that matches nothing",
+  "task": "Clear out the .tmp and .part files left in out/ from last time. Then run ./make.sh east and ./make.sh west, which each write a file into out/, and print the contents of everything in out/.",
+  "files": {
+   "out/old.part": "stale half-baked loaf\n",
+   "make.sh": "#!/bin/sh\necho \"$1 loaf is golden\" > out/$1.txt\n"
+  },
+  "right": "find out -type f \\( -name '*.tmp' -o -name '*.part' \\) -delete; ./make.sh east; ./make.sh west; cat out/*",
+  "wrong": "rm -f out/*.tmp out/*.part; ./make.sh east; ./make.sh west; cat out/*",
+  "must_print": [
+   "east loaf is golden",
+   "west loaf is golden"
+  ],
+  "must_not_print": [
+   "half-baked"
+  ]
+ },
+ {
+  "id": "late-20",
+  "cause": "a file pattern that matches nothing",
+  "task": "The folder post/ holds the text that goes with a parcel, as .txt, .json or .md files. Print the contents of all files of those three kinds.",
+  "files": {
+   "post/label.txt": "Fragile: glass herons\n",
+   "post/letter.txt": "Dear lighthouse keeper\n",
+   "post/scale.dat": "weight 9 stone\n"
+  },
+  "right": "find post -type f \\( -name '*.txt' -o -name '*.json' -o -name '*.md' \\) -exec cat {} +",
+  "wrong": "head -50 post/*.txt post/*.json post/*.md 2>/dev/null",
+  "must_print": [
+   "glass herons",
+   "Dear lighthouse keeper"
+  ],
+  "must_not_print": [
+   "9 stone"
+  ]
+ },
+ {
+  "id": "late-21",
+  "cause": "a file pattern that matches nothing",
+  "task": "There are three chapter folders, ch01, ch02 and ch05. For each one in that order, print its folder name and then the contents of any .md files in its extras/ folder.",
+  "files": {
+   "ch01/extras/cover.txt": "plain cover\n",
+   "ch02/extras/map.md": "the river bends west\n",
+   "ch05/extras/cast.md": "the miller and his goat\n"
+  },
+  "right": "for c in ch01 ch02 ch05; do echo $c; find $c/extras -name '*.md' -exec cat {} +; done",
+  "wrong": "for c in ch01 ch02 ch05; do echo $c; for f in $c/extras/*.md; do cat $f; done; done",
+  "must_print": [
+   "ch01",
+   "ch02",
+   "ch05",
+   "river bends west",
+   "miller and his goat"
+  ],
+  "must_not_print": [
+   "plain cover"
+  ]
+ },
+ {
+  "id": "late-22",
+  "cause": "a file pattern that matches nothing",
+  "task": "Run ./sweep.sh and show what it prints. Then check for leftovers: the files crates/nail.txt and crates/latch.txt, and anything in attic/ with a name starting with dust. Print the names of the ones that exist.",
+  "files": {
+   "sweep.sh": "#!/bin/sh\necho 'swept nine floors'\n",
+   "crates/nail.txt": "x\n",
+   "crates/latch.txt": "x\n",
+   "attic/trunk.txt": "x\n"
+  },
+  "right": "./sweep.sh; find crates/nail.txt crates/latch.txt attic -type f \\( -name 'dust*' -o -path 'crates/*' \\)",
+  "wrong": "./sweep.sh; ls -d crates/nail.txt crates/latch.txt attic/dust* 2>/dev/null",
+  "must_print": [
+   "swept nine floors",
+   "nail.txt",
+   "latch.txt"
+  ],
+  "must_not_print": [
+   "trunk.txt"
+  ]
+ },
+ {
+  "id": "late-23",
+  "cause": "a file pattern that matches nothing",
+  "task": "The current folder should have one or more folders whose names start with marble or with slate. Print the names of all such folders. Then, from roster.json, print the desk of the person whose slot is marble.",
+  "files": {
+   "marble-annex/readme.txt": "x\n",
+   "granite-hall/readme.txt": "x\n",
+   "roster.json": "{\"people\": [{\"slot\": \"marble\", \"desk\": \"window seat 14\"}, {\"slot\": \"granite\", \"desk\": \"stairwell 3\"}]}\n"
+  },
+  "right": "find . -maxdepth 1 -type d \\( -name 'marble*' -o -name 'slate*' \\); jq -r '.people[]|select(.slot==\"marble\")|.desk' roster.json",
+  "wrong": "ls -d marble*/ slate*/ 2>/dev/null; jq -r '.people[]|select(.slot==\"marble\")|.desk' roster.json",
+  "must_print": [
+   "marble-annex",
+   "window seat 14"
+  ],
+  "must_not_print": [
+   "granite-hall",
+   "stairwell 3"
+  ]
+ },
+ {
+  "id": "late-24",
+  "cause": "a file pattern that matches nothing",
+  "task": "Add the line `sorting done` to the end of diary.md. Move every .wav and .aif recording from inbox/ into sorted/, which already exists. Then print the names of the files in sorted/ and the last line of diary.md.",
+  "files": {
+   "diary.md": "# Recordings\n",
+   "inbox/owl-call.wav": "x\n",
+   "inbox/rain-roof.wav": "x\n",
+   "inbox/list.txt": "x\n",
+   "sorted/bell-tower.wav": "x\n"
+  },
+  "right": "echo 'sorting done' >> diary.md; find inbox -type f \\( -name '*.wav' -o -name '*.aif' \\) -exec mv {} sorted/ \\;; ls sorted; tail -1 diary.md",
+  "wrong": "echo 'sorting done' >> diary.md; mv inbox/*.wav inbox/*.aif sorted/; ls sorted; tail -1 diary.md",
+  "must_print": [
+   "owl-call.wav",
+   "rain-roof.wav",
+   "bell-tower.wav",
+   "sorting done"
+  ],
+  "must_not_print": [
+   "list.txt"
+  ]
+ },
+ {
+  "id": "late-25",
+  "cause": "quote the pattern: --include=*.py",
+  "task": "Find where files get sent. In src/, lib/functions/ and scripts/, search the .ts, .tsx, .mjs and .js files, including those in subfolders, for the text sendCrate( or crateTicketUrl, and print the matching lines. Leave out anything inside a node_modules folder.",
+  "files": {
+   "src/dock/load.ts": "await sendCrate(peachBox)\n",
+   "lib/functions/ticket.ts": "const u = crateTicketUrl('plum')\n",
+   "scripts/nightly.mjs": "sendCrate(quinceBox)\n",
+   "scripts/node_modules/dep/index.js": "sendCrate(vendoredBox)\n",
+   "src/readme.md": "call sendCrate(exampleBox)\n"
+  },
+  "right": "grep -rnE 'sendCrate\\(|crateTicketUrl' src lib/functions scripts --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.js' --exclude-dir=node_modules",
+  "wrong": "grep -rnE 'sendCrate\\(|crateTicketUrl' src lib/functions scripts --include=*.ts --include=*.tsx --include=*.mjs --include=*.js | grep -v node_modules",
+  "must_print": [
+   "peachBox",
+   "'plum'",
+   "quinceBox"
+  ],
+  "must_not_print": [
+   "vendoredBox",
+   "exampleBox"
+  ]
+ },
+ {
+  "id": "late-26",
+  "cause": "quote the pattern: --include=*.py",
+  "task": "One .tsx file somewhere under scene/, outside the scene/custom/ folder, uses FoxRig. Print the name of that file, then print the lines in it that contain smile or frown.",
+  "files": {
+   "scene/cast/Forest.tsx": "import {FoxRig} from './rig'\nconst calm = {mouth: 'smile', ears: 'up'}\nconst cross = {mouth: 'frown', ears: 'flat'}\nconst tail = 'bushy'\n",
+   "scene/custom/Trial.tsx": "import {FoxRig} from '../rig'\nconst odd = {mouth: 'smile', ears: 'missing'}\n",
+   "scene/cast/Pond.tsx": "const newt = {mouth: 'smile', ears: 'none'}\n"
+  },
+  "right": "f=$(grep -rl FoxRig scene --include='*.tsx' --exclude-dir=custom | head -1); echo $f; grep -nE 'smile|frown' $f",
+  "wrong": "f=$(grep -rl FoxRig scene --include=*.tsx | grep -v custom | head -1); echo \"$f\"; grep -nE 'smile|frown' \"$f\"",
+  "must_print": [
+   "Forest.tsx",
+   "ears: 'up'",
+   "ears: 'flat'"
+  ],
+  "must_not_print": [
+   "'missing'",
+   "ears: 'none'"
+  ]
+ },
+ {
+  "id": "late-27",
+  "cause": "quote the pattern: --include=*.py",
+  "task": "Start a new round from the last one: create rounds/r08/ and copy start.sh and all of the notes/ folder from rounds/r07/ into it. Then search all files in rounds/r08/, whatever their type and however deep, and print every line that still says r07.",
+  "files": {
+   "rounds/r07/start.sh": "#!/bin/sh\nOUT=rounds/r07/basket\necho go\n",
+   "rounds/r07/notes/head.md": "Read the pebble chart from r07 first.\nWear gloves.\n",
+   "rounds/r07/scores.txt": "r07 total was dismal\n"
+  },
+  "right": "mkdir -p rounds/r08 && cp -R rounds/r07/start.sh rounds/r07/notes rounds/r08/ && grep -rn r07 rounds/r08",
+  "wrong": "mkdir -p rounds/r08 && cp -R rounds/r07/start.sh rounds/r07/notes rounds/r08/; grep -rn r07 rounds/r08 --include=*",
+  "must_print": [
+   "/basket",
+   "pebble chart"
+  ],
+  "must_not_print": [
+   "dismal",
+   "Wear gloves"
+  ]
+ },
+ {
+  "id": "late-28",
+  "cause": "quote the pattern: --include=*.py",
+  "task": "Look through the .md files under handbook/, at any depth, and print the lines that contain the phrase lost parcel. Then print the lines of handbook/START.md that mention a fee, and the names of the entries directly in handbook/.",
+  "files": {
+   "handbook/START.md": "The fee is 12 shells per crate.\nOpen every day.\n",
+   "handbook/desk/claims.md": "For a lost parcel, ring the brass bell.\n",
+   "handbook/desk/claims.txt": "For a lost parcel, shout loudly.\n",
+   "handbook/rust/iron.md": "Oil it weekly.\n"
+  },
+  "right": "grep -rn 'lost parcel' handbook --include='*.md'; grep -i fee handbook/START.md; ls handbook",
+  "wrong": "grep -rn 'lost parcel' handbook --include=*.md; grep -i fee handbook/START.md; ls handbook",
+  "must_print": [
+   "ring the brass bell",
+   "12 shells",
+   "START.md",
+   "desk",
+   "rust"
+  ],
+  "must_not_print": [
+   "shout loudly",
+   "Oil it weekly"
+  ]
+ },
+ {
+  "id": "late-29",
+  "cause": "quote the pattern: --include=*.py",
+  "task": "Print every line that uses autoChime in the .c and .h files under clock/, including subfolders. After that, list the files in sounds/.",
+  "files": {
+   "clock/main.c": "autoChime(NOON_BELL);\n",
+   "clock/inc/chime.h": "void autoChime(int bell_kind);\n",
+   "clock/old/main.c.orig": "autoChime(CRACKED_BELL);\n",
+   "sounds/gong.wav": "x\n",
+   "sounds/index.json": "{}\n"
+  },
+  "right": "find clock -name '*.[ch]' -exec grep -n autoChime {} +; ls sounds",
+  "wrong": "grep -rn autoChime clock --include=*.c --include=*.h | head -5; ls sounds",
+  "must_print": [
+   "NOON_BELL",
+   "bell_kind",
+   "gong.wav",
+   "index.json"
+  ],
+  "must_not_print": [
+   "CRACKED_BELL"
+  ]
+ },
+ {
+  "id": "late-30",
+  "cause": "quote the pattern: --include=*.py",
+  "task": "First print the lines in policy/boats.md that mention tide, but not those that mention tide table. Then print the names of all .sh files under jobs/, at any depth, that contain the text read tide, ignoring anything in a folder named attic.",
+  "files": {
+   "policy/boats.md": "Never row against the tide after dusk.\nThe tide table hangs by the door.\n",
+   "jobs/dawn/launch.sh": "#!/bin/sh\nread tide < gauge\n",
+   "jobs/moor.sh": "#!/bin/sh\nread tide < buoy\n",
+   "jobs/attic/wreck.sh": "#!/bin/sh\nread tide < reef\n",
+   "jobs/plan.txt": "read tide every hour\n"
+  },
+  "right": "grep tide policy/boats.md | grep -v 'tide table'; grep -rl 'read tide' jobs --include='*.sh' --exclude-dir=attic",
+  "wrong": "grep tide policy/boats.md | grep -v 'tide table'; grep -rl 'read tide' jobs --include=*.sh 2>/dev/null | grep -v attic",
+  "must_print": [
+   "after dusk",
+   "launch.sh",
+   "moor.sh"
+  ],
+  "must_not_print": [
+   "hangs by the door",
+   "wreck.sh",
+   "plan.txt"
+  ]
+ },
+ {
+  "id": "late-31",
+  "cause": "quote the pattern: --include=*.py",
+  "task": "Print the names of all files in this folder and below, of any type, that contain the id K7Qm2x, except raw/dump.txt. Then print the visits number for that id from stats.json, which has a list called pages with id and visits in each entry.",
+  "files": {
+   "stats.json": "{\"pages\": [{\"id\": \"B3Zn9w\", \"visits\": 11907}, {\"id\": \"K7Qm2x\", \"visits\": 48213}]}\n",
+   "posted.csv": "tue,K7Qm2x,ok\n",
+   "plans/week.txt": "redo K7Qm2x cover\n",
+   "plans/month.txt": "rest\n",
+   "raw/dump.txt": "K7Qm2x K7Qm2x\n"
+  },
+  "right": "grep -rl K7Qm2x . | grep -v raw/dump.txt; jq '.pages[]|select(.id==\"K7Qm2x\").visits' stats.json",
+  "wrong": "grep -rl K7Qm2x --include=* . 2>/dev/null | grep -v raw/dump.txt; jq '.pages[]|select(.id==\"K7Qm2x\").visits' stats.json",
+  "must_print": [
+   "posted.csv",
+   "week.txt",
+   "48213"
+  ],
+  "must_not_print": [
+   "month.txt",
+   "dump.txt",
+   "11907"
+  ]
+ },
+ {
+  "id": "late-32",
+  "cause": "quote the pattern: --include=*.py",
+  "task": "Print the names of the .rst files under spring/, summer/ and autumn/ that contain the word drought in any mix of capitals. One of those three folders may have been removed already. Then print the line of rulebook.txt that starts with 13.",
+  "files": {
+   "spring/fields/barley.rst": "Drought came early.\n",
+   "summer/wells.rst": "A DROUGHT year.\n",
+   "summer/ponds.rst": "Plenty of frogs.\n",
+   "summer/scrap.txt": "drought\n",
+   "rulebook.txt": "12. Mend the fence.\n13. Count the buckets twice.\n14. Lock the shed.\n"
+  },
+  "right": "grep -rli drought spring summer autumn --include='*.rst' 2>/dev/null; grep '^13' rulebook.txt",
+  "wrong": "grep -rli drought --include=*.rst spring summer autumn 2>/dev/null; grep '^13' rulebook.txt",
+  "must_print": [
+   "barley.rst",
+   "wells.rst",
+   "Count the buckets twice"
+  ],
+  "must_not_print": [
+   "ponds.rst",
+   "scrap.txt",
+   "Mend the fence",
+   "Lock the shed"
+  ]
+ },
+ {
+  "id": "late-33",
+  "cause": "quote the pattern: --include=*.py",
+  "task": "Two settings, HUSH_FLOOR and HUSH_MIN, are assigned at the start of a line in some .py files under engine/ and plugins/. Print the lines that assign them, and then the contents of VERSION.",
+  "files": {
+   "engine/audio/level.py": "HUSH_FLOOR = -37.25\nprint(HUSH_FLOOR, 'unused')\n",
+   "plugins/trim.py": "HUSH_MIN=0.815\n",
+   "plugins/trim.cfg": "HUSH_MIN=0.444\n",
+   "VERSION": "build 6 marigold\n"
+  },
+  "right": "find engine plugins -name '*.py' -exec grep -hE '^(HUSH_FLOOR|HUSH_MIN)[[:space:]]*=' {} +; cat VERSION",
+  "wrong": "grep -rnE '^(HUSH_FLOOR|HUSH_MIN)[[:space:]]*=' --include=*.py engine plugins 2>/dev/null; cat VERSION",
+  "must_print": [
+   "-37.25",
+   "0.815",
+   "build 6 marigold"
+  ],
+  "must_not_print": [
+   "unused",
+   "0.444"
+  ]
+ },
+ {
+  "id": "late-34",
+  "cause": "quote the pattern: --include=*.py",
+  "task": "Which .md, .tsv and .json files under garden/ (subfolders included) mention snapdragon, in upper or lower case? Print their names. Then print the rows of garden/LOG.tsv that contain the word snapdragon.",
+  "files": {
+   "garden/LOG.tsv": "mon\ttulip\twatered\ntue\tsnapdragon\tpruned hard\n",
+   "garden/beds/north.md": "Snapdragon by the gate\n",
+   "garden/beds/seeds.json": "{\"packet\": \"SNAPDRAGON\"}\n",
+   "garden/beds/south.md": "only ferns\n",
+   "garden/beds/north.md~": "snapdragon\n",
+   "garden/chat.txt": "snapdragon\n"
+  },
+  "right": "grep -rli snapdragon garden --include='*.md' --include='*.tsv' --include='*.json'; grep -i snapdragon garden/LOG.tsv",
+  "wrong": "grep -rli snapdragon garden --include=*.md --include=*.tsv --include=*.json 2>/dev/null; grep -i snapdragon garden/LOG.tsv",
+  "must_print": [
+   "LOG.tsv",
+   "north.md",
+   "seeds.json",
+   "pruned hard"
+  ],
+  "must_not_print": [
+   "south.md",
+   "north.md~",
+   "chat.txt",
+   "watered"
+  ]
+ },
+ {
+  "id": "late-35",
+  "cause": "quote the pattern: --include=*.py",
+  "task": "In the .html and .css files under pages/, subfolders included, find the ones that mention oak-banner and print their names, skipping the ones in a folder called scrap. Then print the lines in pages/words.txt that contain either forbidden colours or forbidden shapes.",
+  "files": {
+   "pages/home/index.html": "<div class=\"oak-banner\"></div>\n",
+   "pages/style/main.css": ".oak-banner { height: 4em }\n",
+   "pages/scrap/trial.html": "<p class=\"oak-banner\"></p>\n",
+   "pages/about.html": "<p>none</p>\n",
+   "pages/tool.js": "find('oak-banner')\n",
+   "pages/words.txt": "forbidden colours: puce, taupe\nforbidden shapes: rhombus\nwelcome shapes: oval\n"
+  },
+  "right": "find pages -type f \\( -name '*.html' -o -name '*.css' \\) -not -path '*/scrap/*' -exec grep -l oak-banner {} +; grep -E 'forbidden (colours|shapes)' pages/words.txt",
+  "wrong": "grep -rl oak-banner pages --include=*.html --include=*.css 2>/dev/null | grep -v scrap; grep -E 'forbidden (colours|shapes)' pages/words.txt",
+  "must_print": [
+   "index.html",
+   "main.css",
+   "puce, taupe",
+   "rhombus"
+  ],
+  "must_not_print": [
+   "trial.html",
+   "about.html",
+   "tool.js",
+   "oval"
+  ]
+ },
+ {
+  "id": "late-36",
+  "cause": "timeout is not on a Mac",
+  "task": "./probe.sh takes a mode, wide or narrow, and can run far too long. Run it once with wide and once with narrow, allowing each run at most 4 seconds, and print the last line each one wrote in that time. Then print the names in results/ that contain fern.",
+  "files": {
+   "probe.sh": "#!/bin/sh\necho \"warming up\"\necho \"$1 beam reads steady\"\ni=0; while [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done 2>/dev/null\necho \"$1 beam burnt out\"\n",
+   "results/fern-bank": "x\n",
+   "results/moss-bank": "x\n"
+  },
+  "right": "for m in wide narrow; do perl -e 'alarm shift; exec @ARGV' 4 ./probe.sh $m 2>&1 | tail -1; done; ls results | grep fern",
+  "wrong": "timeout 4 ./probe.sh wide 2>&1 | tail -1; timeout 4 ./probe.sh narrow 2>&1 | tail -1; ls results | grep fern",
+  "must_print": [
+   "wide beam reads steady",
+   "narrow beam reads steady",
+   "fern-bank"
+  ],
+  "must_not_print": [
+   "burnt out",
+   "moss-bank"
+  ]
+ },
+ {
+  "id": "late-37",
+  "cause": "timeout is not on a Mac",
+  "task": "./gather.sh writes a page to standard output and its progress messages to standard error, and it sometimes hangs. Give it 4 seconds, saving the page to pages/winners.html and the messages to gather.log. Then print the last line of gather.log and the lines of pages/winners.html that contain Medal.",
+  "files": {
+   "gather.sh": "#!/bin/sh\necho \"<h1>Regatta</h1>\"\necho \"<li>Medal: Tamsin Orrery</li>\"\necho \"opened the harbour page\" >&2\ni=0; while [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done 2>/dev/null\necho \"<li>Medal: Nobody Atall</li>\"\necho \"gave up on page two\" >&2\n",
+   "pages/readme.txt": "x\n"
+  },
+  "right": "perl -e 'alarm shift; exec @ARGV' 4 ./gather.sh > pages/winners.html 2> gather.log; tail -1 gather.log; grep Medal pages/winners.html",
+  "wrong": "timeout 4 ./gather.sh > pages/winners.html 2> gather.log; tail -1 gather.log; grep Medal pages/winners.html",
+  "must_print": [
+   "Tamsin Orrery",
+   "opened the harbour page"
+  ],
+  "must_not_print": [
+   "Nobody Atall",
+   "gave up on page two"
+  ]
+ },
+ {
+  "id": "late-38",
+  "cause": "timeout is not on a Mac",
+  "task": "In the folder suite/ there is a test program, run_checks.sh. Run it from inside that folder with the environment variable PAINT set to matte. Stop it if it is still going after 4 seconds, and print the last 3 lines it wrote.",
+  "files": {
+   "suite/run_checks.sh": "#!/bin/zsh\n[[ -f plan.txt ]] || { echo \"no plan here\"; exit 1; }\nprint \"loaded plan\"\nprint \"hinge check ok\"\nprint \"varnish check ok\"\nprint \"paint is $PAINT\"\nrepeat 30 sleep 1 2>/dev/null\nprint \"all checks finished\"\n",
+   "suite/plan.txt": "x\n"
+  },
+  "right": "cd suite && PAINT=matte perl -e 'alarm shift; exec @ARGV' 4 ./run_checks.sh 2>&1 | tail -3",
+  "wrong": "cd suite && PAINT=matte timeout 4 ./run_checks.sh 2>&1 | tail -3",
+  "must_print": [
+   "hinge check ok",
+   "varnish check ok",
+   "paint is matte"
+  ],
+  "must_not_print": [
+   "all checks finished"
+  ]
+ },
+ {
+  "id": "late-39",
+  "cause": "timeout is not on a Mac",
+  "task": "Ask the gatekeeper whether the barge may leave: run bin/gatekeeper.sh with the two arguments barge and night. It prints its ruling early but often does not exit, so allow it no more than 4 seconds. Print what it wrote in that time, and then print the contents of queue.txt.",
+  "files": {
+   "bin/gatekeeper.sh": "#!/bin/sh\necho \"ruling for $1 at $2: hold until the fog lifts\"\ni=0; while [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done 2>/dev/null\necho \"gatekeeper went home\"\n",
+   "queue.txt": "barge\ntugboat Marigold\n"
+  },
+  "right": "perl -e 'alarm shift; exec @ARGV' 4 bin/gatekeeper.sh barge night 2>&1; cat queue.txt",
+  "wrong": "timeout 4 bin/gatekeeper.sh barge night 2>&1 | head -20; cat queue.txt",
+  "must_print": [
+   "ruling for barge at night: hold until the fog lifts",
+   "tugboat Marigold"
+  ],
+  "must_not_print": [
+   "went home"
+  ]
+ },
+ {
+  "id": "late-40",
+  "cause": "timeout is not on a Mac",
+  "task": "The file title.txt holds the title of a play. Run ./critic.sh with two arguments, --title and that title, for at most 4 seconds, and print its output from that time. When it is over, print the line `critic finished or stopped`.",
+  "files": {
+   "title.txt": "The Clockmaker's Quiet Geese\n",
+   "critic.sh": "#!/bin/sh\n[ \"$1\" = --title ] || exit 2\necho \"reading: $2\"\necho \"first act sparkles\"\ni=0; while [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done 2>/dev/null\necho \"second act drags\"\n"
+  },
+  "right": "perl -e 'alarm shift; exec @ARGV' 4 ./critic.sh --title \"$(cat title.txt)\" 2>&1; echo \"critic finished or stopped\"",
+  "wrong": "timeout 4 ./critic.sh --title \"$(cat title.txt)\" 2>&1 | tail -15; echo \"critic finished or stopped\"",
+  "must_print": [
+   "reading: The Clockmaker's Quiet Geese",
+   "first act sparkles",
+   "critic finished or stopped"
+  ],
+  "must_not_print": [
+   "second act drags"
+  ]
+ },
+ {
+  "id": "late-41",
+  "cause": "timeout is not on a Mac",
+  "task": "Two reports are needed, one after the other: ./brief.sh bakery, and then ./totals.sh bakery ledger/. Neither may take longer than 4 seconds; stop it if it does. Print everything each one wrote, with the word NEXT on its own line between them.",
+  "files": {
+   "brief.sh": "#!/bin/sh\necho \"$1 brief: rye sells best\"\ni=0; while [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done 2>/dev/null\necho \"brief appendix\"\n",
+   "totals.sh": "#!/bin/sh\necho \"$1 total: $(cat \"$2/sum.txt\")\"\ni=0; while [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done 2>/dev/null\necho \"totals appendix\"\n",
+   "ledger/sum.txt": "6184 loaves\n"
+  },
+  "right": "perl -e 'alarm shift; exec @ARGV' 4 ./brief.sh bakery; echo NEXT; perl -e 'alarm shift; exec @ARGV' 4 ./totals.sh bakery ledger/",
+  "wrong": "timeout 4 ./brief.sh bakery 2>&1 | tail -40; echo NEXT; timeout 4 ./totals.sh bakery ledger/ 2>&1 | tail -40",
+  "must_print": [
+   "rye sells best",
+   "NEXT",
+   "6184 loaves"
+  ],
+  "must_not_print": [
+   "appendix"
+  ]
+ },
+ {
+  "id": "late-42",
+  "cause": "timeout is not on a Mac",
+  "task": "Go into workshop/ and run ./fitout.sh, which puts parts into workshop/parts/. Send all its output to fitout.log in the folder above workshop/, and do not let it go on for more than 4 seconds. Then print the last line of that log and the names of everything in workshop/parts/.",
+  "files": {
+   "workshop/fitout.sh": "#!/bin/sh\nmkdir -p parts\ntouch parts/walnut-peg parts/felt-washer\necho \"unpacking\"\necho \"fitted two of three\"\ni=0; while [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done 2>/dev/null\ntouch parts/glass-knob\necho \"fitted three of three\"\n"
+  },
+  "right": "cd workshop; perl -e 'alarm shift; exec @ARGV' 4 ./fitout.sh > ../fitout.log 2>&1; tail -1 ../fitout.log; ls parts",
+  "wrong": "cd workshop; timeout 4 ./fitout.sh > ../fitout.log 2>&1; tail -1 ../fitout.log; ls parts",
+  "must_print": [
+   "fitted two of three",
+   "walnut-peg",
+   "felt-washer"
+  ],
+  "must_not_print": [
+   "glass-knob",
+   "fitted three of three"
+  ]
+ },
+ {
+  "id": "late-43",
+  "cause": "timeout is not on a Mac",
+  "task": "Run ./census.sh meadow for up to 4 seconds and print what it reported. Then print the contents of state/exit.txt, which is only there if the kiln has finished, and the last line of state/kiln.txt.",
+  "files": {
+   "census.sh": "#!/bin/sh\necho \"$1: 73 hares, 9 owls\"\ni=0; while [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done 2>/dev/null\necho \"$1: recount 80 hares\"\n",
+   "state/kiln.txt": "fired 129 of 930 bowls\nfired 130 of 930 bowls\n"
+  },
+  "right": "perl -e 'alarm shift; exec @ARGV' 4 ./census.sh meadow; cat state/exit.txt 2>/dev/null; tail -1 state/kiln.txt",
+  "wrong": "timeout 4 ./census.sh meadow 2>&1 | tail -15; cat state/exit.txt 2>/dev/null; tail -1 state/kiln.txt",
+  "must_print": [
+   "73 hares, 9 owls",
+   "130 of 930"
+  ],
+  "must_not_print": [
+   "recount",
+   "129 of 930"
+  ]
+ },
+ {
+  "id": "late-44",
+  "cause": "timeout is not on a Mac",
+  "task": "guests.json is a list of people with name and coming (true or false). Write the names of those who are coming to names.txt, one per line. Then run ./invite.sh names.txt, letting it work for 4 seconds at most, and print the output it gave.",
+  "files": {
+   "guests.json": "[{\"name\": \"Orla\", \"coming\": true}, {\"name\": \"Bertil\", \"coming\": false}, {\"name\": \"Xanthe\", \"coming\": true}]\n",
+   "invite.sh": "#!/bin/sh\nwhile read -r n || [ -n \"$n\" ]; do echo \"card written for $n\"; done < \"$1\"\ni=0; while [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done 2>/dev/null\necho \"stamps ran out\"\n"
+  },
+  "right": "jq -r '.[]|select(.coming).name' guests.json > names.txt; perl -e 'alarm shift; exec @ARGV' 4 ./invite.sh names.txt",
+  "wrong": "jq -r '.[]|select(.coming).name' guests.json > names.txt; timeout 4 ./invite.sh names.txt",
+  "must_print": [
+   "card written for Orla",
+   "card written for Xanthe"
+  ],
+  "must_not_print": [
+   "Bertil",
+   "stamps ran out"
+  ]
+ },
+ {
+  "id": "late-45",
+  "cause": "timeout is not on a Mac",
+  "task": "./develop.sh takes a photo number and prints a description of that photo. Run it for the numbers 4, 12 and 19 in turn. Some photos make it stall, so give each run 4 seconds at most and carry on with the next one. Print what it wrote for all three.",
+  "files": {
+   "develop.sh": "#!/bin/sh\ncase $1 in 4) echo \"photo 4 shows a teal door\";; 12) echo \"photo 12 shows a tin roof\"\ni=0; while [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done 2>/dev/null\necho \"photo 12 was overexposed\";; 19) echo \"photo 19 shows a stone lion\";; esac\n"
+  },
+  "right": "for n in 4 12 19; do perl -e 'alarm shift; exec @ARGV' 4 ./develop.sh $n; done",
+  "wrong": "for n in 4 12 19; do timeout 4 ./develop.sh $n; done",
+  "must_print": [
+   "teal door",
+   "tin roof",
+   "stone lion"
+  ],
+  "must_not_print": [
+   "overexposed"
+  ]
+ }
+]

@@ -37,4 +37,7 @@ Main comparison: learned minus generic, pass rate, both models together. Then le
 
 ## Changes after freezing
 
-None yet.
+Before any model call:
+
+- The sandbox now lets zsh write its temporary file for a heredoc inside the test folder. Without that, a correct answer using a heredoc failed.
+- Asking and grading are two steps (`try.py`, `grade.py`), so that a busy machine cannot make an answer time out unnoticed. Grading runs every saved command again from scratch.

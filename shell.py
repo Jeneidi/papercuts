@@ -30,7 +30,7 @@ def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, in
     with tempfile.TemporaryDirectory(dir="/private/tmp") as d:
         work = Path(d).resolve()
         build(files, work)
-        env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(work), "TMPDIR": str(work), "LANG": "en_US.UTF-8"}
+        env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(work), "TMPDIR": str(work), "TMPPREFIX": str(work / ".zsh"), "LANG": "en_US.UTF-8"}
         p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={work}", "-p", PROFILE, "/bin/zsh", "-f", "-c", 'eval "$1"', "zsh", command],
                              cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
         try:
