@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Paper Cuts">
+  <!-- A sheet of paper with one thin cut through it: a small mistake that is easy to miss. -->
+  <path d="M14 8H40L50 18V56H14Z" fill="none" stroke="#CC785C" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M6 45L58 27" fill="none" stroke="#A65F3F" stroke-width="6" stroke-linecap="round"/>
+</svg>

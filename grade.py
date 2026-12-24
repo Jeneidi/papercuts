@@ -14,8 +14,10 @@ ARMS = ["none", "learned", "generic"]
 
 def grade(job) -> dict:
     r, t = job
-    out, code = run(r["command"], t["files"])
-    return {**r, "cause": t["cause"], "passed": passed(t, out, code), "mistake": cause(out), "exit": code, "output": out[:1000]}
+    runs = [run(r["command"], t["files"]) for _ in range(3)]  # tasks with a 4 second limit depend on how busy the machine is
+    ok = [passed(t, *x) for x in runs]
+    out, code = runs[ok.index(sum(ok) > 1)]  # the majority decides
+    return {**r, "cause": t["cause"], "passed": sum(ok) > 1, "runs_passed": sum(ok), "mistake": cause(out), "exit": code, "output": out[:1000]}
 
 
 def interval(diffs: list[float]) -> list[float]:
@@ -42,7 +44,7 @@ def summary(rows: list[dict]) -> dict:
 def main(tests: str, tries: str) -> None:
     key = {t["id"]: t for t in json.loads(Path(tests).read_text())}
     rows = [json.loads(line) for line in Path(tries).read_text().splitlines()]
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(2) as pool:
         rows = list(pool.map(grade, [(r, key[r["id"]]) for r in rows]))
     Path("grades.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     res = {"all": summary(rows), "by_model": {m: summary([r for r in rows if r["model"] == m]) for m in sorted({r["model"] for r in rows})},

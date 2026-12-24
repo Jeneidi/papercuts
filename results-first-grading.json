@@ -1,0 +1,253 @@
+{
+ "all": {
+  "none": {
+   "tries": 270,
+   "passed": 84.8,
+   "shell_mistake": 1.1,
+   "mistake_but_success_code": 0.0
+  },
+  "learned": {
+   "tries": 270,
+   "passed": 87.4,
+   "shell_mistake": 0.4,
+   "mistake_but_success_code": 0.0
+  },
+  "generic": {
+   "tries": 270,
+   "passed": 80.4,
+   "shell_mistake": 2.6,
+   "mistake_but_success_code": 0.0
+  },
+  "learned minus generic": {
+   "points": 7.0,
+   "interval": [
+    3.3,
+    11.1
+   ]
+  },
+  "learned minus none": {
+   "points": 2.6,
+   "interval": [
+    -0.4,
+    5.9
+   ]
+  },
+  "generic minus none": {
+   "points": -4.4,
+   "interval": [
+    -7.8,
+    -1.5
+   ]
+  }
+ },
+ "by_model": {
+  "claude-haiku-5-5": {
+   "none": {
+    "tries": 135,
+    "passed": 84.4,
+    "shell_mistake": 2.2,
+    "mistake_but_success_code": 0.0
+   },
+   "learned": {
+    "tries": 135,
+    "passed": 90.4,
+    "shell_mistake": 0.7,
+    "mistake_but_success_code": 0.0
+   },
+   "generic": {
+    "tries": 135,
+    "passed": 74.8,
+    "shell_mistake": 5.2,
+    "mistake_but_success_code": 0.0
+   },
+   "learned minus generic": {
+    "points": 15.6,
+    "interval": [
+     8.1,
+     23.0
+    ]
+   },
+   "learned minus none": {
+    "points": 5.9,
+    "interval": [
+     1.5,
+     11.1
+    ]
+   },
+   "generic minus none": {
+    "points": -9.6,
+    "interval": [
+     -16.3,
+     -3.7
+    ]
+   }
+  },
+  "claude-sonnet-5-6": {
+   "none": {
+    "tries": 135,
+    "passed": 85.2,
+    "shell_mistake": 0.0,
+    "mistake_but_success_code": 0.0
+   },
+   "learned": {
+    "tries": 135,
+    "passed": 84.4,
+    "shell_mistake": 0.0,
+    "mistake_but_success_code": 0.0
+   },
+   "generic": {
+    "tries": 135,
+    "passed": 85.9,
+    "shell_mistake": 0.0,
+    "mistake_but_success_code": 0.0
+   },
+   "learned minus generic": {
+    "points": -1.5,
+    "interval": [
+     -4.4,
+     1.5
+    ]
+   },
+   "learned minus none": {
+    "points": -0.7,
+    "interval": [
+     -4.4,
+     2.2
+    ]
+   },
+   "generic minus none": {
+    "points": 0.7,
+    "interval": [
+     -2.2,
+     3.7
+    ]
+   }
+  }
+ },
+ "by_cause": {
+  "a file pattern that matches nothing": {
+   "none": {
+    "tries": 144,
+    "passed": 91.7,
+    "shell_mistake": 1.4,
+    "mistake_but_success_code": 0.0
+   },
+   "learned": {
+    "tries": 144,
+    "passed": 93.1,
+    "shell_mistake": 0.7,
+    "mistake_but_success_code": 0.0
+   },
+   "generic": {
+    "tries": 144,
+    "passed": 88.9,
+    "shell_mistake": 2.8,
+    "mistake_but_success_code": 0.0
+   },
+   "learned minus generic": {
+    "points": 4.2,
+    "interval": [
+     0.7,
+     8.3
+    ]
+   },
+   "learned minus none": {
+    "points": 1.4,
+    "interval": [
+     -2.8,
+     5.6
+    ]
+   },
+   "generic minus none": {
+    "points": -2.8,
+    "interval": [
+     -6.9,
+     0.7
+    ]
+   }
+  },
+  "quote the pattern: --include=*.py": {
+   "none": {
+    "tries": 66,
+    "passed": 93.9,
+    "shell_mistake": 0.0,
+    "mistake_but_success_code": 0.0
+   },
+   "learned": {
+    "tries": 66,
+    "passed": 95.5,
+    "shell_mistake": 0.0,
+    "mistake_but_success_code": 0.0
+   },
+   "generic": {
+    "tries": 66,
+    "passed": 92.4,
+    "shell_mistake": 0.0,
+    "mistake_but_success_code": 0.0
+   },
+   "learned minus generic": {
+    "points": 3.0,
+    "interval": [
+     0.0,
+     9.1
+    ]
+   },
+   "learned minus none": {
+    "points": 1.5,
+    "interval": [
+     0.0,
+     4.5
+    ]
+   },
+   "generic minus none": {
+    "points": -1.5,
+    "interval": [
+     -9.1,
+     4.5
+    ]
+   }
+  },
+  "timeout is not on a Mac": {
+   "none": {
+    "tries": 60,
+    "passed": 58.3,
+    "shell_mistake": 1.7,
+    "mistake_but_success_code": 0.0
+   },
+   "learned": {
+    "tries": 60,
+    "passed": 65.0,
+    "shell_mistake": 0.0,
+    "mistake_but_success_code": 0.0
+   },
+   "generic": {
+    "tries": 60,
+    "passed": 46.7,
+    "shell_mistake": 5.0,
+    "mistake_but_success_code": 0.0
+   },
+   "learned minus generic": {
+    "points": 18.3,
+    "interval": [
+     8.3,
+     28.3
+    ]
+   },
+   "learned minus none": {
+    "points": 6.7,
+    "interval": [
+     -1.7,
+     15.0
+    ]
+   },
+   "generic minus none": {
+    "points": -11.7,
+    "interval": [
+     -18.3,
+     -5.0
+    ]
+   }
+  }
+ },
+ "cost": 4.25
+}

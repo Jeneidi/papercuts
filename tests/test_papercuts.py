@@ -1,0 +1,43 @@
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from causes import cause
+from shell import run
+
+FILES = {"a.txt": "hello\n"}
+
+
+def test_every_task_and_its_known_mistake():
+    import subprocess
+    p = subprocess.run([sys.executable, "check_tasks.py", "tasks/late.json"], cwd=ROOT, capture_output=True, text=True)
+    assert p.returncode == 0 and " 0 bad" in p.stdout, p.stdout + p.stderr
+
+
+def test_mistake_is_seen_even_when_the_exit_code_says_success():
+    out, code = run("ls *.missing; echo done", FILES)
+    out2, code2 = run("(ls *.missing); echo done", FILES)
+    assert cause(out) and cause(out2) and code2 == 0
+
+
+def test_paths_from_the_asking_step_still_work():
+    asked = "/private/var/folders/ab/cdefgh/T/tmpab12cd34"
+    scratch = "/private/tmp/claude-501/-private-x/3a513e17-38e7-4ea4-98c0-15e5aa2e5ea8/scratchpad"
+    assert run(f"cd {asked} && cat a.txt", FILES) == ("hello\n", 0)
+    assert run(f"echo x > {scratch}/f && cat {scratch}/f && rm $(mktemp)", FILES) == ("x\n", 0)
+
+
+def test_sandbox_blocks_network_and_outside_writes():
+    assert run("echo x > /private/tmp/papercuts-escape", FILES)[1] != 0
+    assert not Path("/private/tmp/papercuts-escape").exists()
+    assert run("curl -sm 3 https://example.com", FILES)[1] != 0
+
+
+def test_published_numbers_match_the_grades():
+    rows = [json.loads(x) for x in (ROOT / "grades.jsonl").read_text().splitlines()]
+    res = json.loads((ROOT / "results.json").read_text())["all"]
+    for arm in ("none", "learned", "generic"):
+        mine = [r for r in rows if r["notes"] == arm]
+        assert len(mine) == 270 and res[arm]["passed"] == round(100 * sum(r["passed"] for r in mine) / 270, 1)

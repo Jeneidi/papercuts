@@ -1,5 +1,6 @@
 """Run one untrusted shell command the way the agent would have, locked into a throwaway folder."""
 import os
+import re
 import signal
 import subprocess
 import tempfile
@@ -25,13 +26,23 @@ def build(files: dict[str, str], work: Path) -> None:
             p.chmod(0o755 if text.startswith("#!") else 0o644)
 
 
+# Claude Code tells a model its working folder and its scratch folder. Both belonged to the asking step and are gone now.
+ASKED_IN = re.compile(r"(?:/private)?/var/folders/[^/\s\"']+/[^/\s\"']+/T/tmp[a-z0-9_]{8}(?![\w.])")
+SCRATCH = re.compile(r"/private/tmp/claude-\d+/[^/\s\"']+/[0-9a-f-]{36}/scratchpad")
+MKTEMP = 'mktemp() { command mktemp -p "$TMPDIR" "$@" }; '  # the Mac's own temp folder is locked here
+
+
 def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, int]:
     """stdout and stderr together, as an agent sees them, plus the exit code."""
     with tempfile.TemporaryDirectory(dir="/private/tmp") as d:
-        work = Path(d).resolve()
+        top = Path(d).resolve()
+        work, temp = top / "work", top / "temp"
+        work.mkdir()
+        temp.mkdir()
         build(files, work)
-        env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(work), "TMPDIR": str(work), "TMPPREFIX": str(work / ".zsh"), "LANG": "en_US.UTF-8"}
-        p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={work}", "-p", PROFILE, "/bin/zsh", "-f", "-c", 'eval "$1"', "zsh", command],
+        command = SCRATCH.sub(str(temp), ASKED_IN.sub(str(work), command))
+        env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(work), "TMPDIR": str(temp), "TMPPREFIX": str(temp / "zsh"), "LANG": "en_US.UTF-8"}
+        p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={top}", "-p", PROFILE, "/bin/zsh", "-f", "-c", MKTEMP + 'eval "$1"', "zsh", command],
                              cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             out, _ = p.communicate(timeout=seconds)
@@ -43,7 +54,7 @@ def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, in
             os.killpg(p.pid, signal.SIGKILL)  # anything the command left running
         except (ProcessLookupError, PermissionError):
             pass
-        return out.decode(errors="replace").replace(str(work), "."), code
+        return out.decode(errors="replace").replace(str(work), ".").replace(str(temp), "$TMPDIR"), code
 
 
 def passed(task: dict, out: str, code: int) -> bool:
