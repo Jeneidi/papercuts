@@ -60,7 +60,7 @@ later failures -> tasks  written by an agent that never sees the notes
 
 - **Success means the right output.** The exit code is not trusted, since that is the problem being studied. The check reads what was printed, not how it was made. So I looked for answers that just print the expected text: no passing answer contains all of it.
 - **Every task is checked first.** The right command must pass and the original mistake must fail for the reason the logs gave.
-- **Commands from a model are untrusted.** Each runs in a macOS sandbox with no network, no access to my files, and a time limit.
+- **Commands from a model are untrusted.** Each runs in a macOS sandbox with no network and no access to my home folder, other disks or temporary files. Time, output and disk use are limited, and anything it leaves running is killed.
 - **The plan came first.** [PLAN.md](PLAN.md) was committed before any note, task or model call. Everything that changed later is listed in it.
 
 ## Run it

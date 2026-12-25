@@ -1,15 +1,22 @@
 """Run one untrusted shell command the way the agent would have, locked into a throwaway folder."""
+import ctypes
 import os
+import platform
 import re
 import signal
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
+SANDBOX = ctypes.CDLL("/usr/lib/libsandbox.dylib")
+PAD = [ctypes.c_long(0)] * 5 if platform.machine() == "arm64" else []  # Apple chips take a C function's optional arguments from the stack, after 8 registers
 PROFILE = """(version 1)(allow default)(deny network*)(deny file-write*)
 (allow file-write* (subpath (param "WORK")) (literal "/dev/null") (literal "/dev/tty") (subpath "/dev/fd"))
 (deny file-read* (subpath "/Users") (subpath "/Volumes"))
-(deny file-read-data (subpath "/private/tmp"))
+(deny file-read-data (subpath "/private/tmp") (subpath "/private/var") (subpath "/Library/Preferences") (subpath "/Library/Keychains") (subpath "/Library/Logs") (subpath "/Library/Application Support"))
+(allow file-read-data (subpath "/private/var/db/dyld") (subpath "/private/var/db/timezone") (subpath "/private/var/select") (literal "/private/var/db/xcode_select_link")
+  (literal "/Library/Preferences/com.apple.dt.Xcode.plist") (regex #"^/private/var/folders/.*/T/xcrun_db"))
 (allow file-read* file-read-data (subpath (param "WORK")))
 (deny process-exec (subpath "/opt/homebrew") (subpath "/usr/local"))"""
 
@@ -35,16 +42,32 @@ MKTEMP = 'mktemp() { command mktemp -p "$TMPDIR" "$@" }; '  # the Mac's own temp
 
 
 def stop_leftovers(top: Path) -> None:
-    """A command can move a child to its own group, out of reach of killpg. Its working folder still gives it away."""
-    pid = ""
-    for line in subprocess.run(["/usr/sbin/lsof", "-a", "-u", str(os.getuid()), "-d", "cwd", "-Fpn"], capture_output=True, text=True).stdout.splitlines():
-        if line[0] == "p":
-            pid = line[1:]
-        elif line[0] == "n" and Path(line[1:]).is_relative_to(top):
+    """Kill what killpg missed. A child can change its group and folder, but never the sandbox it inherited:
+    ours is the only one that may write inside this run's folder and not beside it."""
+    may_write = lambda pid, path: SANDBOX.sandbox_check(pid, b"file-write-data", 1, *PAD, ctypes.c_char_p(os.fsencode(path))) == 0
+    top.mkdir(exist_ok=True)  # the check needs a real folder, and the command may have deleted this one
+    for _ in range(3):  # a child may start another while we look
+        pids = map(int, subprocess.run(["/bin/ps", "-U", str(os.getuid()), "-o", "pid="], capture_output=True, text=True).stdout.split())
+        ours = [p for p in pids if may_write(p, top) and not may_write(p, top.parent)]
+        for p in ours:
             try:
-                os.kill(int(pid), signal.SIGKILL)
+                os.kill(p, signal.SIGKILL)
             except ProcessLookupError:
                 pass
+        if not ours:
+            return
+
+
+def too_big(top: Path) -> bool:
+    size = files = 0
+    for folder, _, names in os.walk(top):
+        files += len(names) + 1
+        for n in names:
+            try:
+                size += os.lstat(os.path.join(folder, n)).st_blocks * 512
+            except OSError:
+                pass
+    return size > 200_000_000 or files > 20_000
 
 
 def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, int]:
@@ -61,7 +84,14 @@ def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, in
             p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={top}", "-p", PROFILE, "/bin/zsh", "-f", "-c", LIMIT + MKTEMP + 'eval "$1"', "zsh", command],
                                  cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=printed, stderr=subprocess.STDOUT, start_new_session=True)
             try:
-                code = p.wait(timeout=seconds)
+                end = time.monotonic() + seconds
+                while True:
+                    try:
+                        code = p.wait(timeout=min(0.5, max(0.01, end - time.monotonic())))
+                        break
+                    except subprocess.TimeoutExpired:
+                        if time.monotonic() >= end or too_big(top):
+                            raise
             except subprocess.TimeoutExpired:
                 os.killpg(p.pid, signal.SIGKILL)
                 p.wait()

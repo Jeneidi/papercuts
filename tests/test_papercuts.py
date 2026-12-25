@@ -56,8 +56,15 @@ def test_endless_output_is_cut_and_other_temp_files_are_closed(tmp_path):
 
 def test_a_command_cannot_leave_a_process_behind():
     import subprocess
-    for how in ("POSIX::setsid()", "setpgrp(0,0)"):
+    for how in ("POSIX::setsid()", "setpgrp(0,0)", "POSIX::setsid(); chdir q(/)"):
         run(f"perl -MPOSIX -e 'fork and exit; {how}; exec q(sleep), q(98765)' ; sleep 1", FILES)
         left = subprocess.run(["pgrep", "-f", "sleep 98765"], capture_output=True, text=True).stdout.split()
         subprocess.run(["pkill", "-f", "sleep 98765"])
-        assert not left
+        assert not left, how
+
+
+def test_a_run_cannot_fill_the_disk():
+    import time
+    start = time.monotonic()
+    out, code = run("i=0; while :; do i=$((i+1)); head -c 15000000 /dev/zero > $i; done", FILES)
+    assert code == 124 and time.monotonic() - start < 15
