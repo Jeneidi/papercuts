@@ -68,3 +68,21 @@ def test_a_run_cannot_fill_the_disk():
     start = time.monotonic()
     out, code = run("i=0; while :; do i=$((i+1)); head -c 15000000 /dev/zero > $i; done", FILES)
     assert code == 124 and time.monotonic() - start < 15
+    assert run("for i in $(seq 1 30); do head -c 19000000 /dev/zero > f$i & done; wait", FILES)[1] == 124  # a burst, not a loop
+
+
+def test_a_command_cannot_kill_others_or_start_endless_processes():
+    import subprocess
+    other = subprocess.Popen(["/bin/sleep", "60"])
+    try:
+        assert "rc=1" in run(f"kill -KILL {other.pid}; echo rc=$?", FILES)[0] and other.poll() is None
+        assert "rc=1" in run("kill -KILL $PPID; echo rc=$?", FILES)[0]
+    finally:
+        other.kill()
+        other.wait()
+    assert "rc=143" in run("sleep 30 & kill $!; wait $!; echo rc=$?", FILES)[0]  # its own are fine
+    assert "fork failed" in run("for i in $(seq 1 600); do sleep 5 & done", FILES)[0]
+
+
+def test_python_works_in_the_sandbox():
+    assert run("python3 -c 'print(6*7)'", FILES)[0].splitlines()[-1] == "42"

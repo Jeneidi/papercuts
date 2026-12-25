@@ -18,7 +18,8 @@ PROFILE = """(version 1)(allow default)(deny network*)(deny file-write*)
 (allow file-read-data (subpath "/private/var/db/dyld") (subpath "/private/var/db/timezone") (subpath "/private/var/select") (literal "/private/var/db/xcode_select_link")
   (literal "/Library/Preferences/com.apple.dt.Xcode.plist") (regex #"^/private/var/folders/.*/T/xcrun_db"))
 (allow file-read* file-read-data (subpath (param "WORK")))
-(deny process-exec (subpath "/opt/homebrew") (subpath "/usr/local"))"""
+(deny process-exec (subpath "/opt/homebrew") (subpath "/usr/local"))
+(deny signal)(allow signal (target same-sandbox))"""
 
 
 def build(files: dict[str, str], work: Path) -> None:
@@ -41,14 +42,17 @@ LIMIT = "ulimit -f 40960; ulimit -t 60; "  # 20 MB a file, output included, and 
 MKTEMP = 'mktemp() { command mktemp -p "$TMPDIR" "$@" }; '  # the Mac's own temp folder is locked here
 
 
+def my_programs() -> list[int]:
+    return [int(p) for p in subprocess.run(["/bin/ps", "-U", str(os.getuid()), "-o", "pid="], capture_output=True, text=True).stdout.split()]
+
+
 def stop_leftovers(top: Path) -> None:
     """Kill what killpg missed. A child can change its group and folder, but never the sandbox it inherited:
     ours is the only one that may write inside this run's folder and not beside it."""
     may_write = lambda pid, path: SANDBOX.sandbox_check(pid, b"file-write-data", 1, *PAD, ctypes.c_char_p(os.fsencode(path))) == 0
     top.mkdir(exist_ok=True)  # the check needs a real folder, and the command may have deleted this one
     for _ in range(3):  # a child may start another while we look
-        pids = map(int, subprocess.run(["/bin/ps", "-U", str(os.getuid()), "-o", "pid="], capture_output=True, text=True).stdout.split())
-        ours = [p for p in pids if may_write(p, top) and not may_write(p, top.parent)]
+        ours = [p for p in my_programs() if may_write(p, top) and not may_write(p, top.parent)]
         for p in ours:
             try:
                 os.kill(p, signal.SIGKILL)
@@ -80,14 +84,18 @@ def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, in
         build(files, work)
         command = SCRATCH.sub(str(temp), ASKED_IN.sub(str(work), command))
         env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(work), "TMPDIR": str(temp), "TMPPREFIX": str(temp / "zsh"), "LANG": "en_US.UTF-8"}
+        limit = f"ulimit -u {len(my_programs()) + 300}; " + LIMIT  # the Mac counts every program I have open, so 300 on top of those
         with tempfile.TemporaryFile() as printed:
-            p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={top}", "-p", PROFILE, "/bin/zsh", "-f", "-c", LIMIT + MKTEMP + 'eval "$1"', "zsh", command],
+            p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={top}", "-p", PROFILE, "/bin/zsh", "-f", "-c", limit + MKTEMP + 'eval "$1"', "zsh", command],
                                  cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=printed, stderr=subprocess.STDOUT, start_new_session=True)
             try:
                 end = time.monotonic() + seconds
                 while True:
                     try:
-                        code = p.wait(timeout=min(0.5, max(0.01, end - time.monotonic())))
+                        # ponytail: a look every 0.1 s, so a fast burst can pass 200 MB for a moment. A small disk image per run would be a hard cap.
+                        code = p.wait(timeout=min(0.1, max(0.01, end - time.monotonic())))
+                        if too_big(top):
+                            code = 124
                         break
                     except subprocess.TimeoutExpired:
                         if time.monotonic() >= end or too_big(top):
