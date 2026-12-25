@@ -48,4 +48,4 @@ After the first scoring:
 - `shell.py` now points those paths, and `mktemp`, at the test's own folders. The same 810 saved answers were graded again. No model was asked anything new. That second grading gave +3.0 (-0.4 to 6.7).
 - Some answers with a 4-second limit passed or failed depending on how busy the Mac was. `grade.py` now runs each answer three times and the majority decides, instead of once as planned. This was decided before its result was known. 806 of 810 answers agreed all three times. The final difference is +3.7 (0.7 to 7.0) against general advice and +1.9 (-0.4 to 4.1) against no notes.
 - The plan says five weeks of logs. They cover October 21 to December 24, 2026, which is just over nine.
-- After a security review, the sandbox also closes other programs' temporary files and stops a command that prints more than 20 MB. I graded all 810 saved answers again with it: no verdict changed.
+- After a security review, the sandbox also closes other programs' temporary files, stops a command that prints more than 20 MB, and stops a command from leaving a process behind. I graded all 810 saved answers again with it: no verdict changed.

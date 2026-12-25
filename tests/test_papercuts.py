@@ -52,3 +52,12 @@ def test_endless_output_is_cut_and_other_temp_files_are_closed(tmp_path):
         assert "private" not in run(f"cat {secret}", FILES)[0].splitlines()
     finally:
         secret.unlink()
+
+
+def test_a_command_cannot_leave_a_process_behind():
+    import subprocess
+    for how in ("POSIX::setsid()", "setpgrp(0,0)"):
+        run(f"perl -MPOSIX -e 'fork and exit; {how}; exec q(sleep), q(98765)' ; sleep 1", FILES)
+        left = subprocess.run(["pgrep", "-f", "sleep 98765"], capture_output=True, text=True).stdout.split()
+        subprocess.run(["pkill", "-f", "sleep 98765"])
+        assert not left

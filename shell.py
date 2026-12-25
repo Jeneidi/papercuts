@@ -30,8 +30,21 @@ def build(files: dict[str, str], work: Path) -> None:
 # Claude Code tells a model its working folder and its scratch folder. Both belonged to the asking step and are gone now.
 ASKED_IN = re.compile(r"(?:/private)?/var/folders/[^/\s\"']+/[^/\s\"']+/T/tmp[a-z0-9_]{8}(?![\w.])")
 SCRATCH = re.compile(r"/private/tmp/claude-\d+/[^/\s\"']+/[0-9a-f-]{36}/scratchpad")
-LIMIT = "ulimit -f 40960; "  # 20 MB a file, output included, so an endless command cannot fill the memory
+LIMIT = "ulimit -f 40960; ulimit -t 60; "  # 20 MB a file, output included, and a minute of processor time a process
 MKTEMP = 'mktemp() { command mktemp -p "$TMPDIR" "$@" }; '  # the Mac's own temp folder is locked here
+
+
+def stop_leftovers(top: Path) -> None:
+    """A command can move a child to its own group, out of reach of killpg. Its working folder still gives it away."""
+    pid = ""
+    for line in subprocess.run(["/usr/sbin/lsof", "-a", "-u", str(os.getuid()), "-d", "cwd", "-Fpn"], capture_output=True, text=True).stdout.splitlines():
+        if line[0] == "p":
+            pid = line[1:]
+        elif line[0] == "n" and Path(line[1:]).is_relative_to(top):
+            try:
+                os.kill(int(pid), signal.SIGKILL)
+            except ProcessLookupError:
+                pass
 
 
 def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, int]:
@@ -59,6 +72,7 @@ def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, in
             os.killpg(p.pid, signal.SIGKILL)  # anything the command left running
         except (ProcessLookupError, PermissionError):
             pass
+        stop_leftovers(top)
         return out.decode(errors="replace").replace(str(work), ".").replace(str(temp), "$TMPDIR"), code
 
 
