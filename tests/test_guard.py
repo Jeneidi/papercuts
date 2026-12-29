@@ -31,20 +31,20 @@ def test_timeout_works_like_gnu():
     assert run("timeout 5 cat a.txt", FILES, shell="guard") == ("hello\n", 0)
 
 
-def test_qualifiers_are_stopped_and_look_alikes_are_not():
-    for bad in ("ls *.txt(N)", "for f in d/*(.); do echo $f; done", "ls -t x/*(om[1])", "rm -f a*(N) b", "cat p/*.(txt|md)(N)"):
+def test_qualifiers_are_found_and_look_alikes_are_not():
+    for bad in ("ls *.txt(N)", "for f in d/*(.); do echo $f; done", "ls -t x/*(om[1])", "rm -f a*(N) b", "setopt no_bare_glob_qual; ls *(/)", "cat p/*.(txt|md)(N)"):
         assert qualifier(bad), bad
     for good in ("ls *.txt", "grep -E 'a*(N)' f", "echo \"*(N)\"", "case $x in *.txt) echo;; esac", "python3 - <<'E'\nx*(N)\nE", "echo $((x*(N)))",
                  "setopt bare_glob_qual; ls *(N)", "f() { ls; }", "ls *.(txt|md)", "sed -E s/a\\*(N)/b/ f"):
         assert not qualifier(good), good
-    assert hook("PreToolUse", tool_input={"command": "ls *(N)"})["permissionDecision"] == "deny"
-    assert hook("PreToolUse", tool_input={"command": "ls *"}) is None
 
 
 def test_the_agent_is_told_when_part_of_a_successful_command_did_nothing():
     out, code = run("no-such-tool x; echo fine", {}, shell="guard")
-    assert code == 0 and "no-such-tool" in hook("PostToolUse", tool_response={"stdout": out, "stderr": ""})["additionalContext"]
-    assert hook("PostToolUse", tool_response={"stdout": "command not found: x", "stderr": ""}) is None
+    assert code == 0 and "no-such-tool" in hook("PostToolUse", tool_input={"command": "x"}, tool_response={"stdout": out, "stderr": ""})["additionalContext"]
+    assert hook("PostToolUse", tool_input={"command": "x"}, tool_response={"stdout": "command not found: x", "stderr": ""}) is None
+    for event in ("PostToolUse", "PostToolUseFailure"):
+        assert "switched off" in hook(event, tool_input={"command": "ls *(.)"}, tool_response={"stdout": ""})["additionalContext"]
 
 
 def test_the_hook_as_claude_code_calls_it(tmp_path):

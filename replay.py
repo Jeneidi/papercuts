@@ -13,12 +13,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from causes import cause
-from shell import GUARD, HARNESS  # puts guard/ on the path
-from guard import QUOTED, qualifier  # noqa: I001
+from shell import GUARD, HARNESS, note  # puts guard/ on the path
+from guard import QUOTED  # noqa: I001
 
 TOOLS = "ls cat head tail grep egrep fgrep sed awk find wc sort uniq cut tr basename dirname stat file du md5 shasum diff comm paste nl rev seq jq column expr tac cmp strings date test echo printf".split()
 WORDS = set(TOOLS) | set("cd pwd true false [ [[ ]] for in do done if then else elif fi while read case esac : local export set unset typeset break continue".split())
-PATHS = [str(p) for t in TOOLS for d in ("/bin", "/usr/bin") if (p := Path(d, t)).exists()]
+PATHS = [str(p) for t in TOOLS for d in ("/bin", "/usr/bin", "/sbin") if (p := Path(d, t)).exists()]
 PROFILE = f"""(version 1)(allow default)(deny network*)(deny mach-lookup)(deny signal)(deny file-write*)
 (allow file-write* (literal "/dev/null") (subpath (param "TEMP")))
 (deny process-exec*)(allow process-exec* {" ".join(f'(literal "{p}")' for p in [*PATHS, "/bin/zsh", "/bin/bash"])})"""
@@ -37,10 +37,8 @@ def reads_only(command: str) -> bool:
 
 
 def once(command: str, cwd: str, shell: str, temp: str) -> tuple[str, int] | None:
-    if shell == "guard" and qualifier(command):
-        return "told", 126
     start = ["/bin/bash", "--norc"] if shell == "bash" else ["/bin/zsh", "-f"]
-    env = {"PATH": "/usr/bin:/bin", "HOME": str(Path.home()), "TMPDIR": temp, "TMPPREFIX": temp + "/zsh", "LANG": "en_US.UTF-8"}
+    env = {"PATH": "/usr/bin:/bin:/sbin", "HOME": str(Path.home()), "TMPDIR": temp, "TMPPREFIX": temp + "/zsh", "LANG": "en_US.UTF-8"}
     try:
         p = subprocess.run(["/usr/bin/sandbox-exec", "-D", f"TEMP={temp}", "-p", PROFILE, *start, "-c", "ulimit -t 20; " + SHELLS[shell] + 'eval "$1"', "zsh", command],
                            cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
@@ -70,7 +68,7 @@ def compare(r: dict) -> dict:
     res = {"session": r["session"], "mistake": bool(found or hidden), "hidden": hidden, "silent": out["zsh"][1] == 0}
     for s in ("bash", "guard"):
         text = out[s][0]
-        res[s] = {"same": out[s] == out["zsh"], "mistake": bool(cause(text)) or (s == "bash" and "syntax error" in text), "told": text == "told",
+        res[s] = {"same": out[s] == out["zsh"], "mistake": bool(cause(text)) or (s == "bash" and "syntax error" in text), "told": s == "guard" and bool(note(r["command"], text, out[s][1])),
                   "lost": bool(real(before) - real(text)), "found": bool(real(text) - real(before))}
     return res
 
@@ -97,12 +95,12 @@ def main(calls: str, limit: str = "3000", out: str = "") -> None:
     res["mistakes_in_plain_zsh"] = {"commands": len(bad), "exit_code_says_success": sum(g["silent"] for g in bad), "error_text_thrown_away_too": sum(g["hidden"] for g in bad)}
     res["normal_commands"] = len(good)
     for s in ("bash", "guard"):
-        res[s] = {"mistakes_left": sum(g[s]["mistake"] for g in bad), "told_before_running": sum(g[s]["told"] for g in bad),
+        res[s] = {"mistakes_left": sum(g[s]["mistake"] for g in bad), "agent_told": sum(g[s]["told"] for g in bad),
                   "mistakes_where_more_was_found": sum(g[s]["found"] for g in bad), "mistakes_where_a_line_was_lost": sum(g[s]["lost"] for g in bad),
-                  "normal_commands_changed": sum(not g[s]["same"] for g in good), "normal_commands_that_lost_a_line": sum(g[s]["lost"] for g in good), "normal_commands_with_a_new_mistake": sum(g[s]["mistake"] for g in good)}
+                  "normal_commands_changed": sum(not g[s]["same"] for g in good), "normal_commands_that_lost_a_line": sum(g[s]["lost"] for g in good), "normal_commands_with_a_new_mistake": sum(g[s]["mistake"] for g in good), "normal_commands_with_a_note": sum(g[s]["told"] for g in good)}
     per = {}
     for g in got:
-        per.setdefault(g["session"], []).append((g["mistake"], g["mistake"] and (g["guard"]["mistake"] or g["guard"]["told"])))
+        per.setdefault(g["session"], []).append((g["mistake"], g["guard"]["mistake"]))
     res["guard_minus_plain_mistakes_per_100"] = share_and_interval(list(per.values()))
     print(json.dumps(res, indent=1))
     if out:

@@ -1,7 +1,7 @@
 """Does the mistake reach the user? A model gets a task, its first command is the logged mistake, and it carries on to a final answer.
 The arms differ only in the shell. Every command runs in the sandbox of shell.py. Finished tries are never repeated.
 
-python3 agent.py tasks/later.json agents.jsonl"""
+python3 agent.py tasks/final.json agents.jsonl"""
 import argparse
 import importlib
 import json
@@ -10,8 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from first_run import interval
-from shell import run
-from guard import answer, qualifier  # noqa: I001
+from shell import note, run
 
 ask, command = (getattr(importlib.import_module("try"), n) for n in ("ask", "command"))
 TURNS = 6
@@ -24,12 +23,10 @@ If something the task mentions is missing, the rest must still be done. Do not r
 
 def look(cmd: str, before: list[str], files: dict, shell: str) -> str:
     """What the agent sees. Earlier commands are run again first, silently, so their files are there."""
-    if shell == "guard" and qualifier(cmd):
-        return "Error: " + answer({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": cmd}})["permissionDecisionReason"]
     quote = lambda x: "'" + x.replace("'", "'\\''") + "'"
-    out, code = run("".join(f"(eval {quote(b)}) >/dev/null 2>&1\n" for b in before if not (shell == "guard" and qualifier(b))) + cmd, files, 40, shell)
-    note = answer({"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_response": out}) if shell == "guard" and code == 0 else None
-    return (f"Exit code {code}\n" if code else "") + out[:6000] + (f"\n<system-reminder>{note['additionalContext']}</system-reminder>" if note else "")
+    out, code = run("".join(f"(eval {quote(b)}) >/dev/null 2>&1\n" for b in before) + cmd, files, 40, shell)
+    told = note(cmd, out, code) if shell == "guard" else ""
+    return (f"Exit code {code}\n" if code else "") + out[:6000] + (f"\n<system-reminder>{told}</system-reminder>" if told else "")
 
 
 def solve(model: str, shell: str, t: dict, rep: int) -> dict:

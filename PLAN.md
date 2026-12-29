@@ -88,3 +88,17 @@ Listed price at most $20 in total, about $1.50 of it spent on the trials.
 - macOS 27.3 now has its own `timeout`. The sandbox hides it, since older versions do not. The guard's one is only used when there is no other.
 - When the sandbox stops a command, the code is now -1. It was 124, which is also what `timeout` returns.
 - `grade.py` still grades the old answers in the old shell.
+
+## The first final set is spent. A new one is drawn
+
+Written December 30, 2026, after the first later set and before the second.
+
+**What the first set showed** (120 tasks, `tasks/later.json`, numbers in `results-spent-set.json`): the logged mistake did its job first time in 35 of 120 tasks in plain zsh and 107 with the guard, +60 points (51 to 69). But `setopt no_nomatch` alone did 110. The guard lost because it blocked every command with a glob qualifier, and several of those would have worked anyway.
+
+**What I changed.** The guard no longer blocks anything. The command runs, and if it held a qualifier the agent is told afterwards that this pattern matched nothing. It also no longer overlooks a qualifier when the command itself switches them off. Nothing else about the guard changed. The task writer is now told that qualifiers are off, so it stops adding its own option for that. I stopped the agent test after 74 tasks to save its cost for the new set.
+
+**The new final set.** Every later session with a shell mistake that was not in the first draw: 78 sessions, up to December 29, 23:53 UTC, one random mistake each. I have only counted them. The change was chosen after seeing the first set, so only this one counts.
+
+**Replay.** The first one tried 3,000 later commands: 100 shell mistakes in plain zsh, 5 with the guard, and 0 of 2,743 working commands changed. I looked at one of the 5: my test had left `/sbin` out of the PATH, so `md5` was missing in every shell. That is fixed, and the replay runs again on all later commands, with the newest ones added. The part of the guard it tests has not changed.
+
+**The win rules stay the same.** One is added: guard minus `no_nomatch` alone is shown next to the result, whatever it is. I expect a small lead or none, because nearly all of the gain comes from that one option.

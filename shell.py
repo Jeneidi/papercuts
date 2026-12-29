@@ -13,8 +13,6 @@ import tempfile
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "guard"))
-from guard import qualifier  # noqa: E402
 
 SANDBOX = ctypes.CDLL("/usr/lib/libsandbox.dylib")
 PAD = [ctypes.c_long(0)] * 5 if platform.machine() == "arm64" else []  # Apple chips take a C function's optional arguments from the stack, after 8 registers
@@ -47,6 +45,7 @@ ASKED_IN = re.compile(r"(?:/private)?/var/folders/[^/\s\"']+/[^/\s\"']+/T/tmp[a-
 SCRATCH = re.compile(r"/private/tmp/claude-\d+/[^/\s\"']+/[0-9a-f-]{36}/scratchpad")
 HARNESS = "setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL NO_BRACE_CCL NO_MAGIC_EQUAL_SUBST NO_RC_QUOTES NO_EQUALS; "  # what Claude Code 2.1.285 sets before every zsh command
 GUARD = Path(__file__).resolve().parent / "guard"
+sys.path.insert(0, str(GUARD))
 CUT_OFF = -1  # the exit code when this file stops a command. Not 124: that is what `timeout` itself returns.
 LIMIT = "ulimit -f 40960; ulimit -t 60; "  # 20 MB a file, output included, and a minute of processor time a process
 MKTEMP = 'mktemp() { command mktemp -p "$TMPDIR" "$@"; }; '  # the Mac's own temp folder is locked here
@@ -97,11 +96,16 @@ def tools() -> str:
     return d.name
 
 
+def note(command: str, out: str, code: int) -> str:
+    """What the guard's hook tells the agent after a command, or nothing."""
+    from guard import answer
+    a = answer({"hook_event_name": "PostToolUseFailure" if code else "PostToolUse", "tool_name": "Bash", "tool_input": {"command": command}, "tool_response": out})
+    return a["additionalContext"] if a else ""
+
+
 def run(command: str, files: dict[str, str], seconds: int = 20, shell: str = "zsh") -> tuple[str, int]:
     """stdout and stderr together, as an agent sees them, plus the exit code.
     shell: old (bare zsh), zsh (as Claude Code starts it), no_nomatch (plus that one option), timeout_only (plus only the guard's timeout), bash (the Mac's own), guard (Paper Cuts)."""
-    if shell == "guard" and (word := qualifier(command)):
-        return f"Not run. {word}: glob qualifiers are switched off", 126
     with tempfile.TemporaryDirectory(dir="/private/tmp") as d:
         top = Path(d).resolve()
         work, temp = top / "work", top / "temp"

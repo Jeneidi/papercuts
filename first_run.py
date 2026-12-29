@@ -1,6 +1,6 @@
 """Run each logged mistake once in every shell. Does the command do its job the first time? Writes first-run.jsonl and first-run-results.json.
 
-python3 first_run.py tasks/later.json"""
+python3 first_run.py tasks/final.json"""
 import json
 import random
 import sys
@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from causes import cause
-from shell import passed, run
+from shell import note, passed, run
 
 SHELLS = ["zsh", "no_nomatch", "timeout_only", "bash", "guard"]
 
@@ -25,7 +25,7 @@ def one(job: tuple[dict, str, str]) -> dict:
     runs = [run(t[which], t["files"], shell=shell) for _ in range(3)]  # a busy Mac can make one run late, so two of three decide
     ok = [passed(t, *x) for x in runs]
     out, code = runs[ok.index(sum(ok) > 1)]
-    return {"id": t["id"], "cause": t["cause"], "command": which, "shell": shell, "passed": sum(ok) > 1, "exit": code, "mistake": cause(out), "output": out[:1000]}
+    return {"id": t["id"], "cause": t["cause"], "command": which, "shell": shell, "passed": sum(ok) > 1, "exit": code, "mistake": cause(out), "told": shell == "guard" and bool(note(t[which], out, code)), "output": out[:1000]}
 
 
 def main(tests: str) -> None:
@@ -38,7 +38,8 @@ def main(tests: str) -> None:
     res = {"tasks": len(tasks), "harmless": sum(t["harmless"] for t in tasks)}
     for s in SHELLS:
         mine = [get["wrong", s, i] for i in ids]
-        res[s] = {"did_the_job_first_time": sum(r["passed"] for r in mine), "failed_but_exit_code_0": sum(not r["passed"] and r["exit"] == 0 for r in mine),
+        res[s] = {"did_the_job_first_time": sum(r["passed"] for r in mine), "failed_with_exit_code_0": sum(not r["passed"] and r["exit"] == 0 for r in mine),
+                  "and_no_note_from_the_guard": sum(not r["passed"] and r["exit"] == 0 and not r["told"] for r in mine),
                   "good_commands_still_right": sum(get["right", s, i]["passed"] for i in ids),
                   "by_cause": {c: f"{sum(r['passed'] for r in mine if r['cause'] == c)}/{sum(r['cause'] == c for r in mine)}" for c in sorted({t["cause"] for t in tasks})}}
     for s in SHELLS[:-1]:

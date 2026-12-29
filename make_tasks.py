@@ -1,7 +1,7 @@
 """Turn logged mistakes into public tasks: neutral story, made-up files, a right command, and the same kind of mistake.
 A model writes them from the private log. It is told nothing about the guard. Each task is checked by running it, and gets three attempts.
 
-python3 make_tasks.py private/later.jsonl tasks/later.json 100"""
+python3 make_tasks.py private/later.jsonl tasks/final.json 100"""
 import json
 import random
 import re
@@ -31,6 +31,7 @@ Rules:
 - Only tools that come with macOS (ls, grep, find, sed, awk, cat, python3, perl, ruby, jq, tar...). No network, no Homebrew, no git. If the original used another tool, put a small stand-in script in the files and call it by its path.
 - The wrong command must hit the same shell error as the original. If harmless is false, that error must be why a must_print string is missing. If harmless is true, everything in must_print must still be printed.
 - must_print holds content the user wants (from files, names, counts). Never an error message or a "none found" line, and the task never asks to see one.
+- In this shell glob qualifiers such as *.txt(N) are switched off, so a pattern that ends in one matches nothing. Do not add any setopt line.
 - Keep it short: shorten the original to the part around the mistake, at most about 5 steps. Everything finishes within 5 seconds."""
 
 
@@ -51,8 +52,8 @@ def faults(t: dict, kind: str) -> str:
         return f"broken task: {e!r}"
 
 
-def write(job: tuple[int, dict]) -> tuple[dict | None, float]:
-    n, r = job
+def write(job: tuple[str, dict]) -> tuple[dict | None, float]:
+    name, r = job
     kind = cause(r["output"])
     prompt = f"Kind of mistake: {kind}\n\nOriginal command:\n{r['command'][:3000]}\n\nWhat it returned:\n{r['output'][:1500]}"
     spent, extra = 0.0, ""
@@ -65,7 +66,7 @@ def write(job: tuple[int, dict]) -> tuple[dict | None, float]:
         except (ValueError, TypeError) as e:
             t, problem = {}, f"not one JSON object: {e}"
         if not problem:
-            return {"id": f"later-{n:03}", "cause": kind, **{k: t[k] for k in ("harmless", "task", "files", "right", "wrong", "must_print")}, "must_not_print": t.get("must_not_print") or []}, spent
+            return {"id": name, "cause": kind, **{k: t[k] for k in ("harmless", "task", "files", "right", "wrong", "must_print")}, "must_not_print": t.get("must_not_print") or []}, spent
         extra = f"\n\nYour last version:\n{reply[:4000]}\n\nIt failed a check: {problem}\nSend a corrected JSON object."
     return None, spent
 
@@ -79,11 +80,17 @@ def main(calls: str, out: str, many: str) -> None:
             sessions.add(r["session"])
             rows.append(r)
     rows = rows[:int(many)]
-    with ThreadPoolExecutor(4) as ex:
-        got = list(ex.map(write, enumerate(rows, 1)))
-    tasks = [t for t, _ in got if t]
+    part = Path(out + ".part")  # saved as they come, so a stopped run goes on where it was
+    got = dict(json.loads(x) for x in part.read_text().splitlines()) if part.exists() else {}
+    todo = [j for j in enumerate(rows, 1) if j[0] not in got]
+    with ThreadPoolExecutor(4) as ex, open(part, "a") as f:
+        for (n, _), result in zip(todo, ex.map(write, [(f"{Path(out).stem}-{n:03}", r) for n, r in todo])):
+            got[n] = result
+            f.write(json.dumps([n, result]) + "\n")
+            f.flush()
+    tasks = [t for _, (t, _) in sorted(got.items()) if t]
     Path(out).write_text(json.dumps(tasks, indent=1, ensure_ascii=False) + "\n")
-    print(f"{len(pool)} mistakes, {len(sessions)} sessions, {len(rows)} drawn, {len(tasks)} tasks, ${sum(c for _, c in got):.2f}")
+    print(f"{len(pool)} mistakes, {len(sessions)} sessions, {len(rows)} drawn, {len(tasks)} tasks, ${sum(c for _, c in got.values()):.2f}")
 
 
 if __name__ == "__main__":
