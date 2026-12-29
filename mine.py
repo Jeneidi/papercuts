@@ -35,12 +35,12 @@ def calls(path: Path):
                 if b.get("type") == "tool_use" and b.get("name") == "Bash":
                     cmd = (b.get("input") or {}).get("command")
                     if isinstance(cmd, str):
-                        open_calls[b["id"]] = (cmd, m.get("model", ""), e.get("timestamp", ""))
+                        open_calls[b["id"]] = (cmd, m.get("model", ""), e.get("timestamp", ""), e.get("cwd", ""))
                 elif b.get("type") == "tool_result" and b.get("tool_use_id") in open_calls:
-                    cmd, model, at = open_calls.pop(b["tool_use_id"])
+                    cmd, model, at, cwd = open_calls.pop(b["tool_use_id"])
                     out = text_of(b.get("content"))
                     x = EXIT.match(out)
-                    yield {"id": b["tool_use_id"], "session": hashlib.sha256(path.stem.encode()).hexdigest()[:10], "model": model, "at": at,
+                    yield {"id": b["tool_use_id"], "session": hashlib.sha256(path.stem.encode()).hexdigest()[:10], "model": model, "at": at, "cwd": cwd,
                            "error": bool(b.get("is_error")), "exit": int(x[1]) if x else None, "command": cmd, "output": out[:4000]}
     yield {"broken": broken, "unfinished": len(open_calls)}
 

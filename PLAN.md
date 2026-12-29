@@ -49,3 +49,42 @@ After the first scoring:
 - Some answers with a 4-second limit passed or failed depending on how busy the Mac was. `grade.py` now runs each answer three times and the majority decides, instead of once as planned. This was decided before its result was known. 806 of 810 answers agreed all three times. The final difference is +3.7 (0.7 to 7.0) against general advice and +1.9 (-0.4 to 4.1) against no notes.
 - The plan says five weeks of logs. They cover October 21 to December 24, 2026, which is just over nine.
 - After a security review, the sandbox also closes other programs' temporary files, limits output and disk use, and kills anything a command leaves running. I graded all 810 saved answers again with it: no verdict changed.
+
+# Second plan: a guard instead of notes
+
+Written December 30, 2026, before any later mistake was read, turned into a task or run.
+
+## Question
+
+The notes were not shown to help. Can the shell itself stop these mistakes, with nothing for the model to remember?
+
+**The guard** (`guard/`) is three small hooks for Claude Code. At the start of a session it sets one zsh option, `no_nomatch`, so a pattern without a match is passed on as typed instead of dropping the command. It adds the usual tool folders and a small `timeout` to the end of the PATH. Before a command it stops a glob qualifier such as `*.txt(N)`, which Claude Code's shell has switched off. After a command it tells the agent when part of it was refused although the exit code says success.
+
+## Split by date
+
+- **Development: up to December 24, 2026, 13:06 UTC.** 124,628 commands still in my logs, the 45 old tasks, 23 trial tasks and a trial replay of 1,500 commands. The guard was built and tuned on these.
+- **Final: after that, up to December 29, 19:14 UTC.** 19,862 commands. So far I have only counted them: 391 shell mistakes by cause, and commands per day. None has been read. Commands from work on this project are taken out.
+
+## Three final tests
+
+1. **First run (primary).** One mistake is drawn at random from each of 120 later sessions, leaving out tools missing from my own PATH. A model that is told nothing about the guard rewrites each as a public task and says whether the real mistake was harmless. `check_tasks.py` runs both commands of every task. Then the logged mistake runs in five shells. Measure: the share that prints what the task asked for the first time.
+2. **Replay.** Up to 3,000 real later commands that only read files run again on my Mac, with writing, network and signals blocked. Measure: shell mistakes per 100 commands, and how many commands that worked before change at all. Only counts leave my Mac.
+3. **Agents.** Haiku and Sonnet get each task with the logged mistake as their first command and carry on until they answer. Measure: right answers, and commands needed.
+
+Rivals in test 1: `setopt no_nomatch` alone, the guard's `timeout` alone, and the Mac's own bash. Plain zsh is started with the options Claude Code 2.1.285 sets.
+
+## What counts as a win
+
+- First run: guard minus plain zsh, the 95% interval stays above +20 points.
+- Replay: at most 5 in 1,000 of the commands that worked before change.
+- Agents: fewer commands per task, interval below zero, and right answers not more than 3 points lower.
+
+Intervals draw whole tasks or whole sessions 10,000 times. Trial results on development data: first run 10 of 23 in plain zsh and 23 of 23 with the guard; replay 74 mistakes to 0, with 0 of 1,327 working commands changed; Haiku was right 45 of 45 times either way, but needed 2.4 commands instead of 1.2. So I expect the gain to be fewer wasted steps, not more right answers.
+
+Listed price at most $20 in total, about $1.50 of it spent on the trials.
+
+## Changes to the test bench
+
+- macOS 27.3 now has its own `timeout`. The sandbox hides it, since older versions do not. The guard's one is only used when there is no other.
+- When the sandbox stops a command, the code is now -1. It was 124, which is also what `timeout` returns.
+- `grade.py` still grades the old answers in the old shell.

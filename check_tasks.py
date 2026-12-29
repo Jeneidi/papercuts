@@ -15,8 +15,8 @@ for f in sys.argv[1:]:
         if not passed(t, out, code) or cause(out):
             errs.append(f"the right command fails: {out[:200]!r} {code}")
         out, code = run(t["wrong"], t["files"])
-        if passed(t, out, code):
-            errs.append("the wrong command passes")
+        if passed(t, out, code) != t.get("harmless", False):  # some mistakes cost nothing, and those tasks say so
+            errs.append("the wrong command passes, or a harmless one fails")
         if cause(out) != t["cause"]:
             errs.append(f"the wrong command shows {cause(out)}, not {t['cause']}: {out[:120]!r}")
         if t["id"] in ids:

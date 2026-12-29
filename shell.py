@@ -1,13 +1,20 @@
 """Run one untrusted shell command the way the agent would have, locked into a throwaway folder."""
+import atexit
 import ctypes
+import functools
 import os
 import platform
 import re
+import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "guard"))
+from guard import qualifier  # noqa: E402
 
 SANDBOX = ctypes.CDLL("/usr/lib/libsandbox.dylib")
 PAD = [ctypes.c_long(0)] * 5 if platform.machine() == "arm64" else []  # Apple chips take a C function's optional arguments from the stack, after 8 registers
@@ -38,8 +45,11 @@ def build(files: dict[str, str], work: Path) -> None:
 # Claude Code tells a model its working folder and its scratch folder. Both belonged to the asking step and are gone now.
 ASKED_IN = re.compile(r"(?:/private)?/var/folders/[^/\s\"']+/[^/\s\"']+/T/tmp[a-z0-9_]{8}(?![\w.])")
 SCRATCH = re.compile(r"/private/tmp/claude-\d+/[^/\s\"']+/[0-9a-f-]{36}/scratchpad")
+HARNESS = "setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL NO_BRACE_CCL NO_MAGIC_EQUAL_SUBST NO_RC_QUOTES NO_EQUALS; "  # what Claude Code 2.1.285 sets before every zsh command
+GUARD = Path(__file__).resolve().parent / "guard"
+CUT_OFF = -1  # the exit code when this file stops a command. Not 124: that is what `timeout` itself returns.
 LIMIT = "ulimit -f 40960; ulimit -t 60; "  # 20 MB a file, output included, and a minute of processor time a process
-MKTEMP = 'mktemp() { command mktemp -p "$TMPDIR" "$@" }; '  # the Mac's own temp folder is locked here
+MKTEMP = 'mktemp() { command mktemp -p "$TMPDIR" "$@"; }; '  # the Mac's own temp folder is locked here
 
 
 def my_programs() -> list[int]:
@@ -74,8 +84,24 @@ def too_big(top: Path) -> bool:
     return size > 200_000_000 or files > 20_000
 
 
-def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, int]:
-    """stdout and stderr together, as an agent sees them, plus the exit code."""
+@functools.cache
+def tools() -> str:
+    """The Mac's own tools without `timeout`: macOS 27.3 has one, older versions do not."""
+    if not Path("/usr/bin/timeout").exists():
+        return "/usr/bin"
+    d = tempfile.TemporaryDirectory(dir="/private/tmp")
+    atexit.register(d.cleanup)
+    for p in Path("/usr/bin").iterdir():
+        if p.name != "timeout":
+            Path(d.name, p.name).symlink_to(p)
+    return d.name
+
+
+def run(command: str, files: dict[str, str], seconds: int = 20, shell: str = "zsh") -> tuple[str, int]:
+    """stdout and stderr together, as an agent sees them, plus the exit code.
+    shell: old (bare zsh), zsh (as Claude Code starts it), no_nomatch (plus that one option), timeout_only (plus only the guard's timeout), bash (the Mac's own), guard (Paper Cuts)."""
+    if shell == "guard" and (word := qualifier(command)):
+        return f"Not run. {word}: glob qualifiers are switched off", 126
     with tempfile.TemporaryDirectory(dir="/private/tmp") as d:
         top = Path(d).resolve()
         work, temp = top / "work", top / "temp"
@@ -83,10 +109,15 @@ def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, in
         temp.mkdir()
         build(files, work)
         command = SCRATCH.sub(str(temp), ASKED_IN.sub(str(work), command))
-        env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(work), "TMPDIR": str(temp), "TMPPREFIX": str(temp / "zsh"), "LANG": "en_US.UTF-8"}
+        start = {"old": "", "bash": "", "zsh": HARNESS, "no_nomatch": "setopt no_nomatch; " + HARNESS, "timeout_only": f"PATH=$PATH:{top}/guard/bin; " + HARNESS,
+                 "guard": f"export PAPERCUTS_BIN={top}/guard/bin; source {top}/guard/guard.zsh; " + HARNESS}[shell]
+        if shell in ("guard", "timeout_only"):
+            shutil.copytree(GUARD, top / "guard", ignore=shutil.ignore_patterns("__pycache__"))
+        env = {"PATH": f"{tools()}:/bin:/usr/sbin:/sbin", "HOME": str(work), "TMPDIR": str(temp), "TMPPREFIX": str(temp / "zsh"), "LANG": "en_US.UTF-8"}
         limit = f"ulimit -u {len(my_programs()) + 300}; " + LIMIT  # the Mac counts every program I have open, so 300 on top of those
         with tempfile.TemporaryFile() as printed:
-            p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={top}", "-p", PROFILE, "/bin/zsh", "-f", "-c", limit + MKTEMP + 'eval "$1"', "zsh", command],
+            p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={top}", "-p", PROFILE, *(["/bin/bash", "--norc"] if shell == "bash" else ["/bin/zsh", "-f"]), "-c",
+                                  limit + MKTEMP + start + 'eval "$1"', "zsh", command],
                                  cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=printed, stderr=subprocess.STDOUT, start_new_session=True)
             try:
                 end = time.monotonic() + seconds
@@ -95,7 +126,7 @@ def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, in
                         # ponytail: a look every 0.1 s, so a fast burst can pass 200 MB for a moment. A small disk image per run would be a hard cap.
                         code = p.wait(timeout=min(0.1, max(0.01, end - time.monotonic())))
                         if too_big(top):
-                            code = 124
+                            code = CUT_OFF
                         break
                     except subprocess.TimeoutExpired:
                         if time.monotonic() >= end or too_big(top):
@@ -103,7 +134,7 @@ def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, in
             except subprocess.TimeoutExpired:
                 os.killpg(p.pid, signal.SIGKILL)
                 p.wait()
-                code = 124
+                code = CUT_OFF
             printed.seek(0)
             out = printed.read()
         try:
@@ -116,4 +147,4 @@ def run(command: str, files: dict[str, str], seconds: int = 20) -> tuple[str, in
 
 def passed(task: dict, out: str, code: int) -> bool:
     lines = [x.strip() for x in out.splitlines()]
-    return code != 124 and all(any(w in x for x in lines) for w in task["must_print"]) and not any(w in out for w in task.get("must_not_print", []))
+    return code != CUT_OFF and all(any(w in x for x in lines) for w in task["must_print"]) and not any(w in out for w in task.get("must_not_print", []))

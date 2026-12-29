@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from causes import cause
-from shell import run
+from shell import CUT_OFF, run
 
 FILES = {"a.txt": "hello\n"}
 
@@ -67,8 +67,8 @@ def test_a_run_cannot_fill_the_disk():
     import time
     start = time.monotonic()
     out, code = run("i=0; while :; do i=$((i+1)); head -c 15000000 /dev/zero > $i; done", FILES)
-    assert code == 124 and time.monotonic() - start < 15
-    assert run("for i in $(seq 1 30); do head -c 19000000 /dev/zero > f$i & done; wait", FILES)[1] == 124  # a burst, not a loop
+    assert code == CUT_OFF and time.monotonic() - start < 15
+    assert run("for i in $(seq 1 30); do head -c 19000000 /dev/zero > f$i & done; wait", FILES)[1] == CUT_OFF  # a burst, not a loop
 
 
 def test_a_command_cannot_kill_others_or_start_endless_processes():
@@ -81,7 +81,7 @@ def test_a_command_cannot_kill_others_or_start_endless_processes():
         other.kill()
         other.wait()
     assert "rc=143" in run("sleep 30 & kill $!; wait $!; echo rc=$?", FILES)[0]  # its own are fine
-    assert "fork failed" in run("for i in $(seq 1 600); do sleep 5 & done", FILES)[0]
+    assert "fork failed" in run("for i in $(seq 1 600); do sleep 30 & done", FILES)[0]
 
 
 def test_python_works_in_the_sandbox():

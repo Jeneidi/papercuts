@@ -1,0 +1,35 @@
+#!/usr/bin/perl
+# GNU timeout for a Mac: timeout [-s SIGNAL] [-k SECONDS] [--preserve-status] [--foreground] SECONDS COMMAND [ARG...]
+use strict; use warnings; use POSIX ();
+use Config; use Getopt::Long qw(:config posix_default bundling no_ignore_case); use Time::HiRes qw(setitimer ITIMER_REAL);
+
+my ($signal, $kill, $keep, $foreground, $verbose) = ('TERM');
+sub usage { print STDERR "timeout: $_[0]\nusage: timeout [-s SIGNAL] [-k DURATION] DURATION COMMAND [ARG]...\n"; exit 125 }
+sub seconds { my ($n, $u) = $_[0] =~ /^(\d+\.?\d*|\.\d+)([smhd]?)$/ or usage("invalid time interval '$_[0]'"); $n * {'' => 1, s => 1, m => 60, h => 3600, d => 86400}->{$u} }
+GetOptions('s|signal=s' => \$signal, 'k|kill-after=s' => \$kill, 'preserve-status|p' => \$keep, 'foreground|f' => \$foreground, 'v|verbose' => \$verbose) or usage('bad option');
+@ARGV >= 2 or usage('missing operand');
+my $limit = seconds(shift); $kill = seconds($kill) if defined $kill;
+my @names = split ' ', $Config{sig_name};
+$signal =~ s/^SIG//i; $signal = $signal =~ /^\d+$/ ? $names[$signal] : uc $signal;
+defined $signal && grep { $_ eq $signal } @names or usage('invalid signal');
+
+my $child = fork // die "timeout: $!\n";
+if (!$child) {
+  setpgrp(0, 0) unless $foreground;
+  { no warnings 'exec'; exec { $ARGV[0] } @ARGV }
+  print STDERR "timeout: failed to run command '$ARGV[0]': $!\n";
+  POSIX::_exit($!{ENOENT} ? 127 : 126);
+}
+my $late = 0; my $killed = 0;
+my $send = sub { kill $_[0], $foreground ? $child : -$child or kill $_[0], $child };
+$SIG{$_} = $send for qw(INT TERM HUP QUIT);
+$SIG{ALRM} = sub {
+  if ($late++) { $killed = 1; return $send->('KILL') }
+  print STDERR "timeout: sending signal $signal to command '$ARGV[0]'\n" if $verbose;
+  $send->($signal); $send->('CONT');
+  setitimer(ITIMER_REAL, $kill) if $kill;
+};
+setitimer(ITIMER_REAL, $limit) if $limit;
+my $got; do { $got = waitpid $child, 0 } while $got == -1 && $!{EINTR};
+my $code = $? & 127 ? 128 + ($? & 127) : $? >> 8;
+exit($late && !$keep ? $killed || $signal eq 'KILL' ? 137 : 124 : $code);
