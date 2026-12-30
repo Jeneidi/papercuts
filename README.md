@@ -9,7 +9,13 @@
 
 Coding agents make small shell mistakes, and the exit code often says everything went fine. Paper Cuts finds these mistakes in an agent's own logs, and its guard for Claude Code makes most of them harmless.
 
-**I took 78 commands that had gone wrong in my logs and ran them again. With the guard 67 do their job the first time, without it 23, and with the best one-line fix 50.** Weighted by how often each kind of mistake really happens, that is 87%, 31% and 71%. In a replay of 2,715 real commands that worked, the guard changed none.
+**I rebuilt 68 commands that had gone wrong in my own logs as small public tasks, and ran each one in every shell.** With each kind of mistake weighted by how often it happens in normal work, the share that does its job the first time is:
+
+| Plain zsh, as Claude Code starts it | Best one-line fix, `setopt no_nomatch` | The guard |
+|---:|---:|---:|
+| 41% | 79% | **85%** |
+
+Most of the gain comes from that one line, which the guard includes. The guard adds 6 points (95% interval 2 to 9) and changed none of 2,684 real commands that already worked.
 
 ## Try it
 
@@ -34,63 +40,72 @@ with      bye
 
 - **A pattern that matches nothing** is passed on as typed, as in bash. Plain zsh drops the whole command. This is one line, `setopt no_nomatch`, and it also covers `--include=*.py` and unquoted web addresses.
 - **Linux options on the Mac's own tools** work: `head -n -1`, `cat -A`, `ls --time-style`, `sed -i 's/a/b/' file`.
-- **A command kept in a variable** is split into words: `AB="tool --session s"; $AB open`. A path with a space stays whole.
+- **A command kept in a variable** is split into words: `AB="tool --session s"; $AB open`. A path with a space stays whole, and so does text that is only printed.
 - **Missing tools:** the usual tool folders go at the end of the PATH, and a `timeout` for Macs older than macOS 27.3.
 - **Glob qualifiers** such as `*.txt(N)` work again. Claude Code switches them off, because some of them run code: `*(e:'command':)`. They stay off for the command. The guard only looks up single words that end in a sorting or filtering one, each in its own function. `tests/fuzz_qualifiers.py` tries thousands of random mixes to break that.
 - **After a command** it tells the agent if the output holds a shell error although the exit code says success.
 
-It reads the command, but never blocks or rewrites it. `head`, `cat`, `ls` and `sed` are replaced only if a Linux option stands behind them, and variables are split only if the command stores a command or options in one. That adds about 2 ms to a command, and the check after it takes about 35 ms.
+It reads the command, but never blocks or rewrites it. `head`, `cat`, `ls` and `sed` are replaced only if a Linux option stands behind them, and variables are split only if the command stores a command or options in one. That adds about 2 ms to a command, about 40 ms to one of over 15,000 characters, and the check after it takes about 35 ms.
 
 ## Does it work?
 
-I built it on Claude Code logs up to December 24, 2026. [PLAN.md](PLAN.md) was committed before each test. All intervals are 95% and draw whole conversations, since mistakes of one conversation are alike.
+I built it on Claude Code logs up to December 24, 2026, and tested it on later ones. [PLAN.md](PLAN.md) was committed before each test. All intervals are 95% and draw whole conversations, since mistakes of one conversation are alike.
 
-**1. The same command in five shells.** 78 random mistakes from after December 24, at most three from each of 34 conversations, half of them never used in an earlier test. The guard was frozen before they were drawn. A model that was told nothing about the guard rewrote each one as a public task. In 23 of them the real mistake was harmless, so plain zsh passes those.
+**1. The same command in five shells.** 68 random mistakes from normal work after December 24, at most 8 from each of 14 conversations. None was in an earlier test, though 12 of the conversations had given other mistakes to one. The guard was frozen before they were drawn. A model that was told nothing about the guard rewrote each one with made-up files. In 23 of them the real mistake was harmless, so plain zsh passes those.
 
 | Shell | Did the job first time | In the real mix of mistakes | Correct commands it breaks |
 |---|---:|---:|---:|
-| zsh as Claude Code starts it | 23 of 78 | 31% | 0 |
-| The Mac's own bash | 52 of 78 | 72% | 2 |
-| zsh with only `setopt no_nomatch` | 50 of 78 | 71% | 0 |
-| The same, with the Linux tools installed (coreutils 9.12, sed 4.10) | 63 of 78 | 82% | 3 |
-| **The guard** | **67 of 78** | **87%** | **0** |
+| zsh as Claude Code starts it | 23 of 68 | 41% | 0 |
+| The Mac's own bash | 46 of 68 | 79% | 3 |
+| zsh with only `setopt no_nomatch` | 45 of 68 | 79% | 0 |
+| The same, with the Linux tools installed (coreutils 9.12, sed 4.10) | 44 of 68 | 77% | 2 |
+| **The guard** | **51 of 68** | **85%** | **0** |
 
-A few per conversation favour rare mistakes, so the third column weighs each kind by its share of all 503 mistakes since December 24. There the guard is ahead of the one line by **16 points (10 to 20)** and of the Linux tools by 5 (1 to 9). This was the planned measure. On the 34 tasks from conversations I had never used, the guard and the Linux tools tie at 29, and the one line passes 18.
+The third column weighs each kind by its share of the 443 mistakes of normal work since December 24. This was the planned measure. There the guard is ahead of the one line by **6 points (2 to 9)**, of bash by 7 (1 to 12) and of the Linux tools by 8 (0.4 to 13). Without the missing tools, which say most about my own Mac, the lead over the one line is 5 points (0 to 9), so not clear.
 
 | Kind of mistake | In the logs | zsh | One line | The guard |
 |---|---:|---:|---:|---:|
-| A file pattern that matches nothing | 254 | 21 of 36 | 34 | 35 |
-| An unquoted `--include=*.py` or web address | 110 | 0 of 14 | 14 | 14 |
-| A Linux option the Mac's tool does not have | 51 | 2 of 13 | 2 | 13 |
-| A tool missing from the PATH | 48 | 0 of 7 | 0 | 0 |
-| Quoting or syntax | 16 | 0 of 4 | 0 | 1 |
-| A command kept in a variable | 12 | 0 of 2 | 0 | 2 |
-| `timeout` (macOS has it since 27.3) | 12 | 0 of 2 | 0 | 2 |
+| A file pattern that matches nothing | 242 | 22 of 33 | 30 | 31 |
+| An unquoted `--include=*.py` or web address | 108 | 0 of 15 | 14 | 14 |
+| A tool missing from the PATH | 47 | 0 of 16 | 0 | 2 |
+| A command kept in a variable | 13 | 0 of 3 | 0 | 3 |
+| A Linux option the Mac's tool does not have | 12 | 1 of 1 | 1 | 1 |
 
-**The larger set before it** has 118 tasks: 73 from Claude Code after December 24, and 45 from Codex, a second agent whose logs I had not used to build anything. The guard passes 98, the one line 70 and the Linux tools 89. Weighted, that is 90%, 79% and 83%, a lead of 11 points (8 to 14) over the one line. I added that weighting after I saw the result. It lowers the lead from 24 to 11 points, and raises the guard's own share from 83% to 90%.
+So this set says almost nothing about Linux options, and nothing about `timeout` (12 in the logs) and broken quoting (9), which are left out of the weights: no unused ones were left. 14 of the 16 missing tools were not installed at all, and no shell setting can fix that.
 
-- 28 of the 45 Codex tasks are from December 16 to 24, so they are not later than the logs I built on. Without them it is 76 against 50 of 90, weighted 89% against 78%, +11 points (7 to 14).
-- On the Codex tasks alone the lead is not clear: 35 against 32 of 45, +7 points (0 to 14). Codex rarely uses Linux options.
-- After this set a review found that the guard could switch on a qualifier that runs code. I changed that part, so I drew the 78 new tasks. Run again with the new guard, none of the verdicts on the 118 changed.
+**The two sets before it,** with an almost identical guard, include benchmark jobs: Claude Haiku on the test jobs of another project of mine. Those hold most of the Linux options, which the one line cannot fix, so I show the result with their share in the weights and without it.
 
-**2. Real commands, run again.** 2,803 random commands of both agents, all from after December 24, that only read files. Writing, network and signals were blocked.
+| Set | Mix of mistakes | One line | Linux tools | The guard | Guard minus one line |
+|---|---|---:|---:|---:|---:|
+| 77 tasks, 35 from benchmark jobs | normal work | 78% | 84% | 87% | +9 (3 to 11) |
+| | benchmark jobs included | 73% | 84% | 87% | +14 (9 to 18) |
+| 116 tasks, 34 from benchmark jobs | normal work | 81% | 83% | 89% | +9 (5 to 11) |
+| | benchmark jobs included | 79% | 83% | 90% | +11 (8 to 14) |
+
+- Counting only the tasks from normal work, the guard passes 37 and the one line 32 of 42, and 66 against 55 of 82.
+- On the 77 tasks the lead over the Linux tools is not shown: +3 points (0 to 5). The guard's advantage there is that nothing has to be installed, and that it leaves working commands alone (next test).
+- These sets were 78 and 118 tasks at first. A review found that 3 of them came from commands typed to test this guard. I took them out and counted the saved runs again. Before that I had reported a lead of 16 points on the 78.
+- 45 of the 116 are from Codex, a second agent. On those alone the lead is not clear: 35 against 32, +7 points (0 to 14). 28 of them are from December 16 to 24, so not later than the logs I built on.
+- After these tests I made the guard do a little less (the limits on variables below). Run again with it, none of the 386 verdicts on both sets changed.
+
+**2. Real commands, run again.** 2,826 random commands from normal work after December 24 that only read files. Writing, network and signals were blocked.
 
 | | zsh | bash | One line | Linux tools | The guard |
 |---|---:|---:|---:|---:|---:|
-| Commands with a shell mistake | 88 | 18 | 14 | 1 | **1** |
-| Working commands whose output changed, of 2,715 | | 90 | 0 | 880 | **0** |
+| Commands with a shell mistake | 142 | 13 | 6 | 2 | 3 |
+| Working commands whose output changed, of 2,684 | | 157 | 0 | 637 | **0** |
 
-Per 100 commands that is 3.1 fewer mistakes than plain zsh (1.8 to 4.4), and 0.5 fewer than the one line (0.2 to 0.8). Many of the 880 are only a different layout. The guard put a note on 35 working commands.
+Per 100 commands that is 4.9 fewer mistakes than plain zsh (3.4 to 6.3). Against the one line it is only 0.1 fewer (0.0 to 0.2), so there the lead is not shown. Many of the 637 are only a different layout. The guard put a note on 53 working commands.
 
-**3. What the mistake costs.** Two models started from the mistake and worked on to an answer, one task per conversation of the larger set, 166 tries per shell. The guard was the version before its last change.
+**3. What the mistake costs.** Two models started from the mistake and worked on to an answer, one task per conversation of the 116, 162 tries per shell. The guard was an earlier version.
 
 | | zsh | One line | The guard | Guard minus one line |
 |---|---:|---:|---:|---:|
-| Commands per task | 2.08 | 1.78 | 1.46 | -0.32 (-0.46 to -0.18) |
-| In the real mix of mistakes | 2.13 | 1.62 | 1.47 | -0.15 (-0.32 to 0.06) |
-| Right answers | 96.4% | 95.8% | 98.2% | +2.4 points (0.0 to 5.4) |
+| Commands per task | 2.07 | 1.80 | 1.47 | -0.33 (-0.47 to -0.19) |
+| In the mix of normal work | 2.13 | 1.62 | 1.49 | -0.13 (-0.31 to 0.09) |
+| Right answers | 96.3% | 95.7% | 98.1% | +2.5 points (0.0 to 5.6) |
 
-The usual cost is a wasted step, not a wrong answer. The error text is nearly always in the output, and the models notice it. Against plain zsh the guard saves 0.66 commands per mistake (0.45 to 0.84) in the real mix. Against the one line that saving is not clear.
+The usual cost is a wasted step, not a wrong answer. The error text is nearly always in the output, and the models notice it. Against plain zsh the guard saves 0.64 commands per mistake (0.43 to 0.84) in the mix of normal work. Against the one line that saving is not clear.
 
 ## What nine weeks of my logs showed
 
@@ -148,8 +163,8 @@ python3 mine.py ~/.claude/projects private/calls.jsonl     # or ~/.codex/session
 python3 causes.py                                   # your mistakes, counted
 python3 replay.py private/calls.jsonl 1000          # what the guard would change for you
 
-python3 check_tasks.py tasks/last.json              # rerun my tests, held-out.json is the larger set
-python3 first_run.py tasks/last.json                # GNU_TOOLS=<folder with bin/> adds the Linux tools
+python3 check_tasks.py tasks/work.json              # rerun my tests, last.json and held-out.json are the older sets
+python3 first_run.py tasks/work.json                # GNU_TOOLS=<folder with bin/> adds the Linux tools
 python3 agent.py tasks/held-out.json my-agents.jsonl   # needs Claude Code signed in, about $5
 ```
 
@@ -157,9 +172,10 @@ python3 agent.py tasks/held-out.json my-agents.jsonl   # needs Claude Code signe
 
 - One person's logs, one Mac, and only zsh. Codex's mistakes are in the test, but the guard is only set up and checked for Claude Code.
 - A model wrote the tasks from my logs and judged which mistakes were harmless. It has seen the real command, but its judgement can be off. The replay does not depend on it.
-- A tool that is not installed stays missing. In nine weeks nearly all my missing-tool mistakes were one tool in a folder that the guard adds to the PATH. In the last test all 7 were not installed, so it helped with none.
+- A tool that is not installed stays missing. In nine weeks nearly all my missing-tool mistakes were one tool in a folder that the guard adds to the PATH. In the last test it helped with 2 of 16.
 - Linux options work when you type the tool in a command, not inside `xargs`, `find -exec` or a script, and only the ones listed above.
-- Text that starts with an option and is kept in a variable is split when used without quotes, as in bash: `D="-old name"; mkdir -- $D` makes two folders. `sed -i -e ...` leaves no backup copy, as on Linux.
+- Options kept in a variable are split when used without quotes, as in bash, unless they are only printed or follow `--`. `sed -i -e ...` leaves no backup copy, as on Linux.
+- The search for commands kept in a variable reads the first 20,000 characters and 20 variables of a command.
 - With the guard, `cat *.log > all.txt` empties `all.txt` when no log exists, as bash does. Plain zsh would have stopped first. In my logs about 2% of these mistakes wrote to a file that way, and the replay cannot test them because it blocks writing.
 - Mistakes are found by their error text. One that prints nothing is not counted. I look for error text thrown away with `2>/dev/null` only in the replay.
 - Some replayed commands were also in my earlier replays. The guard was never changed because of a replay.

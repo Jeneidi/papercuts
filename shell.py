@@ -157,8 +157,8 @@ def run(command: str, files: dict[str, str], seconds: int = 20, shell: str = "zs
 
 
 def public(text: str) -> str:
-    """Output that can be published: without my user name and the name of my temporary folder, in both ways it is written."""
-    return re.sub(r"\b%s\b" % re.escape(getpass.getuser()), "user", re.sub(r"(var[/-]folders[/-])\w\w([/-])\w+", r"\1xx\2xxxxxxxx", text))
+    """Output that can be published: without my user name, where the Linux tools lie, and the name of my temporary folder, in both ways it is written."""
+    return re.sub(r"\b%s\b" % re.escape(getpass.getuser()), "user", re.sub(r"(var[/-]folders[/-])\w\w([/-])\w+", r"\1xx\2xxxxxxxx", text)).replace(GNU, "$GNU_TOOLS")
 
 
 def passed(task: dict, out: str, code: int) -> bool:

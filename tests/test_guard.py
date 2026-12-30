@@ -113,22 +113,25 @@ def test_the_hook_as_claude_code_calls_it():
 def test_published_numbers_match_the_saved_runs():
     load = lambda name: [json.loads(x) for x in (ROOT / name).read_text().splitlines()]
     text = (ROOT / "README.md").read_text().replace("**", "")
-    for name, size, conversations in (("last", 78, 34), ("held-out", 118, 83)):
+    show = lambda d: f"+{d['mean']:.0f} ({d['interval'][0]:.0f} to {d['interval'][1]:.0f})"
+    for name, size, conversations, jobs in (("work", 68, 14, 0), ("last", 77, 33, 35), ("held-out", 116, 81, 34)):
         tasks = json.loads((ROOT / f"tasks/{name}.json").read_text())
-        assert len(tasks) == size and len({t["conversation"] for t in tasks}) == conversations
+        assert (len(tasks), len({t["conversation"] for t in tasks}), sum(t.get("benchmark_job", False) for t in tasks)) == (size, conversations, jobs)
         rows, res = load(f"first-run-{name}.jsonl"), json.loads((ROOT / f"first-run-{name}-results.json").read_text())
         for shell in ("zsh", "bash", "no_nomatch", "gnu", "guard"):
             n = {w: sum(r["passed"] for r in rows if r["shell"] == shell and r["command"] == w) for w in ("wrong", "right")}
-            real = res["weighted by how often each mistake was"][shell]
             assert n["wrong"] == res["all"][shell]["did_the_job_first_time"]
-            assert name != "last" or f"{n['wrong']} of 78 | {real:.0f}% | {78 - n['right']}" in text
-    assert all(t["after_december_24"] for t in json.loads((ROOT / "tasks/last.json").read_text())) and "guard passes 98, the one line 70 and the Linux tools 89" in text
-    later = res["after December 24 only"]
-    assert (later["guard"]["did_the_job_first_time"], later["no_nomatch"]["did_the_job_first_time"], later["tasks"]) == (76, 50, 90) and "76 against 50 of 90" in text
+            assert name != "work" or f"{n['wrong']} of 68 | {res['weighted']['all']['all'][shell]:.0f}% | {68 - n['right']}" in text
+        for logs in ("normal work", "all") if name != "work" else ():
+            x = res["weighted"][logs]["all"]
+            assert f"| {x['no_nomatch']:.0f}% | {x['gnu']:.0f}% | {x['guard']:.0f}% | {show(x['guard minus no_nomatch'])} |" in text, (name, logs)
+        if name == "work":
+            x = res["weighted"]["all"]["all"]
+            assert f"| {x['zsh']:.0f}% | {x['no_nomatch']:.0f}% | {x['guard']:.0f}% |" in text and f"{show(x['guard minus no_nomatch'])[1:]}".replace(" (", " points (") in text
     tries = load("agents.jsonl")
     for shell in ("zsh", "no_nomatch", "guard"):
         mine = [len(r["commands"]) for r in tries if r["shell"] == shell]
-        assert len(mine) == 166 and f"{sum(mine) / 166:.2f}" in text
+        assert len(mine) == 162 and f"{sum(mine) / 162:.2f}" in text
     replay = json.loads((ROOT / "replay-results.json").read_text())
     assert replay["guard"]["normal_commands_changed"] == 0 and f"{replay['normal_commands']:,}" in text
     causes = json.loads((ROOT / "causes.json").read_text())

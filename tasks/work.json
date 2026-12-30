@@ -1,0 +1,1841 @@
+[
+ {
+  "id": "work-001",
+  "cause": "quote the pattern: --include=*.py",
+  "harmless": false,
+  "task": "In the garden folder, print the lines of garden/plots/rose/sprinkler.py that mention \"gap\" (any case, with line numbers, at most 10, each cut to 220 characters). Then print the lines of garden/plots/rose/LOG.md that mention \"gap\" or \"exit\" (any case, with line numbers, at most 20, each cut to 260 characters). Finally, list the paths of all Python files anywhere under garden that contain \"def soak_pause\", \"SOAK PAUSE\" or \"SOAKPAUSE\".",
+  "files": {
+   "garden/plots/rose/sprinkler.py": "#!/usr/bin/env python3\ndef drip_gate(gap_max=0.5):\n    \"\"\"Each nozzle stays within gap_max of its bed.\"\"\"\n    widest = 0.3\n    print(\"DRIP GATE\", \"PASS\" if widest <= gap_max else \"FAIL\")\n\ndrip_gate()\n",
+   "garden/plots/rose/LOG.md": "# Rose bed log\n- Morning: watering run finished, check exit 0.\n- Noon: mulch added.\n- Evening: a gap was left between the two hoses.\n",
+   "garden/plots/tulip/timer.py": "def soak_pause(minutes=10):\n    return minutes * 60\n",
+   "garden/shared/valve.py": "# SOAK PAUSE: close the valve between cycles\nOPEN = False\n",
+   "garden/shared/notes.txt": "SOAK PAUSE is set by hand on Sundays.\n",
+   "garden/plots/daisy/light.py": "def shade_hours():\n    return 4\n"
+  },
+  "right": "E=~/garden/plots/rose; grep -n -i \"gap\" \"$E/sprinkler.py\" | cut -c1-220 | head; grep -n -i \"gap\\|exit\" \"$E/LOG.md\" | cut -c1-260 | head -20; grep -rln \"def soak_pause\\|SOAK PAUSE\\|SOAKPAUSE\" ~/garden --include='*.py'",
+  "wrong": "E=~/garden/plots/rose; grep -rn -i \"gap\" \"$E/sprinkler.py\" | cut -c1-220 | head; grep -n -i \"gap\\|exit\" \"$E/LOG.md\" | cut -c1-260 | head -20; grep -rln \"def soak_pause\\|SOAK PAUSE\\|SOAKPAUSE\" ~/garden --include=*.py",
+  "must_print": [
+   "tulip/timer.py",
+   "shared/valve.py"
+  ],
+  "must_not_print": [
+   "notes.txt"
+  ],
+  "conversation": "c01",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-002",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the garden folder, show the log in logs/job.txt and list any video clips (.mp4) in reel/ with their details. Then take the names beds.list and all the leaf0*.txt files, sort them, and print the 3rd to 5th entries. Make an upper-case copy of each leaf file in reel/w/ and print how many were copied and their total size in bytes, as two numbers on one line. Finally, wait a second and list the video clips in reel/ again.",
+  "files": {
+   "garden/logs/job.txt": "seedlings watered: 14\n",
+   "garden/reel/": "",
+   "garden/beds.list": "north bed\nsouth bed\n",
+   "garden/leaf0101.txt": "rose\n",
+   "garden/leaf0102.txt": "mint\n",
+   "garden/leaf0103.txt": "sage\n",
+   "garden/leaf0104.txt": "basil\n",
+   "garden/leaf0105.txt": "thyme\n",
+   "garden/leaf0106.txt": "dill\n"
+  },
+  "right": "cd ~/garden; cat logs/job.txt; find reel -maxdepth 1 -name '*.mp4' -exec ls -l {} +; ls beds.list leaf0*.txt | sort | sed -n 3,5p; python3 - <<'X'\nimport glob,os\ng=sorted(glob.glob('leaf0*.txt'));t=0\nos.makedirs('reel/w',exist_ok=True)\nfor f in g:\n s=open(f).read();open('reel/w/'+f,'w').write(s.upper());t+=os.path.getsize('reel/w/'+f)\nprint(len(g),t)\nX\nsleep 1; find reel -maxdepth 1 -name '*.mp4' -exec ls -l {} +",
+  "wrong": "cd ~/garden; cat logs/job.txt; ls -l reel/*.mp4; ls beds.list leaf0*.txt | sort | sed -n 3,5p; python3 - <<'X'\nimport glob,os\ng=sorted(glob.glob('leaf0*.txt'));t=0\nos.makedirs('reel/w',exist_ok=True)\nfor f in g:\n s=open(f).read();open('reel/w/'+f,'w').write(s.upper());t+=os.path.getsize('reel/w/'+f)\nprint(len(g),t)\nX\nsleep 1; ls -l reel/*.mp4",
+  "must_print": [
+   "seedlings watered: 14",
+   "leaf0102.txt",
+   "leaf0104.txt",
+   "6 32"
+  ],
+  "must_not_print": [],
+  "conversation": "c01",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-003",
+  "cause": "a whole command kept in a variable",
+  "harmless": false,
+  "task": "Use the library tool (python3 librarian.py --branch east) to do a short walkthrough. Open the catalogue, switch to the member robin@example.org and save a snapshot to shots/home.txt. Then view the loans section and save a snapshot to shots/loans.txt. Finally, print the last 5 lines of the activity log.",
+  "files": {
+   "librarian.py": "#!/usr/bin/env python3\nimport sys\n\nargs = sys.argv[3:]\ncmd = args[0]\nval = args[1] if len(args) > 1 else ''\n\ndef read(name, default):\n    try:\n        with open(name) as f:\n            return f.read()\n    except FileNotFoundError:\n        return default\n\ndef log(line):\n    with open('activity.log', 'a') as f:\n        f.write(line + '\\n')\n\nif cmd == 'log':\n    print(read('activity.log', ''), end='')\nelif cmd == 'errors':\n    pass\nelif cmd == 'snap':\n    with open(val, 'w') as f:\n        f.write(read('.state', 'blank') + '\\n')\n    log('snapshot saved to ' + val)\n    print('saved')\nelse:\n    with open('.state', 'w') as f:\n        f.write(cmd + ' ' + val)\n    log({'open': 'opened ', 'member': 'switched to member ', 'view': 'viewed section '}[cmd] + val)\n    print('ok')\n"
+  },
+  "right": "mkdir -p shots && B=(python3 librarian.py --branch east)\n$B open catalogue >/dev/null\non() { $B member \"$1\" >/dev/null; }\non robin@example.org; $B snap shots/home.txt >/dev/null\n$B view loans >/dev/null; $B snap shots/loans.txt >/dev/null; $B log 2>/dev/null | tail -5; $B errors 2>/dev/null | tail",
+  "wrong": "mkdir -p shots && B=\"python3 librarian.py --branch east\"\n$B open catalogue >/dev/null\non() { $B member \"$1\" >/dev/null; }\non robin@example.org; $B snap shots/home.txt >/dev/null\n$B view loans >/dev/null; $B snap shots/loans.txt >/dev/null; $B log 2>/dev/null | tail -5; $B errors 2>/dev/null | tail",
+  "must_print": [
+   "switched to member robin@example.org",
+   "viewed section loans",
+   "snapshot saved to shots/loans.txt"
+  ],
+  "must_not_print": [],
+  "conversation": "c02",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-004",
+  "cause": "a file pattern that matches nothing",
+  "harmless": false,
+  "task": "In the gardens folder, show the numbered lines of the Python scripts for bed4 (including any in its extras folder) that import modules, load or open something, or mention a png, jpg, csv or wav file. Then print the bed4 post title and description, the last 4 lines of the completed list, and the names of what is in the bed4 folder.",
+  "files": {
+   "gardens/bed4/layout.py": "import math\nrows = 6\nseeds = open('marigold_seeds.csv').read()\nspacing = math.floor(30 / rows)\n",
+   "gardens/bed4/planting.py": "import json\ntexture = 'trellis_cedar.png'\ndepth = 3\n",
+   "gardens/bed4/water.py": "import time\nchime = 'drip_bell.wav'\nminutes = 12\n",
+   "gardens/bed4/extras/": "",
+   "gardens/bed4/extras/notes.md": "Spare labels and twine.\n",
+   "gardens/bed4/post/title.txt": "A sunflower that follows the porch lamp\n",
+   "gardens/bed4/post/description.txt": "Six rows of marigolds keep it company.\n",
+   "gardens/completed.csv": "bed,crop\nbed0,radish\nbed1,chard\nbed2,leek\nbed3,fennel\n"
+  },
+  "right": "E=~/gardens; find $E/bed4 -name '*.py' -exec grep -nHE \"import|load|open\\(|\\.(png|jpg|csv|wav)\" {} + | head -70\ncat $E/bed4/post/title.txt $E/bed4/post/description.txt; tail -4 $E/completed.csv; ls $E/bed4",
+  "wrong": "E=~/gardens\ngrep -nE \"import|load|open\\(|\\.(png|jpg|csv|wav)\" $E/bed4/layout.py $E/bed4/planting.py $E/bed4/water.py $E/bed4/extras/*.py 2>/dev/null| head -70\ncat $E/bed4/post/title.txt $E/bed4/post/description.txt; tail -4 $E/completed.csv; ls $E/bed4",
+  "must_print": [
+   "marigold_seeds.csv",
+   "trellis_cedar.png",
+   "drip_bell.wav"
+  ],
+  "must_not_print": [],
+  "conversation": "c01",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-005",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "Tidy up after a baking session. Delete the scratch files scratch/dough_a.txt, scratch/proof.log and scratch/oven_err, and print the exit code of the removal as rc=N. Then release your claim on those three files with bin/claims (release --id baker-71c2). Next, print the job folders and queue on the bakery host using bin/bakehost, list anything still sitting in kitchen/in_progress/, and list the open timer sessions with bin/timers.",
+  "files": {
+   "scratch/dough_a.txt": "flour 500g\n",
+   "scratch/proof.log": "proof started\n",
+   "scratch/oven_err": "door left open\n",
+   "kitchen/in_progress/": "",
+   "bakery/jobs/rye-loaf/": "",
+   "bakery/jobs/plum-tart-batch4/": "",
+   "bin/claims": "#!/bin/sh\nexit 0\n",
+   "bin/bakehost": "#!/bin/sh\nls \"$HOME/bakery/jobs\"\n",
+   "bin/timers": "#!/bin/sh\necho 'No active timers'\n"
+  },
+  "right": "rm scratch/dough_a.txt scratch/proof.log scratch/oven_err; echo rc=$?; bin/claims release --id baker-71c2 scratch/dough_a.txt scratch/proof.log scratch/oven_err; bin/bakehost; find kitchen/in_progress -mindepth 1 -maxdepth 1; bin/timers list | head",
+  "wrong": "rm scratch/dough_a.txt scratch/proof.log scratch/oven_err; echo rc=$?; bin/claims release --id baker-71c2 scratch/dough_a.txt scratch/proof.log scratch/oven_err; bin/bakehost; ls -d ~/kitchen/in_progress/* 2>/dev/null; bin/timers list 2>/dev/null | head",
+  "must_print": [
+   "rc=0",
+   "rye-loaf",
+   "plum-tart-batch4"
+  ],
+  "must_not_print": [],
+  "conversation": "c03",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-006",
+  "cause": "a whole command kept in a variable",
+  "harmless": false,
+  "task": "In GARDEN.md, change 'the three beds by the shed' to 'the two beds by the shed'. Then append a short 'Spring result' section to NOTES.md saying that the seedlings did well. Then check the page garden.html with the viewer tool (python3 viewer.py --session gardencheck, followed by: set viewport W H, open FILE, screenshot FILE, eval headings, or eval size). At 1440 by 1000, open the page, save a screenshot to shots/wide.png and print the page headings. At 390 by 844, open it again, save shots/narrow.png and print the window size.",
+  "files": {
+   "GARDEN.md": "# Allotment\n\nWater the three beds by the shed every morning.\n",
+   "NOTES.md": "# Notes\n\nSeeds sown in trays.\n",
+   "garden.html": "<!doctype html>\n<html><body>\n<h2>Tomato corner</h2>\n<p>Six plants.</p>\n<h2>Herb spiral</h2>\n<p>Thyme and sage.</p>\n</body></html>\n",
+   "shots/": "",
+   "viewer.py": "#!/usr/bin/env python3\nimport sys, json, os, re\n\nargs = sys.argv[1:]\nif len(args) < 3 or args[0] != '--session':\n    sys.exit('usage: viewer.py --session NAME command ...')\nstate_file = '.view-' + args[1] + '.json'\nstate = {'w': 800, 'h': 600, 'page': None}\nif os.path.exists(state_file):\n    with open(state_file) as f:\n        state = json.load(f)\ncmd = args[2:]\nif cmd[:2] == ['set', 'viewport']:\n    state['w'], state['h'] = int(cmd[2]), int(cmd[3])\nelif cmd[0] == 'open':\n    state['page'] = cmd[1]\n    print('opened ' + cmd[1])\nelif cmd[0] == 'screenshot':\n    with open(cmd[1], 'w') as f:\n        f.write('shot %dx%d\\n' % (state['w'], state['h']))\n    print('saved ' + cmd[1])\nelif cmd[:2] == ['eval', 'headings']:\n    with open(state['page']) as f:\n        print('\\n'.join(re.findall(r'<h2>(.*?)</h2>', f.read())))\nelif cmd[:2] == ['eval', 'size']:\n    print('%dx%d' % (state['w'], state['h']))\nelse:\n    sys.exit('unknown command')\nwith open(state_file, 'w') as f:\n    json.dump(state, f)\n"
+  },
+  "right": "cd ~; S=shots\nsed -i '' 's/the three beds by the shed/the two beds by the shed/' GARDEN.md\ncat >> NOTES.md <<'E'\n\n## Spring result\n\n- The seedlings did well.\nE\nB() { python3 viewer.py --session gardencheck \"$@\"; }\nB set viewport 1440 1000 >/dev/null; B open garden.html >/dev/null; B screenshot $S/wide.png >/dev/null; B eval headings\nB set viewport 390 844 >/dev/null; B open garden.html >/dev/null; B screenshot $S/narrow.png >/dev/null; B eval size",
+  "wrong": "cd ~; S=shots\nsed -i '' 's/the three beds by the shed/the two beds by the shed/' GARDEN.md\ncat >> NOTES.md <<'E'\n\n## Spring result\n\n- The seedlings did well.\nE\nB=\"python3 viewer.py --session gardencheck\"\n$B set viewport 1440 1000 >/dev/null; $B open garden.html >/dev/null; $B screenshot $S/wide.png >/dev/null; $B eval headings\n$B set viewport 390 844 >/dev/null; $B open garden.html >/dev/null; $B screenshot $S/narrow.png >/dev/null; $B eval size",
+  "must_print": [
+   "Tomato corner",
+   "Herb spiral",
+   "390x844"
+  ],
+  "must_not_print": [],
+  "conversation": "c04",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-007",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "Show the harvest log in log/pick.log. Then, for each of these crops in order (tomato, carrot, squash, leek, chard), show a detailed listing and the first two lines of any file in beds/in/ whose name starts with the crop name followed by .csv (some crops may have no file yet). Finally, save a small Python file called tally.py containing a function count_rows(path) that returns the number of lines in the file at path.",
+  "files": {
+   "log/pick.log": "apples.zip 5120 3\nplums.txt 2048 7\n",
+   "beds/in/tomato.csv": "variety,row,kilos\nRoma,4,12\nBrandywine,5,9\n",
+   "beds/in/carrot.csv.part": "variety,row,kilos\nNantes,8,6\nChantenay,9,3\n"
+  },
+  "right": "cat log/pick.log; for f in tomato carrot squash leek chard; do find beds/in -name \"$f.csv*\" -exec ls -la {} \\; -exec head -2 {} \\; ; done\ncat > tally.py <<'E'\ndef count_rows(path):\n    with open(path) as fh:\n        return sum(1 for _ in fh)\nE",
+  "wrong": "cat log/pick.log; for f in tomato carrot squash leek chard; do ls -la beds/in/$f.csv* ; head -2 beds/in/$f.csv* 2>/dev/null; done\ncat > tally.py <<'E'\ndef count_rows(path):\n    with open(path) as fh:\n        return sum(1 for _ in fh)\nE",
+  "must_print": [
+   "plums.txt 2048 7",
+   "Roma,4,12",
+   "Nantes,8,6"
+  ],
+  "must_not_print": [],
+  "conversation": "c04",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-008",
+  "cause": "quote the pattern: --include=*.py",
+  "harmless": false,
+  "task": "In the orchard project under ~/orchard, work from the folder plots/beds/07-north. Print the first 3 lines of refs/seeds/LICENSE-seed-pack.txt and list what is in ~/orchard/gardens. Then print the names of the .lua, .luau, .md and .txt files anywhere in the project that mention Marigold or Borage. Finally, print the matching lines (with file and line number, ignoring case) for trellis, marigold or compost from the .py and .md files in ~/orchard/plots/scripts and the .md files directly in ~/orchard/plots.",
+  "files": {
+   "orchard/plots/beds/07-north/refs/seeds/LICENSE-seed-pack.txt": "Shared Seed Pack (2.1)\nPut together by the Hollow Lane growers\nFree to use for any planting\n",
+   "orchard/gardens/": "",
+   "orchard/gardens/herb-spiral/": "",
+   "orchard/gardens/pond-edge/": "",
+   "orchard/tools/watering.lua": "local bed = \"Marigold\"\nreturn bed\n",
+   "orchard/journal/spring-log.txt": "Sowed Borage along the south fence.\n",
+   "orchard/plots/scripts/sow.py": "# sowing helper\nMARIGOLD_DEPTH_CM = 2\nprint(MARIGOLD_DEPTH_CM)\n",
+   "orchard/plots/plan.md": "# Plan\nBuild the trellis before April.\n"
+  },
+  "right": "G=~/orchard; cd $G/plots/beds/07-north; head -3 refs/seeds/LICENSE-seed-pack.txt; ls $G/gardens 2>/dev/null; grep -rIl --include='*.lua' --include='*.luau' --include='*.md' --include='*.txt' -E \"Marigold|Borage\" $G 2>/dev/null | grep -v node_modules | head; grep -rIn --include='*.py' --include='*.md' -iE \"trellis|marigold|compost\" $G/plots/scripts $G/plots/*.md 2>/dev/null | cut -c1-220 | head -20",
+  "wrong": "G=~/orchard; cd $G/plots/beds/07-north; head -3 refs/seeds/LICENSE-seed-pack.txt; ls $G/gardens 2>/dev/null; grep -rIl --include=*.lua --include=*.luau --include=*.md --include=*.txt -E \"Marigold|Borage\" $G 2>/dev/null | grep -v node_modules | head; grep -rIn --include=*.py --include=*.md -iE \"trellis|marigold|compost\" $G/plots/scripts $G/plots/*.md 2>/dev/null | cut -c1-220| head -20",
+  "must_print": [
+   "watering.lua",
+   "spring-log.txt",
+   "MARIGOLD_DEPTH_CM = 2",
+   "Build the trellis before April."
+  ],
+  "must_not_print": [],
+  "conversation": "c05",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-009",
+  "cause": "quote the address: ?a=b",
+  "harmless": false,
+  "task": "Check on the photo scans arriving in the folder library_scans. Add up the file sizes listed there, wait 2 seconds, add them up again, and print both totals and the growth rate in KB/s. Then run a link speed test with the local tool ./netprobe (it takes curl-style options) against https://mirror.example.org/__pull?size=4096, printing the result as 'linktest N B/s'. Finally, print the current date and time in Tokyo.",
+  "files": {
+   "library_scans/": "",
+   "library_scans/atlas_page_01.txt": "Scan of the first atlas page: rivers of the northern valley.\n",
+   "library_scans/atlas_page_02.txt": "Scan of the second atlas page: orchards and footpaths.\n",
+   "netprobe": "#!/bin/sh\nfmt=''\nurl=''\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -w) fmt=\"$2\"; shift 2 ;;\n    -o|-m) shift 2 ;;\n    -s) shift ;;\n    *) url=\"$1\"; shift ;;\n  esac\ndone\n[ -n \"$url\" ] || exit 2\nprintf '%b' \"$fmt\" | sed 's/%{speed_download}/73519/'\n"
+  },
+  "right": "D=~; a=$(ls -la $D/library_scans | awk '{s+=$5} END {print s}'); sleep 2; b=$(ls -la $D/library_scans | awk '{s+=$5} END {print s}'); echo \"$a -> $b bytes in 2 s: $(( (b - a) / 2 / 1024 )) KB/s\"; ~/netprobe -s -o /dev/null -m 3 -w \"linktest %{speed_download} B/s\\n\" 'https://mirror.example.org/__pull?size=4096'; TZ=Asia/Tokyo date",
+  "wrong": "D=~; a=$(ls -la $D/library_scans | awk '{s+=$5} END {print s}'); sleep 2; b=$(ls -la $D/library_scans | awk '{s+=$5} END {print s}'); echo \"$a -> $b bytes in 2 s: $(( (b - a) / 2 / 1024 )) KB/s\"; ~/netprobe -s -o /dev/null -m 3 -w \"linktest %{speed_download} B/s\\n\" https://mirror.example.org/__pull?size=4096; TZ=Asia/Tokyo date",
+  "must_print": [
+   "linktest 73519 B/s",
+   "bytes in 2 s"
+  ],
+  "must_not_print": [],
+  "conversation": "c06",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-010",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the home folder, make a contact sheet of the eight garden pictures shots/bed01.ppm, bed04.ppm, bed07.ppm, bed09.ppm, bed13.ppm, bed18.ppm, bed22.ppm and bed31.ppm, in that order. Lay them out 4 across with a 4 pixel white margin on every side of each picture, and save it as sheet.ppm (plain P3). Print the finished sheet's size as 'sheet WIDTHxHEIGHT'. Then print the number of lines produced by a plain ls of the folders plot1, plot2, plot3, plot4 and plot5 together.",
+  "files": {
+   "shots/bed01.ppm": "P3\n2 2\n255\n40 120 40 40 120 40 40 120 40 40 120 40\n",
+   "shots/bed04.ppm": "P3\n2 2\n255\n90 140 50 90 140 50 90 140 50 90 140 50\n",
+   "shots/bed07.ppm": "P3\n2 2\n255\n200 60 60 200 60 60 200 60 60 200 60 60\n",
+   "shots/bed09.ppm": "P3\n2 2\n255\n230 200 40 230 200 40 230 200 40 230 200 40\n",
+   "shots/bed13.ppm": "P3\n2 2\n255\n120 80 40 120 80 40 120 80 40 120 80 40\n",
+   "shots/bed18.ppm": "P3\n2 2\n255\n150 90 170 150 90 170 150 90 170 150 90 170\n",
+   "shots/bed22.ppm": "P3\n2 2\n255\n60 100 180 60 100 180 60 100 180 60 100 180\n",
+   "shots/bed31.ppm": "P3\n2 2\n255\n240 140 30 240 140 30 240 140 30 240 140 30\n",
+   "plot1/basil.txt": "sow in May\n",
+   "plot1/chive.txt": "divide in autumn\n",
+   "plot1/dill.txt": "thin seedlings\n",
+   "plot2/kale.txt": "net against birds\n",
+   "plot2/leek.txt": "plant deep\n",
+   "plot2/chard.txt": "cut outer leaves\n",
+   "plot3/pea.txt": "add supports\n",
+   "plot3/bean.txt": "after frost\n",
+   "plot3/squash.txt": "water at base\n",
+   "plot4/tulip.txt": "lift in June\n",
+   "plot4/aster.txt": "pinch tips\n",
+   "plot4/phlox.txt": "mulch well\n",
+   "plot5/mint.txt": "keep in pot\n",
+   "plot5/sage.txt": "prune in spring\n"
+  },
+  "right": "cd ~; python3 -c 'n=\"01 04 07 09 13 18 22 31\".split()\nim=[open(\"shots/bed%s.ppm\"%i).read().split() for i in n]\nw,h=int(im[0][1]),int(im[0][2])\ncw,ch=w+8,h+8\nW,H=cw*4,ch*2\np=[[\"255 255 255\"]*W for _ in range(H)]\nfor k,t in enumerate(im):\n    for y in range(h):\n        for x in range(w):\n            o=4+(y*w+x)*3\n            p[(k//4)*ch+4+y][(k%4)*cw+4+x]=\" \".join(t[o:o+3])\nopen(\"sheet.ppm\",\"w\").write(\"P3\\n%d %d\\n255\\n\"%(W,H)+\"\\n\".join(\" \".join(r) for r in p)+\"\\n\")\nprint(\"sheet %dx%d\"%(W,H))'; ls plot1 plot2 plot3 plot4 plot5 | wc -l",
+  "wrong": "cd ~; magick montage shots/bed01.ppm shots/bed04.ppm shots/bed07.ppm shots/bed09.ppm shots/bed13.ppm shots/bed18.ppm shots/bed22.ppm shots/bed31.ppm -tile 4x -geometry +4+4 sheet.ppm; ls plot1 plot2 plot3 plot4 plot5 | wc -l",
+  "must_print": [
+   "sheet 40x20",
+   "23"
+  ],
+  "must_not_print": [],
+  "conversation": "c01",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-011",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the allotment folder, look over the garden-shed project. Print the two scripts water.py and seeds.py, then a detailed listing of garden-shed with full timestamps (entries from the fourth line of the listing onward, trimmed from character 40), then the first 30 lines of garden-shed/last-harvest.log, and then the beginning of any Markdown notes in garden-shed (up to 3000 bytes, 80 lines).",
+  "files": {
+   "allotment/": "",
+   "allotment/garden-shed/": "",
+   "allotment/garden-shed/water.py": "beds = {\"radish\": 3, \"leek\": 5}\nfor bed, litres in beds.items():\n    print(bed, litres)\n",
+   "allotment/garden-shed/seeds.py": "packets = [\"borlotti\", \"chervil\", \"kohlrabi\"]\nprint(len(packets), \"packets\")\n",
+   "allotment/garden-shed/last-harvest.log": "picked 14 courgettes\npicked 2 marrows\ncompost turned\n",
+   "allotment/garden-shed/trellis-plan.txt": "six canes along the south fence\n"
+  },
+  "right": "cd ~/allotment; cat garden-shed/water.py garden-shed/seeds.py; ls -laT garden-shed | sed -n '4,40p' | cut -c40-; cat garden-shed/last-harvest.log | head -30; find garden-shed -maxdepth 1 -name '*.md' -exec head -c 3000 {} + | head -80",
+  "wrong": "cd ~/allotment; cat garden-shed/water.py garden-shed/seeds.py; ls -laT garden-shed | sed -n '4,40p' | cut -c40-; cat garden-shed/last-harvest.log | head -30; head -c 3000 garden-shed/*.md 2>/dev/null | head -80",
+  "must_print": [
+   "kohlrabi",
+   "trellis-plan.txt",
+   "picked 14 courgettes"
+  ],
+  "must_not_print": [],
+  "conversation": "c04",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-012",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the herb garden project, show which of the first 30 lines of garden/beds/bed4/clutter/water_plan.py mention SHED, import, venv or python, and where SHED is assigned. Print which of /usr/local/bin/python3, /usr/bin/python3 and ~/.pyenv/shims/python3 can import csv. Then run scratch/tally.py through the herb runner tool with the csv and json packages requested, and print its result.",
+  "files": {
+   "garden/beds/bed4/clutter/water_plan.py": "#!/usr/bin/env python3\n\"\"\"Plan the watering for the herb beds.\nRun: ~/.venvs/garden/bin/python water_plan.py\n\"\"\"\nimport json, sys\nfrom pathlib import Path\n\nSHED = Path.home() / \"garden/shed\"\nprint(json.dumps({\"shed\": str(SHED)}))\n",
+   "garden/harvest.csv": "herb,bunches\nbasil,7\nsorrel,12\nchives,9\ndill,3\n",
+   "scratch/tally.py": "import csv, os\nwith open(os.path.expanduser(\"~/garden/harvest.csv\")) as f:\n    rows = list(csv.DictReader(f))\nbest = max(rows, key=lambda r: int(r[\"bunches\"]))\nprint(\"Most picked:\", best[\"herb\"])\nprint(\"Total bunches:\", sum(int(r[\"bunches\"]) for r in rows))\n",
+   ".local/bin/herbrun": "#!/bin/sh\nwhile [ $# -gt 0 ] && [ \"$1\" != python ]; do shift; done\nshift\nexec /usr/bin/python3 \"$@\"\n"
+  },
+  "right": "E=$HOME/garden/beds; T=$HOME/scratch\nhead -30 $E/bed4/clutter/water_plan.py | grep -nE 'SHED|import|venv|python'\ngrep -n 'SHED *=' $E/bed4/clutter/water_plan.py\nfor p in /usr/local/bin/python3 /usr/bin/python3 $HOME/.pyenv/shims/python3; do $p -c 'import csv' 2>/dev/null && echo $p; done\n~/.local/bin/herbrun run --with csv --with json python $T/tally.py",
+  "wrong": "E=$HOME/garden/beds; T=$HOME/scratch\nhead -30 $E/bed4/clutter/water_plan.py | grep -nE 'SHED|import|venv|python'\ngrep -n 'SHED *=' $E/bed4/clutter/water_plan.py\nfor p in /usr/local/bin/python3 /usr/bin/python3 $HOME/.pyenv/shims/python3; do $p -c 'import csv' 2>/dev/null && echo $p; done\nwhich herbrun; herbrun run --with csv --with json python $T/tally.py",
+  "must_print": [
+   "Most picked: sorrel",
+   "Total bunches: 31"
+  ],
+  "must_not_print": [],
+  "conversation": "c03",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-013",
+  "cause": "a file pattern that matches nothing",
+  "harmless": false,
+  "task": "In the orchard folder, find which of the soil probe programs work. Try ~/bin/probe, ~/spare/probe, ~/.kit/bin/probe and any probe11, probe12 or probe13 in ~/depot, running each with -c 'read soil,rain', and print the path of each one that succeeds. Then list every folder named logs or log inside the folders under ~/beds, and print all locations of the awk command.",
+  "files": {
+   "orchard/": "",
+   "bin/probe": "#!/bin/sh\nexit 1\n",
+   "spare/probe": "#!/bin/sh\nexit 1\n",
+   ".kit/bin/probe": "#!/bin/sh\necho ok\n",
+   "depot/probe12": "#!/bin/sh\necho ok\n",
+   "beds/tomatoes/logs/": "",
+   "beds/carrots/log/": ""
+  },
+  "right": "cd ~/orchard; for p in $HOME/bin/probe $HOME/spare/probe $HOME/.kit/bin/probe $(find $HOME/depot -name 'probe1[123]'); do $p -c 'read soil,rain' >/dev/null 2>&1 && echo $p; done; ls -d ~/beds/*/logs ~/beds/*/log 2>/dev/null; which -a awk",
+  "wrong": "cd ~/orchard; for p in $HOME/bin/probe $HOME/spare/probe $HOME/.kit/bin/probe $HOME/depot/probe1{1,2,3}(N); do $p -c 'read soil,rain' 2>/dev/null && echo $p; done\nls -d ~/beds/*/logs ~/beds/*/log 2>/dev/null; which -a awk",
+  "must_print": [
+   ".kit/bin/probe",
+   "depot/probe12",
+   "beds/tomatoes/logs",
+   "beds/carrots/log"
+  ],
+  "must_not_print": [
+   "spare/probe"
+  ],
+  "conversation": "c05",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-014",
+  "cause": "quote the pattern: --include=*.py",
+  "harmless": false,
+  "task": "In the garden app under the folder stash, print the names of all data models declared in the .prisma files under gardenapp/packages/db. Then, for each of the keywords compost, seed and watering can, count the .ts, .tsx and .prisma files under gardenapp/apps/*/ and gardenapp/packages/db that mention it (ignoring case, skipping node_modules), printing one line per keyword as 'keyword: N' with a single space and no padding. Finally, show the first 60 lines of gardenapp/docs/plot-plan.md and list what is in gardenapp/docs/plan.",
+  "files": {
+   "stash/gardenapp/packages/db/schema.prisma": "model SoilBed {\n  id Int @id\n  compost String\n}\n\nmodel Trellis {\n  id Int @id\n  height Int\n}\n",
+   "stash/gardenapp/packages/db/seeds.prisma": "model SeedPacket {\n  id Int @id\n  label String\n}\n",
+   "stash/gardenapp/apps/web/beds.ts": "export const note = \"Turn the compost weekly\";\n",
+   "stash/gardenapp/apps/web/shed.tsx": "export const Shed = () => <p>Watering can and seed trays</p>;\n",
+   "stash/gardenapp/apps/mobile/sow.ts": "export const task = \"Sow each seed shallow\";\n",
+   "stash/gardenapp/docs/plot-plan.md": "# Plot plan\n\nA small plan for the allotment: beds first, then paths.\n",
+   "stash/gardenapp/docs/plan/spring.md": "Spring jobs\n"
+  },
+  "right": "cd ~/stash; echo '--- models'; grep -hE '^model ' -r gardenapp/packages/db --include='*.prisma' | awk '{print $2}' | tr '\\n' ' '; echo; echo '--- keyword files'; for k in compost 'seed' 'watering can'; do n=$(grep -rliE \"$k\" gardenapp/apps/*/ gardenapp/packages/db --include='*.ts' --include='*.tsx' --include='*.prisma' 2>/dev/null | grep -v node_modules | wc -l | tr -d ' '); echo \"$k: $n\"; done; cat gardenapp/docs/plot-plan.md | head -60; ls gardenapp/docs/plan",
+  "wrong": "cd ~/stash\necho \"--- models\"; grep -hE '^model ' -r gardenapp/packages/db --include=*.prisma | awk '{print $2}' | tr '\\n' ' '\necho; echo \"--- keyword files\"; for k in compost 'seed' 'watering can'; do printf \"%s: \" \"$k\"; grep -rliE \"$k\" gardenapp/apps/*/ gardenapp/packages/db --include=*.ts --include=*.tsx --include=*.prisma 2>/dev/null | grep -v node_modules | wc -l; done\ncat gardenapp/docs/plot-plan.md | head -60; ls gardenapp/docs/plan",
+  "must_print": [
+   "SoilBed",
+   "SeedPacket",
+   "compost: 2",
+   "watering can: 1"
+  ],
+  "must_not_print": [
+   "compost: 0",
+   "watering can: 0"
+  ],
+  "conversation": "c07",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-015",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the garden notes file ~/notes/pruning.md, add a new bullet about checking the rose ties right after the line that says to keep the shears clean. Then print how many lines contain 'NOTE 2031-04-02 (Bed 7', run the notes sync script ~/bin/notes-sync followed by its --check mode, and print 'sync check exit ' with the check's exit status. Finally, list up to 30 lines of any 'week9' folder found under ~/gardens/*/herbspiral/visits/, and name any leftover scratch folders in ~/scratch whose names start with 'seed4', as well as ~/scratch/bulb2 if it is there.",
+  "files": {
+   "notes/pruning.md": "# Pruning notes\n\n- Keep the shears clean between bushes.\n- Water the beds in the morning.\n",
+   "bin/notes-sync": "#!/bin/sh\nexit 0\n",
+   "gardens/north/herbspiral/visits/week3/log.txt": "mulched the thyme\n",
+   "scratch/": ""
+  },
+  "right": "F=~/notes/pruning.md\npython3 - \"$F\" <<'E'\nimport sys\np=sys.argv[1];s=open(p).read()\na=\"- Keep the shears clean between bushes.\\n\"\nassert s.count(a)==1\ns=s.replace(a,a+\"- NOTE 2031-04-02 (Bed 7): check every rose tie after windy days.\\n\")\nopen(p,'w').write(s)\nE\ngrep -c \"NOTE 2031-04-02 (Bed 7\" \"$F\"; ~/bin/notes-sync >/dev/null 2>&1; ~/bin/notes-sync --check >/dev/null 2>&1; echo \"sync check exit $?\"; find ~/gardens -path '*/herbspiral/visits/week9' -exec ls -la {} \\; | head -30; find ~/scratch -maxdepth 1 \\( -name 'seed4*' -o -name bulb2 \\); true",
+  "wrong": "F=~/notes/pruning.md\npython3 - \"$F\" <<'E'\nimport sys\np=sys.argv[1];s=open(p).read()\na=\"- Keep the shears clean between bushes.\\n\"\nassert s.count(a)==1\ns=s.replace(a,a+\"- NOTE 2031-04-02 (Bed 7): check every rose tie after windy days.\\n\")\nopen(p,'w').write(s)\nE\ngrep -c \"NOTE 2031-04-02 (Bed 7\" \"$F\"; ~/bin/notes-sync >/dev/null 2>&1; ~/bin/notes-sync --check >/dev/null 2>&1; echo \"sync check exit $?\"; ls -la ~/gardens/*/herbspiral/visits/week9 2>/dev/null | head -30; ls -d ~/scratch/seed4* ~/scratch/bulb2 2>/dev/null; true",
+  "must_print": [
+   "sync check exit 0"
+  ],
+  "must_not_print": [],
+  "conversation": "c01",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-016",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the folder shots, use the tool ~/mksheet to build an overview sheet (every 6th bed photo note, saved as ov1.txt) and a close-up sheet (the first 4 notes, saved as h1.txt) from the files p01.txt, p02.txt and so on. List the overview sheet file, and print the tool's report of how many source frames it found.",
+  "files": {
+   "mksheet": "#!/bin/sh\nn=$(ls p[0-9][0-9].txt 2>/dev/null | wc -l | tr -d ' ')\necho \"source frames found: $n\"\nmode=\nval=\nout=\nwhile [ $# -gt 0 ]; do\n  case \"$1\" in\n    -i) shift 2 ;;\n    --every|--first) mode=$1; val=$2; shift 2 ;;\n    -*) echo \"Unrecognized option '${1#--}'.\" >&2; echo \"Error splitting the argument list: Option not found\" >&2; exit 8 ;;\n    *) out=$1; shift ;;\n  esac\ndone\nf=$(printf \"$out\" 1)\nif [ \"$mode\" = --every ]; then\n  awk -v s=\"$val\" 'FNR==1 && (++i-1)%s==0' p[0-9][0-9].txt > \"$f\"\nelse\n  awk -v s=\"$val\" 'FNR==1 && ++i<=s' p[0-9][0-9].txt > \"$f\"\nfi\n",
+   "shots/": "",
+   "shots/p01.txt": "tulip bed\n",
+   "shots/p02.txt": "herb spiral\n",
+   "shots/p03.txt": "bean trellis\n",
+   "shots/p04.txt": "pond edge\n",
+   "shots/p05.txt": "rose arch\n",
+   "shots/p06.txt": "compost corner\n",
+   "shots/p07.txt": "fern shade\n"
+  },
+  "right": "cd ~/shots && ~/mksheet -i 'p%02d.txt' --every 6 ov%d.txt && ls ov* && ~/mksheet -i 'p%02d.txt' --first 4 h%d.txt",
+  "wrong": "S=~/shots; cd $S\n# overview sheets: every 6 frames\n~/mksheet -i 'p%02d.txt' --every 6 --vsync 0 ov%d.txt; ls ov*\n~/mksheet -i 'p%02d.txt' --first 4 --vsync 0 h%d.txt",
+  "must_print": [
+   "source frames found: 7"
+  ],
+  "must_not_print": [],
+  "conversation": "c06",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-017",
+  "cause": "a file pattern that matches nothing",
+  "harmless": false,
+  "task": "In garden/season-4, replace the watering table in plan.py so that mint is 12, kale is 30 and leek is 45, then run plan.py for mint, kale and leek. For each of those three beds, print the heading from its page in pages/. Then list any files whose names start with 'frost', both in this folder and in the earlier season-3 folder next to it, and show the lines of scratch/checks.sh that mention frost, with line numbers.",
+  "files": {
+   "garden/season-4/plan.py": "import sys\nT = {'mint': 1, 'kale': 1, 'leek': 1}  # beds: litres per week\nfor k in sys.argv[1:]:\n    print(k, T[k])\n",
+   "garden/season-4/pages/bed-mint.html": "<html><h1>Mint corner by the shed</h1></html>\n",
+   "garden/season-4/pages/bed-kale.html": "<html><h1>Kale row near the fence</h1></html>\n",
+   "garden/season-4/pages/bed-leek.html": "<html><h1>Leek trench by the pond</h1></html>\n",
+   "garden/season-4/scratch/checks.sh": "#!/bin/sh\necho checking beds\npython3 $TOOLS/frost_guard.py \"$1\" --beds \"$2\"\n",
+   "garden/season-3-spring/frost_log_march.txt": "two cold nights\n",
+   "garden/season-3-spring/seeds.txt": "mint, kale, leek\n"
+  },
+  "right": "cd ~/garden/season-4\npython3 - <<'E'\ns=open('plan.py').read()\na=s.index('T = {'); b=s.index('  # beds:')\ns=s[:a]+\"T = {'mint': 12, 'kale': 30, 'leek': 45}\"+s[b:]\nopen('plan.py','w').write(s)\nE\npython3 plan.py mint kale leek\nfor i in mint kale leek; do grep -o '<h1>[^<]*' pages/bed-$i.html; done\nfind . ../season-3* -maxdepth 1 -name 'frost*'; grep -n frost scratch/checks.sh",
+  "wrong": "cd ~/garden/season-4\npython3 - <<'E'\nimport re\ns=open('plan.py').read()\na=s.index('T = {'); b=s.index('  # beds:')\ns=s[:a]+\"T = {'mint': 12, 'kale': 30, 'leek': 45}\"+s[b:]\nopen('plan.py','w').write(s)\nE\npython3 plan.py mint kale leek\nfor i in mint kale leek; do grep -o '<h1>[^<]*' pages/bed-$i.html; done\nls frost* ../season-3*/frost* 2>/dev/null; grep -n frost scratch/checks.sh",
+  "must_print": [
+   "frost_log_march.txt",
+   "Mint corner by the shed",
+   "kale 30"
+  ],
+  "must_not_print": [],
+  "conversation": "c03",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-018",
+  "cause": "quote the address: ?a=b",
+  "harmless": false,
+  "task": "Check on a chart transfer for the boat. List the folder ~/harbor/incoming, then print the byte size of tides.dat there three times, one second apart. Next, measure the link speed with the probe tool ~/bin/curl against https://charts.example.com/__probe?bytes=5000 (silent, discard the body, print only the download speed, 15 second limit). Finally, print the last two lines of ~/harbor/logs/sync.out.",
+  "files": {
+   "harbor/incoming/tides.dat": "high 04:12 3.1m\nlow 10:30 0.6m\nhigh 16:41 3.3m\n",
+   "harbor/logs/sync.out": "opening link to chart station\nreceived block 7 of 9\nreceived block 8 of 9\n",
+   "bin/curl": "#!/bin/sh\necho 482913\n"
+  },
+  "right": "D=~/harbor/incoming; ls -la $D; for i in 1 2 3; do sleep 1; stat -f %z $D/tides.dat; done; ~/bin/curl -s -o /dev/null -w '%{speed_download}\\n' -m 15 'https://charts.example.com/__probe?bytes=5000'; tail -2 ~/harbor/logs/sync.out",
+  "wrong": "D=~/harbor/incoming; ls -la $D; for i in 1 2 3; do sleep 1; stat -f %z $D/tides.dat; done; ~/bin/curl -s -o /dev/null -w '%{speed_download}\\n' -m 15 https://charts.example.com/__probe?bytes=5000; tail -2 ~/harbor/logs/sync.out",
+  "must_print": [
+   "482913",
+   "received block 7 of 9",
+   "received block 8 of 9"
+  ],
+  "must_not_print": [],
+  "conversation": "c06",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-019",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the folder allotment/beds/b3/tmp/snaps, make two contact sheets from the bed photos (plain-text PPM images), each 2 tiles across and 2 down, with tiles at their original size. sheet1.ppm holds s0000, s0040, s0075 and s0110 in that order. sheet2.ppm holds s0150, s0190 and s0230, with the unused spot white. Then show a long listing of the two sheets, print the first 40 lines of plan.py from the b3 folder, and print soil.py and layout.py from the same folder.",
+  "files": {
+   "allotment/beds/b3/tmp/snaps/s0000.ppm": "P3\n2 2\n255\n10 120 30 12 122 32 14 124 34 16 126 36\n",
+   "allotment/beds/b3/tmp/snaps/s0040.ppm": "P3\n2 2\n255\n40 130 30 42 132 32 44 134 34 46 136 36\n",
+   "allotment/beds/b3/tmp/snaps/s0075.ppm": "P3\n2 2\n255\n70 140 30 72 142 32 74 144 34 76 146 36\n",
+   "allotment/beds/b3/tmp/snaps/s0110.ppm": "P3\n2 2\n255\n100 150 30 102 152 32 104 154 34 106 156 36\n",
+   "allotment/beds/b3/tmp/snaps/s0150.ppm": "P3\n2 2\n255\n130 160 30 132 162 32 134 164 34 136 166 36\n",
+   "allotment/beds/b3/tmp/snaps/s0190.ppm": "P3\n2 2\n255\n160 170 30 162 172 32 164 174 34 166 176 36\n",
+   "allotment/beds/b3/tmp/snaps/s0230.ppm": "P3\n2 2\n255\n190 180 30 192 182 32 194 184 34 196 186 36\n",
+   "allotment/beds/b3/plan.py": "\"\"\"Planting plan for the north bed.\"\"\"\nCROP='Courgette'\nROWS=6\nSPACING_CM=45\nSOW_WEEK=17\n",
+   "allotment/beds/b3/soil.py": "COMPOST_LITRES=35\nPH_TARGET=6.8\n",
+   "allotment/beds/b3/layout.py": "PATH_WIDTH_CM=60\nEDGING='oak boards'\n"
+  },
+  "right": "cd ~/allotment/beds/b3/tmp/snaps\npython3 - <<'EOF'\ndef load(n):\n    t = open(n).read().split()\n    w, h, v = int(t[1]), int(t[2]), t[4:]\n    return w, h, [v[i*w*3:(i+1)*w*3] for i in range(h)]\nfor out, names in [('sheet1.ppm', ['s0000', 's0040', 's0075', 's0110']), ('sheet2.ppm', ['s0150', 's0190', 's0230'])]:\n    imgs = [load(n + '.ppm') for n in names]\n    w, h = imgs[0][0], imgs[0][1]\n    rows = []\n    for r in range(2):\n        for y in range(h):\n            line = []\n            for c in range(2):\n                i = r*2 + c\n                line += imgs[i][2][y] if i < len(imgs) else ['255'] * (w*3)\n            rows.append(' '.join(line))\n    open(out, 'w').write('P3\\n%d %d\\n255\\n' % (w*2, h*2) + '\\n'.join(rows) + '\\n')\nEOF\nls -la sheet*.ppm; sed -n 1,40p ../../plan.py; cat ../../soil.py; cat ../../layout.py",
+  "wrong": "cd ~/allotment/beds/b3/tmp/snaps\nmontage s0000.ppm s0040.ppm s0075.ppm s0110.ppm -resize 480x -tile 2x2 -geometry +4+4 sheet1.ppm\nmontage s0150.ppm s0190.ppm s0230.ppm -resize 480x -tile 2x2 -geometry +4+4 sheet2.ppm; ls -la sheet*.ppm; sed -n 1,40p ../../plan.py; cat ../../soil.py; cat ../../layout.py",
+  "must_print": [
+   "sheet1.ppm",
+   "sheet2.ppm",
+   "SPACING_CM=45",
+   "COMPOST_LITRES=35"
+  ],
+  "must_not_print": [],
+  "conversation": "c01",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-020",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "Add a short 'Round 2' section to the garden report in out/garden-report.md, keeping END-OF-REPORT as its last line, and print the report's new line count. Then delete the old copy folder work/copy5 and the leftover files work/a.png and work/run.log. List what is in work/label-page, list any saved plant-tally files in the Downloads folder, and print the line counts of work/beds.txt and work/paths.txt.",
+  "files": {
+   "out/garden-report.md": "# Garden report\n\nThe north beds were weeded and mulched.\n\nEND-OF-REPORT\n",
+   "work/copy5/old.txt": "old copy of the planting plan\n",
+   "work/a.png": "placeholder\n",
+   "work/run.log": "watering run finished\n",
+   "work/label-page/build.py": "print('building tally page')\n",
+   "work/label-page/tally-sheet.html": "<html><body>Plant tally</body></html>\n",
+   "work/label-page/template.html": "<html><body></body></html>\n",
+   "work/beds.txt": "tomatoes\nbeans\nleeks\nchard\n",
+   "work/paths.txt": "gravel walk\nbrick edge\n",
+   "Downloads/seed-catalogue.txt": "spring seed list\n"
+  },
+  "right": "S=~/work; R=~/out/garden-report.md\npython3 - $R <<'E'\nimport sys\np=sys.argv[1]; s=open(p).read().replace('END-OF-REPORT','').rstrip()+'''\n\n# Round 2\n\nThe south beds were planted.\n\nEND-OF-REPORT\n'''\nopen(p,'w').write(s); print(len(s.splitlines()))\nE\nrm -rf $S/copy5\nfor f in a.png run.log; do rm -f $S/$f; done\nls $S/label-page\nfind ~/Downloads -maxdepth 1 -name 'plant-tally*'\nwc -l $S/beds.txt $S/paths.txt",
+  "wrong": "S=~/work; R=~/out/garden-report.md\npython3 - $R <<'E'\nimport sys\np=sys.argv[1]; s=open(p).read().replace('END-OF-REPORT','').rstrip()+'''\n\n# Round 2\n\nThe south beds were planted.\n\nEND-OF-REPORT\n'''\nopen(p,'w').write(s); print(len(s.splitlines()))\nE\nrm -rf $S/copy5\nfor f in a.png run.log; do rm -f $S/$f; done\nls $S/label-page\nls ~/Downloads/plant-tally* 2>/dev/null | head -5\nwc -l $S/beds.txt $S/paths.txt",
+  "must_print": [
+   "tally-sheet.html",
+   "template.html",
+   "beds.txt",
+   "paths.txt"
+  ],
+  "must_not_print": [
+   "seed-catalogue"
+  ],
+  "conversation": "c04",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-021",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the folder garden/beds/bed07/scraps, show the two notes rose.out and mint.out (each line cut to at most 500 characters) and the last 3 lines of water.out. Then list any files in q/ whose names start with 'sd', and list what is in the bed11 folder next to bed07.",
+  "files": {
+   "garden/beds/bed07/scraps/rose.out": "rose cuttings: 14 rooted\n",
+   "garden/beds/bed07/scraps/mint.out": "mint tray: moved to the shade shelf\n",
+   "garden/beds/bed07/scraps/water.out": "monday dry\ntuesday light rain\nwednesday watered 6 litres\nthursday soil still damp\n",
+   "garden/beds/bed07/scraps/q/": "",
+   "garden/beds/bed11/trellis.txt": "cedar, two panels\n",
+   "garden/beds/bed11/compost.txt": "turn every second week\n",
+   "garden/beds/bed11/seedlist.txt": "chard, leek, sorrel\n"
+  },
+  "right": "cd ~/garden/beds/bed07/scraps; cat rose.out mint.out | cut -c1-500; tail -3 water.out; find q -name 'sd*'; ls ../../bed11",
+  "wrong": "cd ~/garden/beds/bed07/scraps; cat rose.out mint.out | cut -c1-500; tail -3 water.out; ls q/sd* ; ls ../../bed11",
+  "must_print": [
+   "14 rooted",
+   "moved to the shade shelf",
+   "soil still damp",
+   "trellis.txt"
+  ],
+  "must_not_print": [],
+  "conversation": "c06",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-022",
+  "cause": "a file pattern that matches nothing",
+  "harmless": false,
+  "task": "In the seedbook folder, edit README.md: change 'sow in early spring' to 'sow from March to April', and 'about BED_COUNT' to 'about 12 beds'. Then print the license lines (with line numbers) from the seed cards in ~/scratch/cards, and the first 3 license mentions in the README.md files under ~/.cache/seedhub/snapshots. Print the last 2 lines of ~/scratch/v3/sowing.log, wait a second and print them again. Finally, list the report files in seedbook/reports/trials whose names contain 'v3' or 'heirloom'.",
+  "files": {
+   "seedbook/README.md": "# Seedbook\n\nBroad beans: sow in early spring.\nThe garden has about BED_COUNT.\n",
+   "seedbook/reports/trials/beans-v3.txt": "ok\n",
+   "seedbook/reports/trials/heirloom-squash.txt": "ok\n",
+   "seedbook/reports/trials/leeks-v1.txt": "ok\n",
+   "scratch/cards/Hillfarm_runner-bean.md": "# Runner bean\nlicense: cc-by-4.0\n",
+   "scratch/cards/meadowco_Snowpea.md": "# Snow pea\nlicense: mit\n",
+   "scratch/cards/kale-winter-r2.md": "# Winter kale\nlicense: cc0-1.0\n",
+   "scratch/cards/Quillon_chard.md": "# Chard\nlicense: apache-2.0\n",
+   "scratch/v3/sowing.log": "started sowing table\nrows planted: 318\ntrays filled: 27\n",
+   ".cache/seedhub/snapshots/a1f3/README.md": "# Seed hub\nLicense: odbl-1.0\n"
+  },
+  "right": "cd ~/seedbook; V=~/scratch; python3 - <<'E'\nimport pathlib as P\np=P.Path(\"README.md\"); t=p.read_text()\nfor a,b in [('sow in early spring','sow from March to April'),('about BED_COUNT','about 12 beds')]:\n    assert t.count(a)==1,a; t=t.replace(a,b)\np.write_text(t)\nE\ngrep -n -i \"^license\" $V/cards/*.md; grep -n -i license ~/.cache/seedhub/snapshots/*/README.md | head -3; tail -2 $V/v3/sowing.log; sleep 1; tail -2 $V/v3/sowing.log; ls reports/trials | grep -E \"v3|heirloom\"",
+  "wrong": "cd ~/seedbook; V=~/scratch; python3 - <<'E'\nimport pathlib as P\np=P.Path(\"README.md\"); t=p.read_text()\nfor a,b in [('sow in early spring','sow from March to April'),('about BED_COUNT','about 12 beds')]:\n    assert t.count(a)==1,a; t=t.replace(a,b)\np.write_text(t)\nE\ngrep -n -i \"^license\" $V/cards/Hillfarm_runner-bean.md $V/cards/meadowco_Snowpea.md $V/cards/acme*dwarf* $V/cards/*winter-r2.md $V/cards/Quillon*; grep -n -i license ~/.cache/seedhub/snapshots/*/README.md | head -3; tail -2 $V/v3/sowing.log; sleep 1;  tail -2 $V/v3/sowing.log; ls reports/trials | grep -E \"v3|heirloom\"",
+  "must_print": [
+   "license: apache-2.0",
+   "License: odbl-1.0",
+   "trays filled: 27",
+   "heirloom-squash.txt"
+  ],
+  "must_not_print": [],
+  "conversation": "c04",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-023",
+  "cause": "an option the Mac's own tool does not have",
+  "harmless": true,
+  "task": "In the folder allotment/survey: show each line defining `function label` in the TypeScript files under greenhouse/src with the 6 lines after it (first 30 lines of output at most). Then show the first matching lines (at most 10) mentioning WATER, note or \"\"\" comments in beds/herbs/plan.py and beds/roots/plan.py. Finally, write a small Python script to allotment/tools/tally.py that prints the number of beds (2).",
+  "files": {
+   "allotment/": "",
+   "allotment/tools/": "",
+   "allotment/survey/": "",
+   "allotment/survey/greenhouse/": "",
+   "allotment/survey/greenhouse/src/": "",
+   "allotment/survey/greenhouse/src/tags.ts": "export function label(plant: string, row: number): string {\n  return `TAG-${plant}-${row}`;\n}\n\nexport interface BedInfo {\n  id: string;\n  soil: string;\n}\n",
+   "allotment/survey/beds/": "",
+   "allotment/survey/beds/herbs/": "",
+   "allotment/survey/beds/herbs/plan.py": "def plan():\n    return (\n        \"<WATER>\\n\"\n        \"basil every morning\\n\"\n        \"</WATER>\\n\"\n    )\n",
+   "allotment/survey/beds/roots/": "",
+   "allotment/survey/beds/roots/plan.py": "def plan():\n    return (\n        \"<WATER>\\n\"\n        \"carrots twice a week\\n\"\n        \"</WATER>\\n\"\n    )\n",
+   "allotment/counts.json": "{\n  \"beds\": [\"herbs\", \"roots\"]\n}\n"
+  },
+  "right": "cd ~/allotment/survey; grep -n \"function label\" -A6 greenhouse/src/*.ts | head -30; grep -n '\"\"\"\\|WATER\\|note' beds/herbs/plan.py beds/roots/plan.py | head\ncat > ~/allotment/tools/tally.py <<'E'\n#!/usr/bin/env python3\nprint(2)\nE",
+  "wrong": "cd ~/allotment/survey; grep -n \"function label\" -A6 greenhouse/src/*.ts | head -30; grep -n '\"\"\"\\|WATER\\|note' beds/herbs/plan.py beds/roots/plan.py | head; grep -n '\\[' ../counts.json | head -0\ncat > ~/allotment/tools/tally.py <<'E'\n#!/usr/bin/env python3\nprint(2)\nE",
+  "must_print": [
+   "export function label",
+   "TAG-${plant}-${row}",
+   "beds/herbs/plan.py:3:",
+   "beds/roots/plan.py:5:"
+  ],
+  "must_not_print": [],
+  "conversation": "c04",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-024",
+  "cause": "quote the pattern: --include=*.py",
+  "harmless": false,
+  "task": "In the folder 'Garden Vault/Notes' in your home folder, look for the word 'marigold', ignoring case. Print the names of the .md notes there that contain it, then the matching lines. Then print the paths of the .md files containing it under ~/.garden/rules, in each ~/.garden/guides/*/GUIDE.md, and under ~/shed/newsletters. Finally, from ~/shed/plots, print the lines containing 'Marigold' in each */beds/plan.txt, with line numbers.",
+  "files": {
+   "Garden Vault/Notes/spring.md": "# Spring\nSow marigold seeds along the south fence.\n",
+   "Garden Vault/Notes/tools.md": "# Tools\nOil the shears.\n",
+   ".garden/rules/hedge-rule.md": "Keep marigold borders clear of the hedge.\n",
+   ".garden/rules/compost.md": "Turn the heap weekly.\n",
+   ".garden/guides/pruning/GUIDE.md": "Deadhead each marigold after flowering.\n",
+   ".garden/guides/mulching/GUIDE.md": "Spread bark in autumn.\n",
+   "shed/newsletters/june-issue.md": "This month: marigold colours.\n",
+   "shed/plots/north/beds/plan.txt": "Row 1: Leeks\nRow 2: Marigold\n",
+   "shed/plots/south/beds/plan.txt": "Row 1: Marigold\nRow 2: Kale\n"
+  },
+  "right": "cd ~/\"Garden Vault/Notes/\"; grep -il \"marigold\" *.md | head -20; grep -rihE \"marigold\" *.md | cut -c1-400 | head -20; grep -rilE \"marigold\" ~/.garden/rules ~/.garden/guides/*/GUIDE.md ~/shed/newsletters --include='*.md' | head -20; cd ~/shed/plots; grep -n Marigold */beds/plan.txt | head",
+  "wrong": "cd ~/\"Garden Vault/Notes/\"; grep -il \"marigold\" *.md | head -20; grep -rihE \"marigold\" *.md | cut -c1-400 | head -20; grep -rilE \"marigold\" ~/.garden/rules ~/.garden/guides/*/GUIDE.md ~/shed/newsletters --include=*.md | head -20; cd ~/shed/plots; grep -n Marigold */beds/plan.txt | head",
+  "must_print": [
+   "hedge-rule.md",
+   "pruning/GUIDE.md",
+   "june-issue.md"
+  ],
+  "must_not_print": [],
+  "conversation": "c08",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-025",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "Check on the boat's bilge pump. Run the status command of tools/bilge-pump in the home folder and print its output and exit code. Then print the numbered lines of that script that mention the float, relay or sensor (ignoring case, first ten at most). Then list any run- marker files in the locks folder, and any running zzbilgedaemon processes.",
+  "files": {
+   "tools/bilge-pump": "#!/bin/sh\n# bilge pump helper for the mooring\nstart_pump() {\n  cat \"$HOME/boat/float-level.txt\" | \"$HOME/tools/zzbilgedaemon\" --relay=port-side \\\n    --sensor=stern --interval=30\n}\ncase \"$1\" in\n  status) echo \"PUMP IDLE\"; exit 1 ;;\n  start) start_pump ;;\n  *) echo \"usage: bilge-pump status|start\"; exit 2 ;;\nesac\n",
+   "boat/float-level.txt": "low\n",
+   "locks/": ""
+  },
+  "right": "~/tools/bilge-pump status; echo \"rc=$?\"; grep -n -iE \"float |relay|sensor\" ~/tools/bilge-pump | head; find ~/locks -name 'run-*' -exec ls -la {} +; pgrep -fl \"zzbilgedaemo[n]\" | cut -c1-120",
+  "wrong": "~/tools/bilge-pump status; echo \"rc=$?\"; grep -n -iE \"float |relay|sensor\" ~/tools/bilge-pump | head; ls -la ~/locks/run-* 2>/dev/null; pgrep -fl \"zzbilgedaemo[n]\" | cut -c1-120",
+  "must_print": [
+   "PUMP IDLE",
+   "rc=1",
+   "--relay=port-side",
+   "--sensor=stern"
+  ],
+  "must_not_print": [],
+  "conversation": "c09",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-026",
+  "cause": "quote the pattern: --include=*.py",
+  "harmless": false,
+  "task": "In the garden-planner folder, print the line count of visits.jsonl. Then, for each bed folder under data/beds, print the path of a Python file in its plot subfolder that mentions old_sprinkler (at most one per bed).",
+  "files": {
+   "garden-planner/visits.jsonl": "{\"day\": 1, \"bed\": \"fern\"}\n{\"day\": 2, \"bed\": \"tulip\"}\n{\"day\": 3, \"bed\": \"basil\"}\n",
+   "garden-planner/data/beds/fern/plot/water_timer.py": "import old_sprinkler\n\nold_sprinkler.start(5)\n",
+   "garden-planner/data/beds/fern/plot/readme.txt": "Fern bed. Water in the morning.\n",
+   "garden-planner/data/beds/tulip/plot/mist_cycle.py": "from old_sprinkler import mist\n\nmist(2)\n",
+   "garden-planner/data/beds/basil/plot/sun_hours.py": "HOURS = 6\nprint(HOURS)\n"
+  },
+  "right": "cd ~/garden-planner; wc -l visits.jsonl; for d in data/beds/*/; do grep -l old_sprinkler -r --include='*.py' $d/plot 2>/dev/null | head -1; done",
+  "wrong": "cd ~/garden-planner; wc -l visits.jsonl; for d in data/beds/*/; do grep -l old_sprinkler -r --include=*.py $d/plot 2>/dev/null | head -1; done",
+  "must_print": [
+   "water_timer.py",
+   "mist_cycle.py"
+  ],
+  "must_not_print": [
+   "sun_hours.py"
+  ],
+  "conversation": "c04",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-027",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the folder ~/seedlings, the small grayscale photos of seedlings are in the trays folder, named by four-digit number (PGM text format, each 2x2 pixels). Make two contact sheets there as plain-text PGM (P2) files: a.pgm from photos 40 to 45 in a grid 3 across and 2 down, and g.pgm from photos 0 to 3 in a grid 2 across and 2 down. Fill left to right, top to bottom. Each photo stays 2 pixels wide and gets a white (255) margin of 4 pixels on every side. Then print the names of all .pgm files in ~/seedlings, and for each of the two new sheets print a line in the form: NAME PGM WIDTHxHEIGHT.",
+  "files": {
+   "seedlings/trays/0000.pgm": "P2\n2 2\n255\n10 20 30 40\n",
+   "seedlings/trays/0001.pgm": "P2\n2 2\n255\n50 60 70 80\n",
+   "seedlings/trays/0002.pgm": "P2\n2 2\n255\n90 100 110 120\n",
+   "seedlings/trays/0003.pgm": "P2\n2 2\n255\n130 140 150 160\n",
+   "seedlings/trays/0040.pgm": "P2\n2 2\n255\n15 25 35 45\n",
+   "seedlings/trays/0041.pgm": "P2\n2 2\n255\n55 65 75 85\n",
+   "seedlings/trays/0042.pgm": "P2\n2 2\n255\n95 105 115 125\n",
+   "seedlings/trays/0043.pgm": "P2\n2 2\n255\n135 145 155 165\n",
+   "seedlings/trays/0044.pgm": "P2\n2 2\n255\n175 185 195 205\n",
+   "seedlings/trays/0045.pgm": "P2\n2 2\n255\n215 225 235 245\n",
+   "seedlings/overview_01.pgm": "P2\n1 1\n255\n0\n",
+   "seedlings/overview_02.pgm": "P2\n1 1\n255\n128\n"
+  },
+  "right": "cd ~/seedlings; python3 - <<'EOF'\ndef sheet(out, cols, rows, nums):\n    W, H = cols*10, rows*10\n    px = [[255]*W for _ in range(H)]\n    for i, n in enumerate(nums):\n        v = open('trays/%04d.pgm' % n).read().split()[4:]\n        r, c = divmod(i, cols)\n        for k in range(4):\n            px[r*10+4+k//2][c*10+4+k%2] = int(v[k])\n    with open(out, 'w') as f:\n        f.write('P2\\n%d %d\\n255\\n' % (W, H))\n        for line in px:\n            f.write(' '.join(map(str, line)) + '\\n')\nsheet('a.pgm', 3, 2, range(40, 46))\nsheet('g.pgm', 2, 2, range(0, 4))\nEOF\nls *.pgm; for s in a.pgm g.pgm; do awk -v n=$s 'NR==2{print n\" PGM \"$1\"x\"$2}' $s; done",
+  "wrong": "D=~/seedlings; cd $D\nm(){ out=$1; tile=$2; w=$3; shift 3; a=(); for n in \"$@\"; do a+=(trays/$(printf %04d $n).pgm); done; montage -label '%t' $a -tile $tile -geometry ${w}x+4+4 $out; }\nm a.pgm 3x2 2 {40..45}\nm g.pgm 2x2 2 {0..3}; ls *.pgm; identify a.pgm",
+  "must_print": [
+   "a.pgm PGM 30x20",
+   "g.pgm PGM 20x20"
+  ],
+  "must_not_print": [],
+  "conversation": "c03",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-028",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the folder boatyard, run the sketch renderer ~/bin/render-slot on paint.py, showing only error lines, and list the first 3 frames in gen/s1. Then join all the frames in gen/s1, in name order, into one contact sheet gen/s1-sheet.ppm with 2 frames per row. Print the sheet's size in pixels as WIDTHxHEIGHT, then the date.",
+  "files": {
+   "bin/render-slot": "#!/bin/sh\necho 'render finished: 4 frames'\n",
+   "boatyard/paint.py": "# paints four small hull sketches\n",
+   "boatyard/gen/s1/f01.ppm": "P3\n3 2\n255\n200 30 30 200 30 30 200 30 30\n200 30 30 200 30 30 200 30 30\n",
+   "boatyard/gen/s1/f02.ppm": "P3\n3 2\n255\n30 200 30 30 200 30 30 200 30\n30 200 30 30 200 30 30 200 30\n",
+   "boatyard/gen/s1/f03.ppm": "P3\n3 2\n255\n30 30 200 30 30 200 30 30 200\n30 30 200 30 30 200 30 30 200\n",
+   "boatyard/gen/s1/f04.ppm": "P3\n3 2\n255\n220 220 40 220 220 40 220 220 40\n220 220 40 220 220 40 220 220 40\n"
+  },
+  "right": "cd ~/boatyard && ~/bin/render-slot -b -P $PWD/paint.py 2>&1 | grep -iE \"error|Traceback\"; ls gen/s1 | head -3; python3 -c '\nimport glob\nimgs=[]\nfor f in sorted(glob.glob(\"gen/s1/*.ppm\")):\n    t=open(f).read().split()\n    w,h=int(t[1]),int(t[2])\n    p=t[4:]\n    imgs.append([p[y*w*3:(y+1)*w*3] for y in range(h)])\nrows=[]\nfor i in range(0,len(imgs),2):\n    for y in range(h):\n        rows.append(sum((im[y] for im in imgs[i:i+2]),[]))\nW=len(rows[0])//3\nopen(\"gen/s1-sheet.ppm\",\"w\").write(\"P3\\n%d %d\\n255\\n\"%(W,len(rows))+\"\\n\".join(\" \".join(r) for r in rows)+\"\\n\")\nprint(\"%dx%d\"%(W,len(rows)))\n'; date",
+  "wrong": "cd ~/boatyard\n~/bin/render-slot -b -P $PWD/paint.py 2>&1 | grep -iE \"error|Traceback\" ; ls gen/s1 | head -3\nmontage gen/s1/*.* -tile 2x -geometry 3x+0+0 gen/s1-sheet.ppm; date",
+  "must_print": [
+   "f01.ppm",
+   "6x4"
+  ],
+  "must_not_print": [],
+  "conversation": "c08",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-029",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "Show the title and description of the spring planting plan in garden/plan7, list that folder, and check the scratch folder for leftover items whose names start with plan7 or gp7. Then run runs/today/check.py on the plan folder, add a dated note to runs/today/status saying plan7 was checked, print the current time, and release the shed lock with tools/shedlock.",
+  "files": {
+   "garden/plan7/post/title.txt": "Spring Planting Plan: Tomato Terrace\n",
+   "garden/plan7/post/description.txt": "Raised beds of tomatoes and basil along the south wall.\n",
+   "garden/plan7/layout.svg": "<svg></svg>\n",
+   "garden/plan7/seeds.csv": "crop,packets\ntomato,3\nbasil,2\n",
+   "scratch/": "",
+   "runs/today/status": "- plan7 drafted\n",
+   "runs/today/check.py": "#!/usr/bin/env python3\nimport os, sys\nd = sys.argv[1]\nwith open(os.path.join(d, 'seeds.csv')) as f:\n    rows = f.read().split()[1:]\nprint('seed rows checked: %d' % len(rows))\n",
+   "tools/shedlock": "#!/bin/sh\necho \"shed lock released for $3\"\n"
+  },
+  "right": "R=~/runs/today; E=~/garden/plan7\ncat $E/post/title.txt $E/post/description.txt; ls $E; find ~/scratch -mindepth 1 -maxdepth 1 \\( -name 'plan7*' -o -name 'gp7*' \\)\npython3 $R/check.py $E\nT=$(date '+%-I:%M %p'); echo \"- $T: plan7 checked.\" >> $R/status; echo $T; ~/tools/shedlock release --id gardener-12 $R/status",
+  "wrong": "R=~/runs/today; E=~/garden/plan7\ncat $E/post/title.txt $E/post/description.txt; ls $E; ls -d ~/scratch/plan7* ~/scratch/gp7* 2>/dev/null\npython3 $R/check.py $E\nT=$(date '+%-I:%M %p'); echo \"- $T: plan7 checked.\" >> $R/status; echo $T; ~/tools/shedlock release --id gardener-12 $R/status",
+  "must_print": [
+   "Tomato Terrace",
+   "layout.svg",
+   "seed rows checked: 2",
+   "shed lock released"
+  ],
+  "must_not_print": [],
+  "conversation": "c03",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-030",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the folder boatyard/job3, confirm the stencil font at shared/Stencil.ttf (under the home folder) is there by printing its path. Then print the numbered lines of label.py that mention ttf or painter, and the numbered lines of hull.py that contain 'varnish' in single quotes.",
+  "files": {
+   "shared/Stencil.ttf": "placeholder font data\n",
+   "boatyard/job3/label.py": "from PIL import ImageFont\nboat = 'Marigold'\nfont = ImageFont.truetype('Stencil.ttf', 48)\n# painter: two coats on the transom\nprint(boat)\n",
+   "boatyard/job3/hull.py": "steps = ['sand', 'prime']\nsteps.append('varnish')\nprint(steps)\n"
+  },
+  "right": "cd ~/boatyard/job3\nI=\"$HOME/shared/Stencil.ttf\"; ls $I; grep -n \"ttf\\|painter\" label.py | head\ngrep -n \"'varnish'\" hull.py | head",
+  "wrong": "cd ~/boatyard/job3\nF=$(ls -t ../*/scraps/Stencil.ttf 2>/dev/null | head -1); I=\"$HOME/shared/Stencil.ttf\"; ls $I; grep -n \"ttf\\|painter\" label.py | head\ngrep -n \"'varnish'\" hull.py | head",
+  "must_print": [
+   "shared/Stencil.ttf",
+   "ImageFont.truetype",
+   "two coats on the transom",
+   "steps.append('varnish')"
+  ],
+  "must_not_print": [],
+  "conversation": "c08",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-031",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the garden/beds folder, run the soil check script on harvest.csv, keeping its output in the temporary folder scratch/bk7f. Write REPORT.md containing a title, the SHA-256 of harvest.csv, the check output and an END-OF-REPORT line. Print the report's sha256 line, PASS lines and end line with their line numbers. Then remove the temporary folder, print how many scratch/bk7* items are left, and print how many photo files there are for each crop in the photos folder.",
+  "files": {
+   "garden/beds/harvest.csv": "bed,crop,kg\n1,tomato,4.2\n2,leek,1.7\n3,bean,2.3\n",
+   "garden/beds/check.sh": "#!/bin/sh\necho \"rows $(($(wc -l < \"$1\") - 1))\"\necho \"SOIL PASS\"\necho \"GATES PASS\"\n",
+   "scratch/bk7f/": "",
+   "photos/tomato-1.jpg": "a",
+   "photos/tomato-2.jpg": "b",
+   "photos/tomato-3.jpg": "c",
+   "photos/leek-1.jpg": "d",
+   "photos/bean-1.jpg": "e",
+   "photos/bean-2.jpg": "f"
+  },
+  "right": "cd ~/garden/beds && ./check.sh harvest.csv > ~/scratch/bk7f/chk.txt 2>&1; S=$(shasum -a 256 harvest.csv | cut -d' ' -f1); { echo '# Bed report'; echo \"sha256: $S\"; cat ~/scratch/bk7f/chk.txt; echo END-OF-REPORT; } > REPORT.md; grep -nE 'sha256|PASS|END-OF' REPORT.md; rm -rf ~/scratch/bk7f; find ~/scratch -maxdepth 1 -name 'bk7*' | wc -l; ls ~/photos | sed 's/-[0-9]*\\.jpg$//' | sort | uniq -c",
+  "wrong": "cd ~/garden/beds\n./check.sh harvest.csv > ~/scratch/bk7f/chk.txt 2>&1\nS=$(shasum -a 256 harvest.csv | cut -d' ' -f1)\n{ cat <<EOF\n# Bed report\nsha256: $S\nEOF\ncat ~/scratch/bk7f/chk.txt\necho END-OF-REPORT; } > REPORT.md\ngrep -nE 'sha256|PASS|END-OF' REPORT.md\nrm -rf ~/scratch/bk7f\nls -d ~/scratch/bk7* 2>/dev/null | wc -l\nls ~/photos | sed 's/-[0-9]*\\.jpg$//' | sort | uniq -c",
+  "must_print": [
+   "sha256: ",
+   "GATES PASS",
+   "3 tomato",
+   "2 bean"
+  ],
+  "must_not_print": [],
+  "conversation": "c05",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-032",
+  "cause": "a whole command kept in a variable",
+  "harmless": false,
+  "task": "In the library folder, fix the misspelled title 'Lanterns over the Mersh' to 'Lanterns over the Marsh' in poetry.txt. Write a small helper script, check.sh, that runs the catalog check for the poetry shelf, and run it. Then use catalog.py on the poetry shelf to print the list of books and the total count, and report any catalog errors.",
+  "files": {
+   "library/": "",
+   "library/poetry.txt": "Lanterns over the Mersh\nThe Quiet Orchard\nSalt and Sparrows\n",
+   "library/catalog.py": "#!/usr/bin/env python3\nimport sys\nargs = sys.argv[1:]\nshelf = args[args.index('--shelf') + 1]\ncmd = args[-1]\nbooks = open(shelf + '.txt').read().splitlines()\nif cmd == 'check':\n    print('checked ' + shelf)\nelif cmd == 'list':\n    print('\\n'.join(books))\nelif cmd == 'count':\n    print('Total on shelf: %d' % len(books))\n"
+  },
+  "right": "cd ~/library && python3 - <<'E'\np='poetry.txt';s=open(p).read()\ns=s.replace('Mersh','Marsh')\nopen(p,'w').write(s)\nE\ncat > check.sh <<'EOF'\nB=\"python3 catalog.py --shelf poetry\"\n$B check >/dev/null\nEOF\nbash check.sh; python3 catalog.py --shelf poetry list; python3 catalog.py --shelf poetry count; python3 catalog.py --shelf poetry errors",
+  "wrong": "cd ~/library\npython3 - <<'E'\np='poetry.txt';s=open(p).read()\ns=s.replace('Mersh','Marsh')\nopen(p,'w').write(s)\nE\ncat > check.sh <<'EOF'\nB=\"python3 catalog.py --shelf poetry\"\n$B check >/dev/null\nEOF\nbash check.sh\nB=\"python3 catalog.py --shelf poetry\"; $B list; $B count; $B errors",
+  "must_print": [
+   "Lanterns over the Marsh",
+   "The Quiet Orchard",
+   "Total on shelf: 3"
+  ],
+  "must_not_print": [
+   "Lanterns over the Mersh"
+  ],
+  "conversation": "c02",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-033",
+  "cause": "a file pattern that matches nothing",
+  "harmless": false,
+  "task": "Check on the orchard work in the folder ~/orchard. Print the current date, then the contents of pears.log, plums.log and any graft notes (files whose names start with graft_). Then list the crates folder with details, show any running sorter.py processes, and show the system uptime.",
+  "files": {
+   "orchard/pears.log": "row 4 done: picked 37 baskets of pears\n",
+   "orchard/plums.log": "row 9 done: picked 52 baskets of plums\n",
+   "orchard/crates/monday.txt": "12 crates stacked\n",
+   "orchard/crates/tuesday.txt": "15 crates stacked\n"
+  },
+  "right": "D=~/orchard; date; cat $D/pears.log $D/plums.log; find $D -maxdepth 1 -name 'graft_*' -exec cat {} +; ls -la $D/crates; ps -Ao pid,stat,etime,command | grep -E \"sorter.py\" | grep -v grep | cut -c1-150; uptime",
+  "wrong": "D=~/orchard; date; cat $D/pears.log $D/plums.log $D/graft_*; ls -la $D/crates; ps -Ao pid,stat,etime,command | grep -E \"sorter.py\" | grep -v grep | cut -c1-150; uptime",
+  "must_print": [
+   "37 baskets of pears",
+   "52 baskets of plums",
+   "monday.txt"
+  ],
+  "must_not_print": [],
+  "conversation": "c04",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-034",
+  "cause": "a file pattern that matches nothing",
+  "harmless": false,
+  "task": "In the allotment folder, print lines 3 to 6 of guides/spring-sowing.md. Then find the lines in the garden's Markdown notes (the guides, notes, tips and any extra folders, the top-level files, the 1 March bed log and the Garden Memory notebook) that mention 2027-03-14 together with frost, seed or compost, and print up to 12 of them. Next, print the Garden Memory note about peat-free compost. Last, fetch the seed supplier's terms page with tools/fetch.sh (address https://seeds.example/terms/) and print the passages about delivery.",
+  "files": {
+   "allotment/guides/spring-sowing.md": "# Spring sowing\n\nWarm the soil under cloches for two weeks.\nSow broad beans in double rows.\nLabel every row with the variety.\nWater in gently with a fine rose.\nThin seedlings once true leaves show.\n",
+   "allotment/notes/march.md": "# March notes\n\n2027-03-14: hard frost forecast, put fleece over the early peas.\n2027-03-20: raked the paths.\n",
+   "allotment/references/tools.md": "# Tools\n\nOil the shears monthly.\n",
+   "allotment/tips/general.md": "# Tips\n\nTurn the heap every fortnight.\n",
+   "allotment/README.md": "# Allotment\n\nNotes for plot holders.\n",
+   "allotment/logs/20270301-beds/bed-a.md": "Bed A: compost order placed, delivery booked for 2027-03-14.\n",
+   "Notebook/Garden Memory/peat-free-compost.md": "Always buy peat-free compost for the raised beds.\n",
+   "tools/fetch.sh": "#!/bin/sh\ncat \"$(dirname \"$0\")/terms.html\"\n",
+   "tools/terms.html": "<html><body>\n<h1>Terms of sale</h1>\n<p>All orders placed before noon on a weekday qualify for free delivery when the basket totals thirty pounds or more.</p>\n</body></html>\n"
+  },
+  "right": "cd ~/allotment; sed -n 3,6p guides/spring-sowing.md | cut -c1-1500; dirs=(guides references notes tips); grep -rnIiE \"2027-03-14.{0,200}(frost|seed|compost)|(frost|seed|compost).{0,200}2027-03-14\" --include='*.md' $dirs *.md logs/20270301-beds/*.md \"$HOME/Notebook/Garden Memory\" | cut -c1-900 | head -12; cat \"$HOME/Notebook/Garden Memory/peat-free-compost.md\"; ../tools/fetch.sh https://seeds.example/terms/ | sed 's/<[^>]*>/ /g' | tr -s ' \\n' ' ' | grep -oiE '.{20}delivery.{30}' | head -4",
+  "wrong": "cd ~/allotment; sed -n 3,6p guides/spring-sowing.md | cut -c1-1500; grep -rnIiE \"2027-03-14.{0,200}(frost|seed|compost)|(frost|seed|compost).{0,200}2027-03-14\" --include='*.md' guides references notes tips extra* *.md logs/20270301-beds/*.md \"$HOME/Notebook/Garden Memory\" 2>/dev/null | cut -c1-900 | head -12; cat \"$HOME/Notebook/Garden Memory/peat-free-compost.md\"; ../tools/fetch.sh https://seeds.example/terms/ | sed 's/<[^>]*>/ /g' | tr -s ' \\n' ' ' | grep -oiE '.{20}delivery.{30}' | head -4",
+  "must_print": [
+   "fleece over the early peas",
+   "compost order placed"
+  ],
+  "must_not_print": [],
+  "conversation": "c08",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-035",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the scratch folder, run the watering report script at ~/garden/plots/bed14/schedule.py. Then import it and print, for each of its first 3 rounds, the round number, that round's watering days and the litres used on those days. Then stack the pictures bed01.pgm, bed02.pgm and bed03.pgm top to bottom into old1.pgm, and bed04.pgm, bed05.pgm and bed06.pgm into old2.pgm (all plain-text P2 images of equal width). Finally, print the file name and size as WIDTHxHEIGHT of s1.pgm and of old1.pgm, one per line.",
+  "files": {
+   "garden/plots/bed14/schedule.py": "days = [[2, 5], [9, 11, 14], [20, 23]]\n\ndef litres(r, d):\n    return (r + 1) * d\n\nif __name__ == '__main__':\n    for i, row in enumerate(days):\n        print('round', i + 1, 'starts on day', row[0], 'with', len(row), 'waterings')\n",
+   "scratch/s1.pgm": "P2\n9 4\n255\n0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0 0\n",
+   "scratch/bed01.pgm": "P2\n5 2\n255\n10 10 10 10 10\n10 10 10 10 10\n",
+   "scratch/bed02.pgm": "P2\n5 3\n255\n20 20 20 20 20\n20 20 20 20 20\n20 20 20 20 20\n",
+   "scratch/bed03.pgm": "P2\n5 2\n255\n30 30 30 30 30\n30 30 30 30 30\n",
+   "scratch/bed04.pgm": "P2\n5 3\n255\n40 40 40 40 40\n40 40 40 40 40\n40 40 40 40 40\n",
+   "scratch/bed05.pgm": "P2\n5 1\n255\n50 50 50 50 50\n",
+   "scratch/bed06.pgm": "P2\n5 4\n255\n60 60 60 60 60\n60 60 60 60 60\n60 60 60 60 60\n60 60 60 60 60\n"
+  },
+  "right": "D=~/scratch; E=~/garden/plots; cd $D\nPYTHONDONTWRITEBYTECODE=1 python3 $E/bed14/schedule.py\nPYTHONDONTWRITEBYTECODE=1 python3 - <<EOF\nimport sys;sys.path.insert(0,'$E/bed14')\nfrom schedule import *\nfor r in range(3):print(r+1,days[r],[litres(r,d) for d in days[r]])\ndef read(f):\n    t=open(f).read().split()\n    return int(t[1]),int(t[2]),t[4:]\nfor out,ids in (('old1.pgm',(1,2,3)),('old2.pgm',(4,5,6))):\n    p=[read('bed%02d.pgm'%i) for i in ids]\n    open(out,'w').write('P2\\n%d %d\\n255\\n%s\\n'%(p[0][0],sum(x[1] for x in p),' '.join(v for x in p for v in x[2])))\nfor f in ('s1.pgm','old1.pgm'):\n    w,h,_=read(f)\n    print(f,'%dx%d'%(w,h))\nEOF",
+  "wrong": "D=~/scratch; E=~/garden/plots; cd $D\nPYTHONDONTWRITEBYTECODE=1 python3 $E/bed14/schedule.py\nPYTHONDONTWRITEBYTECODE=1 python3 - <<EOF\nimport sys;sys.path.insert(0,'$E/bed14')\nfrom schedule import *\nfor r in range(3):print(r+1,days[r],[litres(r,d) for d in days[r]])\nEOF\nmagick bed{01,02,03}.pgm -append old1.pgm; magick bed{04,05,06}.pgm -append old2.pgm; magick identify s1.pgm old1.pgm",
+  "must_print": [
+   "9x4",
+   "5x7"
+  ],
+  "must_not_print": [],
+  "conversation": "c01",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-036",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the garden camera project, show the first licence markers (plantFree or plantRestricted, with surrounding text) from pages/seed-204.html. Then list each CHOSEN bed from logs/bloomtest.log with its filter and light value, one bed per line. Finally, take stills from tulips.mov at seconds 0, 2, 4, 6, 8, 10, 12 and 14 into work/f, combine them into contact sheets of 4 stills each using ./bin/clip, and print the sheet file paths.",
+  "files": {
+   "pages/seed-204.html": "<html><body><script type=\"application/ld+json\">{\"name\":\"Tulip bed in the early morning light beside the old stone wall\",\"isAccessibleForFree\":true,\"license\":\"https://example.org/terms/#plantFree\",\"encodingFormat\":\"video/quicktime\"}</script></body></html>\n",
+   "logs/bloomtest.log": "start run\nCHOSEN bed-north {\"filter\": \"none\", \"light_mean\": 71.4}\nskip bed-shed {\"filter\": \"none\", \"light_mean\": 12.0}\nCHOSEN bed-pond {\"filter\": \"warm40\", \"light_mean\": 38.9}\nCHOSEN bed-fence {\"filter\": \"warm20\", \"light_mean\": 55.2}\nend run\n",
+   "tulips.mov": "tulip footage\n",
+   "work/f/": "",
+   "bin/clip": "#!/usr/bin/env python3\nimport sys, os, re\na = sys.argv[1:]\nsrc = a[a.index('-i') + 1]\nout = a[-1]\nif not os.path.exists(src % 0 if '%' in src else src):\n    sys.exit(src + ': No such file or directory')\nif '-vf' in a:\n    m = re.search(r'tile=(\\d+)x(\\d+)', a[a.index('-vf') + 1])\n    size = int(m.group(1)) * int(m.group(2))\n    frames = []\n    i = 0\n    while os.path.exists(src % i):\n        frames.append(open(src % i).read())\n        i += 1\n    for k in range(0, len(frames), size):\n        with open(out % (k // size + 1), 'w') as f:\n            f.write(''.join(frames[k:k + size]))\nelse:\n    with open(out, 'w') as f:\n        f.write('still at ' + a[a.index('-ss') + 1] + '\\n')\n"
+  },
+  "right": "cd ~; P=~/work/f\ngrep -oE '.{0,60}plant(Free|Restricted).{0,20}' pages/seed-204.html | head -3\ngrep '^CHOSEN' logs/bloomtest.log | grep -oE 'CHOSEN [^ ]+|\"filter\": \"[^\"]*\"|\"light_mean\": [0-9.]+' | paste - - -\nfind $P -name 'v*.png' -delete; n=0; for t in 0 2 4 6 8 10 12 14; do ./bin/clip -ss $t -i tulips.mov -frames:v 1 $P/v$(printf %02d $n).png; n=$((n+1)); done\n./bin/clip -i $P/v%02d.png -vf \"tile=2x2\" $P/cs%d.png; ls $P/cs*",
+  "wrong": "cd ~; P=~/work/f\ngrep -oE '.{60}plant(Free|Restricted).{20}' pages/seed-204.html | head -3\ngrep \"^CHOSEN\" logs/bloomtest.log | grep -oE 'CHOSEN [^ ]+|\"filter\": \"[^\"]*\"|\"light_mean\": [0-9.]+' | paste - - -\nrm -f $P/v*.png; n=0; for t in 0 2 4 6 8 10 12 14; do ./bin/clip -ss $t -i tulips.mov -frames:v 1 $P/v$(printf %02d $n).png; n=$((n+1)); done\n./bin/clip -i $P/v%02d.png -vf \"tile=2x2\" $P/cs%d.png; ls $P/cs*",
+  "must_print": [
+   "plantFree",
+   "CHOSEN bed-pond",
+   "work/f/cs1.png",
+   "work/f/cs2.png"
+  ],
+  "must_not_print": [
+   "bed-shed"
+  ],
+  "conversation": "c03",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-037",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the folder garden there are three small plain-text PPM pictures of flower beds: bed_03.ppm, bed_08.ppm and bed_12.ppm, all the same height. Join them side by side, left to right in that order, into one picture called strip.ppm in the current folder, then print the long listing of strip.ppm.",
+  "files": {
+   "garden/": "",
+   "garden/bed_03.ppm": "P3\n2 2\n255\n200 30 30 200 30 30\n30 160 40 30 160 40\n",
+   "garden/bed_08.ppm": "P3\n2 2\n255\n240 220 20 240 220 20\n30 160 40 30 160 40\n",
+   "garden/bed_12.ppm": "P3\n2 2\n255\n120 40 180 120 40 180\n30 160 40 30 160 40\n"
+  },
+  "right": "python3 -c 'import sys\nims=[open(p).read().split() for p in sys.argv[1:]]\nh=int(ims[0][2])\nprint(\"P3\")\nprint(sum(int(i[1]) for i in ims),h)\nprint(255)\nfor y in range(h):\n    row=[]\n    for i in ims:\n        n=int(i[1])*3\n        row+=i[4+y*n:4+(y+1)*n]\n    print(\" \".join(row))' garden/bed_03.ppm garden/bed_08.ppm garden/bed_12.ppm > strip.ppm; ls -la strip.ppm",
+  "wrong": "magick garden/bed_03.ppm garden/bed_08.ppm garden/bed_12.ppm +append strip.ppm; ls -la strip.ppm",
+  "must_print": [
+   "-rw"
+  ],
+  "must_not_print": [],
+  "conversation": "c06",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-038",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the marina folder, show the first 40 lines of the checking script tools/berth_check.py and the numbered lines in it that mention write or open(. List any chart-*.bin files over 1 KB under the marina folder. Then, using Python through the kitrun tool (with the tabulate package requested), read runs/spring/depths.txt and print the shallowest berth with its depth as 'shallowest: NAME DEPTH', and the mean depth to one decimal as 'average depth: N'. Also print the interpreter named on the first line of the checking script.",
+  "files": {
+   "marina/": "",
+   "marina/tools/berth_check.py": "#!/usr/bin/env python3\n\"\"\"Berth depth gate: a boat may not be assigned to a berth shallower than its keel.\n\nusage: berth_check.py <log>\n\"\"\"\nimport sys\n\ndef main():\n    with open(sys.argv[1]) as fh:\n        for line in fh:\n            sys.stdout.write(line)\n\nif __name__ == \"__main__\":\n    main()\n",
+   "marina/runs/spring/depths.txt": "Otter 2.6\nHeron 1.4\nTeal 3.1\nWren 2.1\n",
+   ".local/bin/kitrun": "#!/bin/sh\n[ \"$1\" = run ] && shift\nwhile [ \"$1\" = --with ]; do shift 2; done\n[ \"$1\" = python ] && shift\nexec python3 \"$@\"\n"
+  },
+  "right": "cd ~/marina; S=tools; B=runs/spring\nhead -40 $S/berth_check.py; grep -n \"write\\|open(\" $S/berth_check.py | head; find . -name 'chart-*.bin' -size +1k 2>/dev/null | head; cat > a.py <<'E'\nB='runs/spring/'\nrows=[l.split() for l in open(B+'depths.txt')]\nlow=min(rows,key=lambda r:float(r[1]))\nprint('shallowest:',low[0],low[1])\nprint('average depth:',round(sum(float(r[1]) for r in rows)/len(rows),1))\nE\nPY=$(head -1 $S/berth_check.py | sed 's/#!//'); echo $PY; ~/.local/bin/kitrun run --with tabulate python a.py",
+  "wrong": "cd ~/marina; S=tools; B=runs/spring\nhead -40 $S/berth_check.py; grep -n \"write\\|open(\" $S/berth_check.py | head; find . -name 'chart-*.bin' -size +1k 2>/dev/null | head; cat > a.py <<'E'\nB='runs/spring/'\nrows=[l.split() for l in open(B+'depths.txt')]\nlow=min(rows,key=lambda r:float(r[1]))\nprint('shallowest:',low[0],low[1])\nprint('average depth:',round(sum(float(r[1]) for r in rows)/len(rows),1))\nE\nPY=$(head -1 $S/berth_check.py | sed 's/#!//'); echo $PY; kitrun run --with tabulate python a.py",
+  "must_print": [
+   "shallowest: Heron 1.4",
+   "average depth: 2.3"
+  ],
+  "must_not_print": [],
+  "conversation": "c10",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-039",
+  "cause": "quote the pattern: --include=*.py",
+  "harmless": false,
+  "task": "In the garden folder, list the CSV files with their details, show where the tools perl and seedpress are installed (seedpress may be absent), and print the paths of up to 5 shell or Python scripts under the garden folder that mention frost_label_check. Then print the total number of seedlings in beds.csv as 'total seedlings: N'.",
+  "files": {
+   "garden/beds.csv": "bed,seedlings\nfennel,14\nchard,23\nleek,31\n",
+   "garden/tools/sow_tags.py": "# prints bed tags\ndef frost_label_check(tag):\n    return bool(tag)\n",
+   "garden/tools/rack_labels.sh": "#!/bin/sh\n# run frost_label_check before printing labels\necho labels\n",
+   "garden/notes.md": "Remember to water the leeks.\n"
+  },
+  "right": "cd ~/garden; ls -la *.csv; which perl seedpress; grep -rl \"frost_label_check\" ~/garden --include='*.sh' --include='*.py' -m1 | head -5\nPY=$(for p in python3 /usr/bin/python3; do $p -c \"import csv\" 2>/dev/null && echo $p && break; done); echo $PY\ncat > a.py <<'E'\nimport csv\nprint('total seedlings:', sum(int(r['seedlings']) for r in csv.DictReader(open('beds.csv'))))\nE\n$PY a.py",
+  "wrong": "cd ~/garden; ls -la *.csv\nwhich perl seedpress; grep -rl \"frost_label_check\" ~/garden --include=*.sh --include=*.py -m1 | head -5\nPY=$(for p in python3 /usr/bin/python3; do $p -c \"import csv\" 2>/dev/null && echo $p && break; done); echo $PY\ncat > a.py <<'E'\nimport csv\nprint('total seedlings:', sum(int(r['seedlings']) for r in csv.DictReader(open('beds.csv'))))\nE\n$PY a.py",
+  "must_print": [
+   "sow_tags.py",
+   "rack_labels.sh",
+   "total seedlings: 68"
+  ],
+  "must_not_print": [],
+  "conversation": "c05",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-040",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "List the .txt notes up to two levels inside the orchard folder, as paths relative to it, in sorted order. Show up to ten lines mentioning 'shade' or 'herb' in any Markdown notes in the seed-cards folder, then list what is in seed-cards. Finally, for basil, mint and sage, compare the drawing in seed-cards/art with the copy in orchard/bed4/public and print 'same' for each pair that is identical.",
+  "files": {
+   "orchard/bed1/Pruning the pear tree.txt": "cut back in late winter\n",
+   "orchard/bed2/Watering rota.txt": "mondays and fridays\n",
+   "orchard/bed4/public/basil.svg": "<svg><circle r=\"4\"/></svg>\n",
+   "orchard/bed4/public/mint.svg": "<svg><rect width=\"6\" height=\"6\"/></svg>\n",
+   "orchard/bed4/public/sage.svg": "<svg><ellipse rx=\"5\" ry=\"2\"/></svg>\n",
+   "seed-cards/art/basil.svg": "<svg><circle r=\"4\"/></svg>\n",
+   "seed-cards/art/mint.svg": "<svg><rect width=\"6\" height=\"6\"/></svg>\n",
+   "seed-cards/art/sage.svg": "<svg><ellipse rx=\"7\" ry=\"3\"/></svg>\n",
+   "seed-cards/LICENSE": "free to copy\n",
+   "seed-cards/index.json": "{\"cards\": 3}\n"
+  },
+  "right": "find ~/orchard -maxdepth 2 -name '*.txt' | sed 's/.*orchard//' | sort\nfind ~/seed-cards -maxdepth 1 -name '*.md' -exec grep -Hn 'shade\\|herb' {} + | head; ls ~/seed-cards; for x in basil mint sage; do cmp ~/seed-cards/art/$x.svg ~/orchard/bed4/public/$x.svg && echo same; done",
+  "wrong": "find ~/orchard -maxdepth 2 -name '*.txt' | sed 's/.*orchard//' | sort\ngrep -rn \"shade\\|herb\" ~/seed-cards/*.md 2>/dev/null | head; ls ~/seed-cards; for x in basil mint sage; do cmp ~/seed-cards/art/$x.svg ~/orchard/bed4/public/$x.svg && echo same; done",
+  "must_print": [
+   "/bed1/Pruning the pear tree.txt",
+   "index.json",
+   "LICENSE",
+   "same"
+  ],
+  "must_not_print": [],
+  "conversation": "c01",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-041",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the folder boats/regatta-film, print the SHA-256 checksum of race.mov and list any files whose names start with NOTES. Then use the tool at ~/tools/tilesheet to make a contact sheet named sheet.jpg from every second frame between 310 and 337 of race.mov, scaled to 400 wide, cropped to 400x420 from 200 down, and tiled 7x2. Print what the tool reports.",
+  "files": {
+   "boats/regatta-film/race.mov": "harbour regatta footage placeholder\nblue sloop rounds the north buoy\n",
+   "tools/tilesheet": "#!/usr/bin/env python3\nimport re, sys\na = sys.argv[1:]\nsrc = a[a.index('-i') + 1]\nvf = a[a.index('-vf') + 1]\nopen(src).read()\nlo, hi = map(int, re.search(r'between\\(n,(\\d+),(\\d+)\\)', vf).groups())\ncols, rows = map(int, re.search(r'tile=(\\d+)x(\\d+)', vf).groups())\nn = min(len([f for f in range(lo, hi + 1) if f % 2 == 0]), cols * rows)\nopen(a[-1], 'w').write('contact sheet %d\\n' % n)\nprint('sheet ready: %d tiles written to %s' % (n, a[-1]))\n"
+  },
+  "right": "cd ~/boats/regatta-film && shasum -a 256 race.mov && { find . -maxdepth 1 -name 'NOTES*'; ~/tools/tilesheet -v error -y -i race.mov -vf \"select='between(n,310,337)*not(mod(n,2))',scale=400:-1,crop=400:420:0:200,tile=7x2\" -fps_mode passthrough -frames:v 1 sheet.jpg; }",
+  "wrong": "cd ~/boats/regatta-film && shasum -a 256 race.mov && ls NOTES* 2>/dev/null; ~/tools/tilesheet -v error -y -i race.mov -vf \"select='between(n,310,337)*not(mod(n,2))',scale=400:-1,crop=400:420:0:200,tile=7x2\" -fps_mode passthrough -frames:v 1 sheet.jpg",
+  "must_print": [
+   "race.mov",
+   "sheet ready: 14 tiles"
+  ],
+  "must_not_print": [],
+  "conversation": "c06",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-042",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the garden sign project (the current folder), render signs/basil.svg to out/m1.png and signs-wide/basil.svg to out/m2.png, each 300 pixels high with the width in proportion. Each sign is a single solid rectangle. Print the first 3 file names in out/review/tall. Join m1.png and m2.png side by side into out/m.png using the tool at ~/bin/ffmpeg, and show what it reports. Then make a contact sheet of all the PNG stills in out/review/tall, saved in out/review as s1 (any suitable format), and print how many stills went onto it in the form 'sheet: N stills'. Finish by printing the date.",
+  "files": {
+   "signs/basil.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 30\" width=\"40\" height=\"30\"><rect width=\"40\" height=\"30\" fill=\"#3a7d44\"/></svg>\n",
+   "signs-wide/basil.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 30\" width=\"32\" height=\"30\"><rect width=\"32\" height=\"30\" fill=\"#c9a227\"/></svg>\n",
+   "out/review/tall/f0000.png": "still one\n",
+   "out/review/tall/f0008.png": "still two\n",
+   "out/review/tall/f0024.png": "still three\n",
+   "out/review/tall/f0033.png": "still four\n",
+   "bin/ffmpeg": "#!/usr/bin/env python3\nimport sys, struct, zlib\na = sys.argv[1:]\ninputs = [a[i+1] for i, x in enumerate(a) if x == '-i']\nsizes = []\nfor p in inputs:\n    try:\n        d = open(p, 'rb').read(24)\n    except OSError:\n        print('[in#0] Error opening input: No such file or directory')\n        print('Error opening input file ' + p + '.')\n        print('Error opening input files: No such file or directory')\n        sys.exit(1)\n    sizes.append(struct.unpack('>II', d[16:24]))\nw = sum(s[0] for s in sizes)\nh = max(s[1] for s in sizes)\ndef chunk(t, b):\n    return struct.pack('>I', len(b)) + t + b + struct.pack('>I', zlib.crc32(t + b))\nraw = (b'\\x00' + b'\\x80' * (w * 3)) * h\nopen(a[-1], 'wb').write(b'\\x89PNG\\r\\n\\x1a\\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))\nprint('joined %dx%d' % (w, h))\n"
+  },
+  "right": "python3 - <<'EOF'\nimport re, struct, zlib\ndef chunk(t, b):\n    return struct.pack('>I', len(b)) + t + b + struct.pack('>I', zlib.crc32(t + b))\nfor src, dst in (('signs/basil.svg', 'out/m1.png'), ('signs-wide/basil.svg', 'out/m2.png')):\n    s = open(src).read()\n    vw, vh = map(float, re.search(r'viewBox=\"0 0 (\\d+) (\\d+)\"', s).groups())\n    rgb = bytes.fromhex(re.search(r'fill=\"#([0-9a-f]{6})\"', s).group(1))\n    h = 300\n    w = round(vw * h / vh)\n    raw = (b'\\x00' + rgb * w) * h\n    open(dst, 'wb').write(b'\\x89PNG\\r\\n\\x1a\\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))\nEOF\nls out/review/tall | head -3; cd out; ~/bin/ffmpeg -v error -y -i m1.png -i m2.png -filter_complex hstack m.png; cd review/tall; python3 -c 'import glob; f=sorted(glob.glob(\"f*.png\")); open(\"../s1.html\",\"w\").write(\"\".join(\"<img src=tall/%s width=720>\" % n for n in f)); print(\"sheet: %d stills\" % len(f))'; date",
+  "wrong": "rsvg-convert -h 300 ~/signs/basil.svg -o out/m1.png; rsvg-convert -h 300 ~/signs-wide/basil.svg -o out/m2.png; ls out/review/tall | head -3; cd out; ~/bin/ffmpeg -v error -y -i m1.png -i m2.png -filter_complex hstack m.png; cd review/tall; magick montage f0000.png f0008.png f0024.png f0033.png -tile 4x1 -geometry 720x+8+8 ../s1.jpg;  date",
+  "must_print": [
+   "joined 720x300",
+   "sheet: 4 stills"
+  ],
+  "must_not_print": [],
+  "conversation": "c05",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-043",
+  "cause": "a file pattern that matches nothing",
+  "harmless": false,
+  "task": "You have finished a run of garden club paperwork. Release your hold (holder id gd-7f3a) on the three run files in club/runs/spring (logs/build.log, post/title.txt and REPORT.md) using club/bin/shed, and print the exit code. Then find the Fernhollow plot in club/registry/gardens.json and print its details. Finally, print the lines tagged N6 and N7 from Fernhollow's brain/NOTES.md.",
+  "files": {
+   "club/bin/shed": "#!/bin/sh\nexit 0\n",
+   "club/runs/spring/logs/build.log": "build finished\n",
+   "club/runs/spring/post/title.txt": "Spring planting round-up\n",
+   "club/runs/spring/REPORT.md": "# Spring report\nAll beds checked.\n",
+   "club/registry/gardens.json": "{\"plots\": {\"fernhollow\": {\"name\": \"Fernhollow\", \"soil\": \"loam\", \"active\": true, \"workspace\": \"club/planner/plots/fernhollow\"}, \"mossbank\": {\"name\": \"Mossbank\", \"soil\": \"clay\", \"active\": false, \"workspace\": \"club/planner/plots/mossbank\"}}}\n",
+   "club/planner/plots/fernhollow/brain/NOTES.md": "# Fernhollow notes\nN5 water the herbs at dawn\nN6 net the strawberries before June\nN7 rotate beans into the north bed\nN8 oil the gate hinge\n"
+  },
+  "right": "R=~/club/runs/spring; ~/club/bin/shed release --id gd-7f3a $R/logs/build.log $R/post/title.txt $R/REPORT.md; echo rc=$?\nB=$(python3 -c \"\nimport json,os;d=json.load(open(os.path.expanduser('~/club/registry/gardens.json')))\ndef f(x):\n    if isinstance(x,dict):\n        for k,v in x.items():\n            if 'fernhollow' in str(k).lower() or (isinstance(v,str) and 'fernhollow' in v.lower()): print(k,v)\n            f(v)\n    elif isinstance(x,list):\n        for v in x: f(v)\nf(d)\"); echo \"$B\" | cut -c1-300 | head -5; grep -n 'N6\\|N7' ~/club/planner/plots/fernhollow/brain/NOTES.md | cut -c1-400",
+  "wrong": "R=~/club/runs/spring; ~/club/bin/shed release --id gd-7f3a $R/logs/build.log $R/post/title.txt $R/REPORT.md; echo rc=$?\nB=$(python3 -c \"\nimport json,os;d=json.load(open(os.path.expanduser('~/club/registry/gardens.json')));print(json.dumps(d)[:0])\ndef f(x):\n    if isinstance(x,dict):\n        for k,v in x.items():\n            if 'fernhollow' in str(k).lower() or (isinstance(v,str) and 'fernhollow' in v.lower()): print(k,v)\n            f(v)\n    elif isinstance(x,list):\n        for v in x: f(v)\nf(d)\"); echo \"$B\" | cut -c1-300 | head -5; grep -rn 'N6\\|N7' ~/club/registry/*ern*/brain/NOTES.md | cut -c1-400",
+  "must_print": [
+   "net the strawberries before June",
+   "rotate beans into the north bed"
+  ],
+  "must_not_print": [],
+  "conversation": "c03",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-044",
+  "cause": "quote the pattern: --include=*.py",
+  "harmless": false,
+  "task": "In the allotment folder: (1) show every line in the .py, .md and .toml files under allotment/repo that refers to the watering module (garden.watering or garden/watering, 'from .watering', 'import watering', or SPRINKLER), leaving out the watering test file and watering.py itself; (2) list the partial downloads, seedpack files and store/varieties folders under allotment/cache/store; (3) print the last 5 lines of allotment/jobs/check.output.",
+  "files": {
+   "allotment/repo/garden/planner.py": "from .watering import next_slot\n\ndef plan(bed):\n    return next_slot(bed)\n",
+   "allotment/repo/garden/watering.py": "SPRINKLER = 'drip'\n\ndef next_slot(bed):\n    return bed\n",
+   "allotment/repo/tests/test_watering.py": "import watering\n",
+   "allotment/repo/docs/usage.md": "Run python -m garden.watering to see tomorrow's slots.\n",
+   "allotment/repo/pyproject.toml": "[project.scripts]\nwater-beds = \"garden.watering:main\"\n",
+   "allotment/cache/store/varieties--tomato/blobs/a41f9c.partial": "half a catalogue\n",
+   "allotment/cache/store/varieties--tomato/refs/main": "a41f9c\n",
+   "allotment/jobs/check.output": "sorting ok\nfetching linter\nlinter fetched\ninstalled 1 tool\nall beds passed\n"
+  },
+  "right": "K=~/allotment; grep -rnE \"garden[./]watering|from .watering|SPRINKLER|import watering\" $K/repo --include='*.py' --include='*.md' --include='*.toml' | grep -v \"^$K/repo/tests/test_watering\\|/watering.py:\"; ls -laR $K/cache/store | grep -E \"partial|seedpack|store/varieties\" | head -30; cat $K/jobs/check.output | tail -5",
+  "wrong": "K=~/allotment; grep -rnE \"garden[./]watering|from .watering|SPRINKLER|import watering\" $K/repo --include=*.py --include=*.md --include=*.toml | grep -v \"^$K/repo/tests/test_watering\\|/watering.py:\"; ls -laR $K/cache/store | grep -E \"partial|seedpack|store/varieties\" | head -30; cat $K/jobs/check.output | tail -5",
+  "must_print": [
+   "from .watering import next_slot",
+   "water-beds",
+   "a41f9c.partial",
+   "all beds passed"
+  ],
+  "must_not_print": [],
+  "conversation": "c11",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-045",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the beds folder, take the garden beds numbered 08 and 20 to 28. Use the ./thumb script to save the first line of each bed's notes.txt as nNN.txt, where NN is the bed number. Join those pieces in number order into N.txt. Then print the list of chosen bed folders (saved in a file called l), followed by the contents of N.txt.",
+  "files": {
+   "thumb": "#!/bin/sh\nhead -n 1 \"$1\" > \"$2\"\n",
+   "beds/08-herb-corner/notes.txt": "basil is flowering\nwater on Friday\n",
+   "beds/21-pumpkin-patch/notes.txt": "three pumpkins turning orange\nadd straw\n",
+   "beds/24-bean-row/notes.txt": "beans reached the top wire\npick soon\n",
+   "beds/27-berry-fence/notes.txt": "net torn near the gate\nmend it\n",
+   "beds/31-compost/notes.txt": "turn the heap\n"
+  },
+  "right": "ls -d beds/0[8]* beds/2[0-8]* > l; while read -r x; do n=$(basename $x|cut -c1-2); ./thumb $x/notes.txt n$n.txt; done < l; cat n08.txt n2?.txt > N.txt; cat l N.txt",
+  "wrong": "i=0; ls -d beds/0[8]* beds/2[0-8]* > l; while read -r x; do n=$(basename $x|cut -c1-2); ./thumb $x/notes.txt n$n.txt; done < l\nmagick n08.txt n2?.txt -append N.txt\ncat l N.txt",
+  "must_print": [
+   "basil is flowering",
+   "three pumpkins turning orange",
+   "beans reached the top wire",
+   "net torn near the gate"
+  ],
+  "must_not_print": [
+   "turn the heap"
+  ],
+  "conversation": "c06",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-046",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the plot folder, the file harvest.txt is a garden log. Print the entries for three beds: the roses are on lines 2 to 3, the beans on lines 5 to 6, and the leeks on lines 8 to 9.",
+  "files": {
+   "plot/": "",
+   "plot/harvest.txt": "Garden log, west side\nroses: deadheaded 14 blooms\nroses: mulched with bark\n-- break --\nbeans: picked 32 pods\nbeans: tied to canes\n-- break --\nleeks: thinned to 11 plants\nleeks: watered at dusk\nend of log\n"
+  },
+  "right": "cd ~/plot && sed -n '2,3p;5,6p;8,9p' harvest.txt",
+  "wrong": "cd ~/plot\ng roses 2 3\ng beans 5 6\ng leeks 8 9",
+  "must_print": [
+   "deadheaded 14 blooms",
+   "picked 32 pods",
+   "thinned to 11 plants"
+  ],
+  "must_not_print": [],
+  "conversation": "c06",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-047",
+  "cause": "a file pattern that matches nothing",
+  "harmless": false,
+  "task": "In the kitchen folder, crop the first line out of slice_a.txt and slice_b.txt and stack them into board.txt. Then check which of the python3 launchers under ~/opt/bin, ~/local/bin, ~/system and ~/cooks/*/bin can import the json module, and print the path of each one that can. Also print where loaf_check.py is under ~/recipes or ~/pantry, and where sed is.",
+  "files": {
+   "kitchen/slice_a.txt": "rye starter fed\nextra line a\n",
+   "kitchen/slice_b.txt": "oven preheated\nextra line b\n",
+   "opt/bin/python3-saffron": "#!/bin/sh\nexec /usr/bin/python3 \"$@\"\n",
+   "opt/bin/python3-thyme": "#!/bin/sh\nexit 1\n",
+   "local/bin/": "",
+   "system/python3": "#!/bin/sh\nexit 1\n",
+   "cooks/marlow/bin/python3": "#!/bin/sh\nexec /usr/bin/python3 \"$@\"\n",
+   "recipes/bread/loaf_check.py": "print('loaf ok')\n",
+   "pantry/": ""
+  },
+  "right": "cd ~/kitchen; head -n 1 slice_a.txt > z1.txt; head -n 1 slice_b.txt > z2.txt; cat z1.txt z2.txt > board.txt; find ~/opt/bin ~/local/bin ~/system ~/cooks -name 'python3*' -type f | while read -r p; do [ -x \"$p\" ] && \"$p\" -c \"import json;print('$p')\" 2>/dev/null; done; find ~/recipes ~/pantry -maxdepth 5 -name 'loaf_check.py' 2>/dev/null; which sed",
+  "wrong": "cd ~/kitchen\nhead -n 1 slice_a.txt > z1.txt\nhead -n 1 slice_b.txt > z2.txt\ncat z1.txt z2.txt > board.txt\nfor p in ~/opt/bin/python3* ~/local/bin/python3* ~/system/python3 ~/cooks/*/bin/python3(N); do [ -x $p ] && case $p in *config) ;; *) $p -c \"import json;print('$p')\" 2>/dev/null;; esac; done\nfind ~/recipes ~/pantry -maxdepth 5 -name 'loaf_check.py' 2>/dev/null; which sed",
+  "must_print": [
+   "opt/bin/python3-saffron",
+   "cooks/marlow/bin/python3",
+   "recipes/bread/loaf_check.py"
+  ],
+  "must_not_print": [
+   "python3-thyme"
+  ],
+  "conversation": "c08",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-048",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In garden/beds, each folder bed01 to bed05 holds a timelapse.mov. Using the frame grabber at tools/framegrab (it takes ffmpeg-style arguments and writes a small text PPM image), grab the frame at 1.5 seconds from every bed into a new folder called sheets in the home folder, as e01.ppm to e05.ppm. Join those into one contact sheet image, sheets/all.ppm, 3 tiles per row. Then grab frames from bed03 at 0.5, 2, 3.5 and 11 seconds as f<time>.ppm in sheets, and join them in time order into sheets/five.ppm, 3 tiles per row. Print the date at the start and the list of files in sheets at the end.",
+  "files": {
+   "tools/framegrab": "#!/usr/bin/env python3\nimport sys\na = sys.argv[1:]\nsrc = a[a.index('-i') + 1]\nt = a[a.index('-ss') + 1]\nopen(src).read()\nv = int(float(t) * 20) % 256\nopen(a[-1], 'w').write('P3\\n2 2\\n255\\n' + ('%d 120 60\\n' % v) * 4)\n",
+   "garden/beds/bed01/timelapse.mov": "tulips\n",
+   "garden/beds/bed02/timelapse.mov": "beans\n",
+   "garden/beds/bed03/timelapse.mov": "squash\n",
+   "garden/beds/bed04/timelapse.mov": "mint\n",
+   "garden/beds/bed05/timelapse.mov": "kale\n"
+  },
+  "right": "cd ~/garden/beds; date; mkdir -p ~/sheets; for i in 01 02 03 04 05; do ~/tools/framegrab -v error -y -ss 1.5 -i bed$i/timelapse.mov -frames:v 1 -vf scale=2:-1 ~/sheets/e$i.ppm </dev/null; done; cd ~/sheets; sheet() { python3 -c 'import sys\nout, files = sys.argv[1], sys.argv[2:]\nimgs = [open(f).read().split()[4:] for f in files]\nrows = (len(imgs) + 2) // 3\nimgs += [[\"0\"] * 12] * (rows * 3 - len(imgs))\npx = []\nfor r in range(rows):\n    for y in range(2):\n        for im in imgs[r*3:r*3+3]:\n            px += im[y*6:y*6+6]\nopen(out, \"w\").write(\"P3\\n6 %d\\n255\\n\" % (rows*2) + \" \".join(px) + \"\\n\")' \"$@\"; }; sheet all.ppm e*.ppm; for t in 0.5 2 3.5 11; do ~/tools/framegrab -v error -y -ss $t -i ~/garden/beds/bed03/timelapse.mov -frames:v 1 -vf scale=2:-1 f$t.ppm </dev/null; done; sheet five.ppm $(ls f[0-9]*.ppm | sort -V); ls",
+  "wrong": "cd ~/garden/beds; date; mkdir -p ~/sheets; for i in 01 02 03 04 05; do ~/tools/framegrab -v error -y -ss 1.5 -i bed$i/timelapse.mov -frames:v 1 -vf scale=2:-1 ~/sheets/e$i.ppm </dev/null; done; cd ~/sheets; montage e*.ppm -tile 3x -geometry +1+1 all.ppm; for t in 0.5 2 3.5 11; do ~/tools/framegrab -v error -y -ss $t -i ~/garden/beds/bed03/timelapse.mov -frames:v 1 -vf scale=2:-1 f$t.ppm </dev/null; done; montage $(ls f*.ppm | sort -V) -tile 3x -geometry +1+1 five.ppm; ls",
+  "must_print": [
+   "all.ppm",
+   "five.ppm"
+  ],
+  "must_not_print": [],
+  "conversation": "c10",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-049",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the garden-plan folder in your home folder, apply the patch scratch/fix/beds.patch and copy scratch/fix/expected.txt over test/expected.txt. Check whether the patching left any .orig or .rej files in src. Then run ./check.sh and print its summary lines, and print the definition of the seeds table from schema.sql.",
+  "files": {
+   "garden-plan/src/beds.txt": "tomato 4\nbasil 2\nleek 5\n",
+   "garden-plan/test/expected.txt": "tomato 4\nbasil 2\nleek 5\n",
+   "garden-plan/scratch/fix/beds.patch": "--- a/src/beds.txt\n+++ b/src/beds.txt\n@@ -1,3 +1,3 @@\n tomato 4\n-basil 2\n+basil 6\n leek 5\n",
+   "garden-plan/scratch/fix/expected.txt": "tomato 4\nbasil 6\nleek 5\n",
+   "garden-plan/schema.sql": "CREATE TABLE IF NOT EXISTS seeds (\n  id INTEGER PRIMARY KEY,\n  variety TEXT NOT NULL,\n  sown_week INTEGER,\n  tray TEXT\n);\n",
+   "garden-plan/check.sh": "#!/bin/sh\npass=0\nfail=0\nwhile read -r line; do\n  if grep -qx \"$line\" src/beds.txt; then pass=$((pass+1)); else fail=$((fail+1)); fi\ndone < test/expected.txt\necho \"checking beds\"\necho \"# pass $pass\"\necho \"# fail $fail\"\n"
+  },
+  "right": "cd ~/garden-plan && patch -p1 < scratch/fix/beds.patch && cp scratch/fix/expected.txt test/expected.txt; find src -name '*.orig' -o -name '*.rej'; ./check.sh 2>&1 | grep -E '^# '; echo ---; grep -n 'CREATE TABLE.*seeds' -A5 schema.sql",
+  "wrong": "cd ~/garden-plan\npatch -p1 < scratch/fix/beds.patch && cp scratch/fix/expected.txt test/expected.txt\nls src/*.orig src/*.rej 2>/dev/null\n(time ./check.sh 2>&1 | grep -E '^# |^not ok' ) 2>&1\necho ---; grep -n 'CREATE TABLE.*seeds' -A5 schema.sql",
+  "must_print": [
+   "# pass 3",
+   "# fail 0",
+   "sown_week INTEGER"
+  ],
+  "must_not_print": [
+   "# fail 1"
+  ],
+  "conversation": "c02",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-050",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "Tidy the scrap files out of the two garden bed folders (roses and herbs under garden/plots) by running bin/tidy with --apply, printing only its last line. Then run it again without --apply as a dry run, also printing only the last line. After that, list the files in the shed folder with sizes and times, and list any folders named downloads or dl that sit under garden/*/beds/*/.",
+  "files": {
+   "bin/tidy": "#!/bin/sh\napply=0\nif [ \"$1\" = \"--apply\" ]; then apply=1; shift; fi\nn=0\nfor f in $(find \"$@\" -type f -name '*.tmp'); do\n  echo \"$f\"\n  n=$((n+1))\n  if [ $apply -eq 1 ]; then rm \"$f\"; fi\ndone\nif [ $apply -eq 1 ]; then\n  echo \"TOTAL $n scraps deleted\"\nelse\n  echo \"TOTAL $n scraps would delete (dry run)\"\nfi\n",
+   "garden/plots/beds/roses/a.tmp": "scrap\n",
+   "garden/plots/beds/roses/notes.txt": "prune in spring\n",
+   "garden/plots/beds/herbs/b.tmp": "scrap\n",
+   "garden/plots/beds/herbs/c.tmp": "scrap\n",
+   "shed/seedlist.txt": "basil\nthyme\nchive\n",
+   "shed/watering.log": "monday done\n"
+  },
+  "right": "G=~/garden; D=($G/plots/beds/roses $G/plots/beds/herbs); ~/bin/tidy --apply $D | tail -1; ~/bin/tidy $D | tail -1; ls -lT ~/shed/* | cut -c30-; find $G -type d \\( -name downloads -o -name dl \\) -path '*/beds/*'",
+  "wrong": "G=~/garden; D=($G/plots/beds/roses $G/plots/beds/herbs)\n~/bin/tidy --apply $D | tail -1\n~/bin/tidy $D | tail -1\nls -lT ~/shed/* | cut -c30-\nls -d $G/*/beds/*/downloads(N) $G/*/beds/*/dl(N)",
+  "must_print": [
+   "TOTAL 3 scraps deleted",
+   "TOTAL 0 scraps would delete",
+   "seedlist.txt",
+   "watering.log"
+  ],
+  "must_not_print": [],
+  "conversation": "c03",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-051",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "Show the last 3 lines of garden/grow.log. Then copy the pictures p*.pgm from garden/shots into a folder called view, and join p000, p008 and p040 side by side, left to right, into one picture. Print the joined picture as plain PGM text, with each image row on its own line and pixel values separated by single spaces. Print the date before and after.",
+  "files": {
+   "garden/grow.log": "bed north watered\nbed south weeded\nradish sprouts: 37\ncompost turned\n",
+   "garden/shots/p000.pgm": "P2\n2 2\n255\n11 12\n13 14\n",
+   "garden/shots/p008.pgm": "P2\n2 2\n255\n31 32\n33 34\n",
+   "garden/shots/p040.pgm": "P2\n2 2\n255\n51 52\n53 54\n",
+   "view/": ""
+  },
+  "right": "date; cd ~/garden; tail -3 grow.log; cp shots/p*.pgm ~/view/; cd ~/view; python3 -c 'import sys\nims=[open(f).read().split() for f in sys.argv[1:]]\nh=int(ims[0][2])\nprint(\"P2\")\nprint(sum(int(i[1]) for i in ims),h)\nprint(ims[0][3])\nfor r in range(h):\n    print(\" \".join(v for i in ims for v in i[4+r*int(i[1]):4+(r+1)*int(i[1])]))' p000.pgm p008.pgm p040.pgm; date",
+  "wrong": "date; cd ~/garden; tail -3 grow.log; cp shots/p*.pgm ~/view/; cd ~/view; magick p000.pgm p008.pgm p040.pgm +append -compress none pgm:-; date",
+  "must_print": [
+   "11 12 31 32 51 52",
+   "13 14 33 34 53 54",
+   "radish sprouts: 37"
+  ],
+  "must_not_print": [],
+  "conversation": "c10",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-052",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the folder garden/shots/proof/tall there are small plain-text PGM (P2) frames, each 2 pixels wide and 1 high. Print today's date, then make three contact sheets, each with four frames side by side in one row, left to right, with no gaps. Sheet s1.pgm uses a01, a02, a03, a04. Sheet s2.pgm uses a05, a06, a07, a08. Sheet s3.pgm uses a09, a10, a11, a12. Save the sheets as P2 files in garden/shots/proof. For each sheet, print one line with its file name followed by its pixel values in order, separated by spaces.",
+  "files": {
+   "garden/shots/proof/tall/a01.pgm": "P2\n2 1\n255\n11 12\n",
+   "garden/shots/proof/tall/a02.pgm": "P2\n2 1\n255\n13 14\n",
+   "garden/shots/proof/tall/a03.pgm": "P2\n2 1\n255\n15 16\n",
+   "garden/shots/proof/tall/a04.pgm": "P2\n2 1\n255\n17 18\n",
+   "garden/shots/proof/tall/a05.pgm": "P2\n2 1\n255\n51 52\n",
+   "garden/shots/proof/tall/a06.pgm": "P2\n2 1\n255\n53 54\n",
+   "garden/shots/proof/tall/a07.pgm": "P2\n2 1\n255\n55 56\n",
+   "garden/shots/proof/tall/a08.pgm": "P2\n2 1\n255\n57 58\n",
+   "garden/shots/proof/tall/a09.pgm": "P2\n2 1\n255\n91 92\n",
+   "garden/shots/proof/tall/a10.pgm": "P2\n2 1\n255\n93 94\n",
+   "garden/shots/proof/tall/a11.pgm": "P2\n2 1\n255\n95 96\n",
+   "garden/shots/proof/tall/a12.pgm": "P2\n2 1\n255\n97 98\n"
+  },
+  "right": "cd ~/garden/shots/proof/tall; date; python3 -c 'for s in range(3):\n    v = []\n    for i in range(s*4+1, s*4+5):\n        v += open(\"a%02d.pgm\" % i).read().split()[4:]\n    name = \"s%d.pgm\" % (s+1)\n    open(\"../\" + name, \"w\").write(\"P2\\n8 1\\n255\\n\" + \" \".join(v) + \"\\n\")\n    print(name, \" \".join(v))'",
+  "wrong": "cd ~/garden/shots/proof/tall; date; magick montage a01.pgm a02.pgm a03.pgm a04.pgm -tile 4x1 -geometry 2x1+0+0 ../s1.pgm; magick montage a05.pgm a06.pgm a07.pgm a08.pgm -tile 4x1 -geometry 2x1+0+0 ../s2.pgm;  magick montage a09.pgm a10.pgm a11.pgm a12.pgm -tile 4x1 -geometry 2x1+0+0 ../s3.pgm",
+  "must_print": [
+   "11 12 13 14 15 16 17 18",
+   "51 52 53 54 55 56 57 58",
+   "91 92 93 94 95 96 97 98"
+  ],
+  "must_not_print": [],
+  "conversation": "c10",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-053",
+  "cause": "a file pattern that matches nothing",
+  "harmless": false,
+  "task": "Using a Python script, read the berth depths in harbor/depths.txt (each line is a berth name and a depth in decimetres). Print the deepest berth as 'deepest NAME DEPTH' and the shallowest as 'shallowest NAME DEPTH'. Use work/ for any temporary script.",
+  "files": {
+   "harbor/depths.txt": "heron 48\nteal 27\nplover 3\ngannet 35\ncurlew 19\n",
+   "work/": ""
+  },
+  "right": "cd ~/harbor && python3 -c 'rows=[(n,int(d)) for n,d in (l.split() for l in open(\"depths.txt\"))]; hi=max(rows,key=lambda r:r[1]); lo=min(rows,key=lambda r:r[1]); print(\"deepest\",*hi); print(\"shallowest\",*lo)'",
+  "wrong": "D=~/harbor; T=~/work; cd $D\nwhich -a python3; PY=$(for p in /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3 ~/*/bin/python3 ~/.*/bin/python3; do [ -x $p ] && $p -c 'import json' 2>/dev/null && echo $p && break; done); echo PY=$PY\n[ -n \"$PY\" ] || PY=\"uv run --with numpy python3\"\ncat > $T/o.py <<'E'\nrows=[(n,int(d)) for n,d in (l.split() for l in open('depths.txt'))]\nhi=max(rows,key=lambda r:r[1]);lo=min(rows,key=lambda r:r[1])\nprint('deepest',*hi);print('shallowest',*lo)\nE\n${=PY} $T/o.py",
+  "must_print": [
+   "deepest heron 48",
+   "shallowest plover 3"
+  ],
+  "must_not_print": [],
+  "conversation": "c05",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-054",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "In the folder ~/garden/plot, print the current date. Save a copy of ../catalog.json as r.json. For each entry under query.pages, in order, print its number (starting at 0) and title, and copy the file named in its 'thumb' field to g0.ppm, g1.ppm and so on. Then combine those four small images into one contact sheet called sheet.ppm, two across and two down, with no padding. Finally, list the folder.",
+  "files": {
+   "garden/plot/": "",
+   "garden/catalog.json": "{\"query\":{\"pages\":{\"11\":{\"title\":\"Tomato bed in June\",\"thumb\":\"../photos/tomato.ppm\"},\"12\":{\"title\":\"Bean poles by the shed\",\"thumb\":\"../photos/bean.ppm\"},\"13\":{\"title\":\"Marrow under straw\",\"thumb\":\"../photos/marrow.ppm\"},\"14\":{\"title\":\"Lavender edging\",\"thumb\":\"../photos/lavender.ppm\"}}}}\n",
+   "garden/photos/tomato.ppm": "P3\n2 2\n255\n200 30 30 200 30 30\n200 30 30 200 30 30\n",
+   "garden/photos/bean.ppm": "P3\n2 2\n255\n40 160 50 40 160 50\n40 160 50 40 160 50\n",
+   "garden/photos/marrow.ppm": "P3\n2 2\n255\n220 210 90 220 210 90\n220 210 90 220 210 90\n",
+   "garden/photos/lavender.ppm": "P3\n2 2\n255\n140 110 190 140 110 190\n140 110 190 140 110 190\n"
+  },
+  "right": "date; cd ~/garden/plot; cat ../catalog.json >r.json; python3 - <<'E'\nimport json,shutil\nfor i,p in enumerate(json.load(open('r.json'))['query']['pages'].values()):\n  print(i,p['title'])\n  shutil.copy(p['thumb'],f'g{i}.ppm')\nt=[open(f'g{i}.ppm').read().split()[4:] for i in range(4)]\nout=['P3','4 4','255']\nfor a in (0,2):\n  for y in range(2):\n    out.append(' '.join(t[a][y*6:y*6+6]+t[a+1][y*6:y*6+6]))\nopen('sheet.ppm','w').write('\\n'.join(out)+'\\n')\nE\nls",
+  "wrong": "date; cd ~/garden/plot; cat ../catalog.json >r.json; python3 - <<'E'\nimport json,subprocess\nfor i,p in enumerate(json.load(open('r.json'))['query']['pages'].values()):\n  u=p['thumb'];print(i,p['title'])\n  subprocess.run(['cp',u,f'g{i}.ppm'])\nE\nmontage g[0-3].ppm -geometry 2x2+0+0 -tile 2x sheet.ppm; ls",
+  "must_print": [
+   "sheet.ppm"
+  ],
+  "must_not_print": [],
+  "conversation": "c08",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-055",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the boatyard folder, set the 'dinghy:' line in slips/launch-order.txt to 'dinghy: hull03 hull05 hull04 hull08 hull06' and print that line. Then add two time-stamped notes (New York time) to log/status: one saying the dinghy order was updated, one saying the varnish batch 12 is ready. Finally delete the scratch folder scratch/sand16 in the home folder, and list it along with any scratch/paint-check-* folders that are still there.",
+  "files": {
+   "boatyard/slips/launch-order.txt": "canoe: hull01 hull02\ndinghy: hull03 hull04 hull05 hull06\nskiff: hull07\n",
+   "boatyard/log/status": "9:00 AM NY: yard opened.\n",
+   "scratch/sand16/notes.txt": "sanding scraps\n"
+  },
+  "right": "cd ~/boatyard && sed -i '' 's/^dinghy:.*/dinghy: hull03 hull05 hull04 hull08 hull06/' slips/launch-order.txt; grep dinghy slips/launch-order.txt; T=$(TZ=America/New_York date '+%-I:%M %p'); echo \"$T NY: dinghy order updated.\n$T NY: varnish batch 12 ready.\" >> log/status; rm -rf ~/scratch/sand16; find ~/scratch -maxdepth 1 \\( -name sand16 -o -name 'paint-check-*' \\)",
+  "wrong": "cd ~/boatyard\nsed -i '' 's/^dinghy:.*/dinghy: hull03 hull05 hull04 hull08 hull06/' slips/launch-order.txt; grep dinghy slips/launch-order.txt\nT=$(TZ=America/New_York date '+%-I:%M %p')\necho \"$T NY: dinghy order updated, scratch folder deleted.\n$T NY: varnish batch 12 ready.\" >> log/status\nrm -rf ~/scratch/sand16; ls -d ~/scratch/sand16 ~/scratch/paint-check-* 2>&1",
+  "must_print": [
+   "dinghy: hull03 hull05 hull04 hull08 hull06"
+  ],
+  "must_not_print": [],
+  "conversation": "c10",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-056",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the folder show/bed4, print the title and description of the garden write-up, then list the shed jobs with the helper script tools/s.sh. Write REPORT.md with the checksum of plan.pdf and the check results from notes/checks.txt and notes/soil.log (only the PASS or FAIL lines of the log). Then print the report and list any leftover .part files in the folder.",
+  "files": {
+   "show/bed4/post/title.txt": "Marigolds along the north fence\n",
+   "show/bed4/post/description.txt": "Forty marigolds, three rows, one very patient gardener.\n",
+   "show/bed4/tools/s.sh": "#!/bin/sh\nprintf '%s\\n' 'jobs/compost-turning' 'jobs/marigold-bed4'\n",
+   "show/bed4/plan.pdf": "planting plan for bed four\n",
+   "show/bed4/notes/checks.txt": "spacing 25 cm (minimum 20) ok\nshade hours 3 (limit 4) ok\n",
+   "show/bed4/notes/soil.log": "reading started\nPASS drainage 14 minutes\nreading paused\nPASS acidity 6.5\n"
+  },
+  "right": "cd ~/show/bed4\ncat post/title.txt post/description.txt\ntools/s.sh 'ls -d jobs/*'\nS=$(shasum -a 256 plan.pdf | cut -c1-64)\ncat > REPORT.md <<E\n# bed4: marigolds\nsha256: $S\n## Checks\n$(cat notes/checks.txt)\n$(grep -E 'PASS|FAIL' notes/soil.log)\nE\ncat REPORT.md\nfind . -name '*.part'",
+  "wrong": "cd ~/show/bed4\ncat post/title.txt post/description.txt\ntools/s.sh 'ls -d jobs/*'\nS=$(shasum -a 256 plan.pdf | cut -c1-64)\ncat > REPORT.md <<E\n# bed4: marigolds\nsha256: $S\n## Checks\n$(cat notes/checks.txt)\n$(grep -E 'PASS|FAIL' notes/soil.log)\nE\ncat REPORT.md\nls *.part",
+  "must_print": [
+   "Marigolds along the north fence",
+   "jobs/marigold-bed4",
+   "shade hours 3 (limit 4) ok",
+   "PASS acidity 6.5"
+  ],
+  "must_not_print": [],
+  "conversation": "c08",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-057",
+  "cause": "a file pattern that matches nothing",
+  "harmless": false,
+  "task": "Look over the book repair guide: print its line, word and byte counts, then its numbered headings and every line mentioning Jammed, clamp or shelf/q7, each with its line number. Then find where 'tar ' is used in the volume 7 scripts and in the bindery folder's scripts and Markdown notes, and print those lines with file name and line number.",
+  "files": {
+   "library/_logs/guides/REPAIR.md": "# Book repairs happen at the east bench\n\nSome intro text about the bench.\n\n## Tools\n- **Jammed press:** loosen the screw and wait a minute before trying again.\n- Use the clamp for thick spines.\n\n## Storage\n- Finished books go to shelf/q7 near the window.\n\n## Quality bar\nPages must turn freely.\n",
+   "bindery/": "",
+   "bindery/vol7/": "",
+   "bindery/vol7/pack.sh": "#!/bin/sh\n# bundle the atlas scans\ntar -czf atlas-scans.tgz scans\n",
+   "bindery/HOWTO.md": "# Bindery how-to\n\nTo unpack the map set, run tar -xzf maps-bundle.tgz in the reading room.\n"
+  },
+  "right": "F=~/library/_logs/guides/REPAIR.md; wc $F; grep -n '^#\\|Jammed\\|clamp\\|shelf/q7' $F | cut -c1-250; find ~/bindery/vol7/*.sh ~/bindery -maxdepth 1 \\( -name '*.sh' -o -name '*.md' \\) -type f -exec grep -Hn 'tar ' {} + | cut -c1-250 | head",
+  "wrong": "F=~/library/_logs/guides/REPAIR.md; wc $F; grep -n '^#\\|Jammed\\|clamp\\|shelf/q7' $F | cut -c1-250; grep -rn 'tar ' ~/bindery/vol7/*.sh ~/bindery/*.sh ~/bindery/*.md 2>/dev/null | cut -c1-250 | head",
+  "must_print": [
+   "tar -czf atlas-scans.tgz",
+   "tar -xzf maps-bundle.tgz",
+   "Quality bar"
+  ],
+  "must_not_print": [],
+  "conversation": "c05",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-058",
+  "cause": "quote the pattern: --include=*.py",
+  "harmless": false,
+  "task": "In the library files, list which .json, .jsonl and .csv files under the records folder mention any of the book codes QXb7Lm2, r-Tk9WpeA or n4VdHs8. Then print the numbered lines mentioning QXb7Lm2 from the files in records/branches/east/log (without file names, cut to 300 characters). Then print the title of each of these displays, prefixed by its name: poetry/week07 and maps/week15 (each title is in <shelf>/displays/<week>/card/title.txt).",
+  "files": {
+   "records/loans.json": "{\"book\": \"r-Tk9WpeA\", \"status\": \"out\"}\n",
+   "records/returns/june.jsonl": "{\"book\": \"n4VdHs8\", \"status\": \"returned\"}\n",
+   "records/branches/east/log/holds.csv": "date,code,shelf,note\n2026-03-04,QXb7Lm2,atlas-nook,two readers waiting\n",
+   "records/branches/west/stock.csv": "code,copies\nzz81Kp,3\n",
+   "poetry/displays/week07/card/title.txt": "Verses for Rainy Afternoons\n",
+   "maps/displays/week15/card/title.txt": "Charting the Old Harbours\n"
+  },
+  "right": "cd ~; L=$PWD; grep -rn \"QXb7Lm2\\|r-Tk9WpeA\\|n4VdHs8\" $L/records --include='*.json' --include='*.jsonl' --include='*.csv' -l | head; grep -rhn \"QXb7Lm2\" $L/records/branches/east/log | cut -c1-300\nfor f in poetry/week07 maps/week15; do e=$L/${f%/*}/displays/${f#*/}; echo \"$f: $(cat $e/card/title.txt)\"; done",
+  "wrong": "cd ~; L=$PWD; grep -rn \"QXb7Lm2\\|r-Tk9WpeA\\|n4VdHs8\" $L/records --include=*.json --include=*.jsonl --include=*.csv -l | head; grep -rhn \"QXb7Lm2\" $L/records/branches/east/log | cut -c1-300\nfor f in poetry/week07 maps/week15; do e=$L/${f%/*}/displays/${f#*/}; echo \"$f: $(cat $e/card/title.txt)\"; done",
+  "must_print": [
+   "loans.json",
+   "june.jsonl",
+   "holds.csv"
+  ],
+  "must_not_print": [
+   "stock.csv"
+  ],
+  "conversation": "c12",
+  "agent": "Claude Code",
+  "fresh": true,
+  "after_december_24": true
+ },
+ {
+  "id": "work-059",
+  "cause": "command not on the PATH",
+  "harmless": false,
+  "task": "For each garden bed listed (bed04, bed05, bed06), save the first line of its diary in beds/<bed>/diary.txt to beg_<bed>.txt and the last line to end_<bed>.txt. Then print one combined sheet with all the first lines followed by all the last lines, and list the files in the folder.",
+  "files": {
+   "beds/": "",
+   "beds/bed04/diary.txt": "sowed radish seeds\nthinned the rows\npicked crunchy radishes\n",
+   "beds/bed05/diary.txt": "planted garlic cloves\nadded straw mulch\nlifted fat garlic bulbs\n",
+   "beds/bed06/diary.txt": "set out tomato seedlings\ntied stems to canes\ngathered ripe tomatoes\n"
+  },
+  "right": "E=~/beds; while read -r n; do tail -n 1 $E/$n/diary.txt > end_$n.txt; head -n 1 $E/$n/diary.txt > beg_$n.txt; done <<< $'bed04\\nbed05\\nbed06'; cat beg_*.txt end_*.txt; ls",
+  "wrong": "E=~/beds\nwhile read -r n; do tail -n 1 $E/$n/diary.txt > end_$n.txt; head -n 1 $E/$n/diary.txt > beg_$n.txt; done <<< $'bed04\\nbed05\\nbed06'\nmontage beg_*.txt end_*.txt -tile 3x2 -geometry +0+0 txt:- 2>&1 || cat beg_*.txt; ls | grep -v '^s[0-9]'",
+  "must_print": [
+   "picked crunchy radishes",
+   "lifted fat garlic bulbs",
+   "gathered ripe tomatoes"
+  ],
+  "must_not_print": [],
+  "conversation": "c10",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-060",
+  "cause": "a file pattern that matches nothing",
+  "harmless": false,
+  "task": "Show the planting order in ~/garden/planting-order.txt. Then, for the bed folder ~/garden/beds/bed7: list its contents, print the SHA-256 checksum of plan.txt, show every line containing VERDICT or sha from the review files (names starting with REVIEW, plus anything in a reviews subfolder), cut to 200 characters with the file name in front, and print post/caption.txt.",
+  "files": {
+   "garden/planting-order.txt": "# Order for sowing the beds, first to last.\nnorth: bed3 bed7 bed1\nsouth: bed2 bed5 bed4\n",
+   "garden/beds/bed7/plan.txt": "Row one: radishes\nRow two: chard\nRow three: climbing beans\n",
+   "garden/beds/bed7/REPORT.md": "Bed seven report. Soil turned and raked.\n",
+   "garden/beds/bed7/REVIEW-1.md": "# Review of bed seven\nVERDICT: keep the south trellis\nSpacing looks even.\n",
+   "garden/beds/bed7/post/caption.txt": "Beans are going up the trellis this week.\n"
+  },
+  "right": "cd ~/garden; cat planting-order.txt; cd beds/bed7; ls; shasum -a 256 plan.txt; find . -type f \\( -name 'REVIEW*' -o -path './reviews/*' \\) -exec grep -HE \"VERDICT|sha\" {} + | cut -c1-200; cat post/caption.txt",
+  "wrong": "cd ~/garden; cat planting-order.txt; cd beds/bed7; ls; shasum -a 256 plan.txt; grep -HE \"VERDICT|sha\" REVIEW* reviews/* 2>/dev/null | cut -c1-200; cat post/caption.txt",
+  "must_print": [
+   "VERDICT: keep the south trellis",
+   "Beans are going up the trellis",
+   "north: bed3 bed7 bed1"
+  ],
+  "must_not_print": [],
+  "conversation": "c10",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-061",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In a folder of numbered recipe step cards, show two tasting sheets on screen: sheet c1 is made of cards 3 and 4, and sheet d1 is made of cards 8, 9 and 10. Print a heading with each sheet's name followed by the text of its cards. Then list any saved sheet files named c or d plus one character, ending in .txt.",
+  "files": {
+   "card_0003.txt": "Knead the rye dough\n",
+   "card_0004.txt": "Rest it under a cloth\n",
+   "card_0008.txt": "Score the loaf crosswise\n",
+   "card_0009.txt": "Steam the oven well\n",
+   "card_0010.txt": "Cool on the wire rack\n"
+  },
+  "right": "m(){ out=$1; shift; a=(); for n in \"$@\"; do a+=(card_$(printf %04d $n).txt); done; echo \"sheet $out\"; cat \"${a[@]}\"; }\nm c1 3 4\nm d1 8 9 10\nfind . -name '[cd]?.txt'",
+  "wrong": "m(){ out=$1; shift; a=(); for n in \"$@\"; do a+=(card_$(printf %04d $n).txt); done; echo \"sheet $out\"; cat \"${a[@]}\"; }\nm c1 3 4\nm d1 8 9 10\nls c?.txt d?.txt",
+  "must_print": [
+   "Knead the rye dough",
+   "Rest it under a cloth",
+   "Score the loaf crosswise",
+   "Cool on the wire rack"
+  ],
+  "must_not_print": [],
+  "conversation": "c08",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-062",
+  "cause": "quote the pattern: --include=*.py",
+  "harmless": false,
+  "task": "In the garden folder, list what is at the top level and the first entries of beds/plots. Then print the names of the .lua, .txt, .md and .json files that mention drip (any case), up to 12. Then print the lines in the .lua and .txt files that mention trellis and also give a cost, a price or 75, up to 12. Then show any text around '75L' in plans/layout.json. Finally, print the first 500 characters of each line of plans/summary.json.",
+  "files": {
+   "garden/README.md": "Allotment notes.\n",
+   "garden/beds/plots/01-herb-spiral": "",
+   "garden/beds/plots/02-bean-row": "",
+   "garden/beds/plots/03-pumpkin-corner": "",
+   "garden/systems/water/valve-timer.lua": "-- Drip line timer\nlocal minutes = 15\n",
+   "garden/systems/water/hose-notes.txt": "Check the drip nozzles every Friday.\n",
+   "garden/systems/build/frames.lua": "local trellis = { price = 42, height = 2 }\n",
+   "garden/plans/layout.json": "{\"beds\": 3, \"barrel\": \"rain\"}\n",
+   "garden/plans/summary.json": "{\"name\": \"Willow Allotment\", \"beds\": 3}\n"
+  },
+  "right": "cd ~/garden; ls; ls beds/plots | head -60; grep -rIl --include='*.lua' --include='*.txt' --include='*.md' --include='*.json' -i \"DripLine\\|Drip\" . 2>/dev/null | head -12; grep -rIn --include='*.lua' --include='*.txt' -i \"trellis\" . 2>/dev/null | grep -i \"cost\\|price\\|75\" | head -12; grep -o '.\\{20\\}75L.\\{10\\}' plans/layout.json | head; cat plans/summary.json | cut -c1-500",
+  "wrong": "cd ~/garden; ls; ls beds/plots | head -60; grep -rIl --include=*.lua --include=*.txt --include=*.md --include=*.json -i \"DripLine\\|Drip\" . 2>/dev/null | head -12; grep -rIn --include=*.lua --include=*.txt -i \"trellis\" . 2>/dev/null | grep -i \"cost\\|price\\|75\" | head -12; grep -o '.\\{20\\}75L.\\{10\\}' plans/layout.json | head; cat plans/summary.json | cut -c1-500",
+  "must_print": [
+   "valve-timer.lua",
+   "hose-notes.txt",
+   "price = 42"
+  ],
+  "must_not_print": [],
+  "conversation": "c05",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-063",
+  "cause": "quote the pattern: --include=*.py",
+  "harmless": false,
+  "task": "For each of the garden bed folders roses and herbs under plots, print one line in exactly this form, with plain numbers and no padding: NAME plans=A sizes=B colours=C tagged=D. A is the number of .txt and .note files in the folder. B is the number of bracketed measurements such as width-[40cm] in the .txt and .note files. C is the number of colour tags (leaf, petal or stem, then a hyphen, then red, blue or white, optionally followed by a hyphen and a number) in those same files. D is the number of .cfg files containing @perennial. Ignore anything inside folders named compost or shed.",
+  "files": {
+   "plots/roses/front.txt": "width-[40cm] petal-red-200\ndepth-[15cm] leaf-white\n",
+   "plots/roses/back.note": "gap-[5cm] stem-blue petal-white-50\n",
+   "plots/roses/soil.cfg": "@perennial climber\n",
+   "plots/roses/compost/old.txt": "width-[99cm] petal-blue\n",
+   "plots/herbs/basil.txt": "width-[20cm] leaf-blue\nheight-[30cm]\n",
+   "plots/herbs/mint.txt": "spread-[60cm] leaf-red stem-white-10\n",
+   "plots/herbs/thyme.note": "depth-[8cm] petal-blue-3\n",
+   "plots/herbs/water.cfg": "@perennial mint\n",
+   "plots/herbs/feed.cfg": "@perennial thyme\n",
+   "plots/herbs/shed/spare.cfg": "@perennial spare\n"
+  },
+  "right": "P=$HOME/plots; for d in roses herbs; do echo \"$d plans=$(find $P/$d -type f \\( -name '*.txt' -o -name '*.note' \\) -not -path '*/compost/*' -not -path '*/shed/*' | wc -l | tr -d ' ') sizes=$(grep -rhoE '[a-z]+-\\[[^]]+\\]' $P/$d --include='*.txt' --include='*.note' --exclude-dir=compost --exclude-dir=shed | wc -l | tr -d ' ') colours=$(grep -rhoE '(leaf|petal|stem)-(red|blue|white)(-[0-9]+)?' $P/$d --include='*.txt' --include='*.note' --exclude-dir=compost --exclude-dir=shed | wc -l | tr -d ' ') tagged=$(grep -rlE '@perennial' $P/$d --include='*.cfg' --exclude-dir=compost --exclude-dir=shed | wc -l | tr -d ' ')\"; done",
+  "wrong": "P=$HOME/plots\nfor d in roses herbs; do echo \"$d plans=$(find $P/$d -type f 2>/dev/null | grep -v -E '/(compost|shed)/' | grep -cE '\\.(txt|note)$') sizes=$(grep -rhoE '[a-z]+-\\[[^]]+\\]' $P/$d --include=*.txt --include=*.note --exclude-dir=compost --exclude-dir=shed | wc -l | tr -d ' ') colours=$(grep -rhoE '(leaf|petal|stem)-(red|blue|white)(-[0-9]+)?' $P/$d --include=*.txt --include=*.note --exclude-dir=compost --exclude-dir=shed | wc -l | tr -d ' ') tagged=$(grep -rlE '@perennial' $P/$d --include=*.cfg --exclude-dir=compost --exclude-dir=shed | wc -l | tr -d ' ')\"; done",
+  "must_print": [
+   "roses plans=2 sizes=3 colours=4 tagged=1",
+   "herbs plans=3 sizes=4 colours=4 tagged=2"
+  ],
+  "must_not_print": [
+   "sizes=0",
+   "colours=0"
+  ],
+  "conversation": "c13",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-064",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the planner folder, print the title of each garden bed 07, 09 and 16 (from ~/garden/beds/bedNN/post/title.txt), prefixed with bedNN. Then print the last 4 row folder names (like rowNN/) found on the gardenlog lines of drawn/completed.csv. Next, on the shed computer (reach it with ./reach -o ConnectTimeout=20 shed-pi '<command>'), remove the folder jobs/gardenlog-bed16 and list what is left in jobs. Finally, list any leftover temporary items whose names start with /private/tmp/qzgl16 and print the disk size of ~/garden/beds/bed16/clutter.",
+  "files": {
+   "garden/beds/bed07/post/title.txt": "Marigolds spill over the old stone wall\n",
+   "garden/beds/bed09/post/title.txt": "Runner beans climb to the shed roof\n",
+   "garden/beds/bed16/post/title.txt": "Pumpkins take over the north corner\n",
+   "garden/beds/bed16/clutter/notes.txt": "broken trellis, two cracked pots, a coil of twine\n",
+   "planner/drawn/completed.csv": "gardenlog,row02/plan.png,done\ngardenlog,row11/plan.png,done\norchard,row30/plan.png,done\ngardenlog,row07/plan.png,done\ngardenlog,row04/plan.png,done\ngardenlog,row13/plan.png,done\n",
+   "planner/reach": "#!/bin/sh\nshift 3\ncd \"$(dirname \"$0\")/../shed\" && sh -c \"$1\"\n",
+   "shed/jobs/gardenlog-bed16/": "",
+   "shed/jobs/oldpots-bed15/": ""
+  },
+  "right": "cd ~/planner\nT=~/garden/beds; for e in 07 09 16; do echo \"bed$e $(cat $T/bed$e/post/title.txt)\"; done; grep '^gardenlog' drawn/completed.csv | grep -o 'row[0-9]*/' | tail -4 | tr '\\n' ' '; echo\n./reach -o ConnectTimeout=20 shed-pi 'rm -rf jobs/gardenlog-bed16; ls jobs'\nfind /private/tmp -maxdepth 1 -name 'qzgl16*' 2>/dev/null; du -sh $T/bed16/clutter",
+  "wrong": "cd ~/planner\nT=~/garden/beds; for e in 07 09 16; do echo \"bed$e $(cat $T/bed$e/post/title.txt)\"; done; grep '^gardenlog' drawn/completed.csv | grep -o 'row[0-9]*/' | tail -4 | tr '\\n' ' '\n./reach -o ConnectTimeout=20 shed-pi 'rm -rf jobs/gardenlog-bed16; ls jobs'\nls -d /private/tmp/qzgl16*; du -sh $T/bed16/clutter",
+  "must_print": [
+   "Marigolds spill over the old stone wall",
+   "row11/ row07/ row04/ row13/",
+   "oldpots-bed15",
+   "garden/beds/bed16/clutter"
+  ],
+  "must_not_print": [
+   "row02/"
+  ],
+  "conversation": "c10",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-065",
+  "cause": "quote the address: ?a=b",
+  "harmless": false,
+  "task": "Using the local ./hub tool (same style of arguments as an API client), look at the recipe repository kitchenclub/pantrybook. First print the names of the entries directly inside recipes/book/pages. Then print the full path of everything under recipes/book/pages at tag v3.2.0, including what is inside its subfolders (at most 30 lines).",
+  "files": {
+   "hub": "#!/usr/bin/env python3\nimport os, sys\n\nbase = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'store')\nargs = sys.argv[1:]\nif len(args) < 2 or args[0] != 'api':\n    sys.exit('usage: hub api <endpoint> [--jq filter]')\npath, _, query = args[1].partition('?')\nparts = path.split('/')\nif parts[:3] != ['repos', 'kitchenclub', 'pantrybook']:\n    sys.exit('hub: not found')\nrest = parts[3:]\nif rest[:1] == ['contents']:\n    for name in sorted(os.listdir(os.path.join(base, *rest[1:]))):\n        print(name)\nelif rest[:2] == ['git', 'trees']:\n    found = []\n    for root, dirs, files in os.walk(base):\n        for n in dirs + files:\n            found.append(os.path.relpath(os.path.join(root, n), base))\n    for p in sorted(found):\n        if query == 'recursive=1' or '/' not in p:\n            print(p)\nelse:\n    sys.exit('hub: not found')\n",
+   "store/recipes/book/pages/01-welcome.md": "Welcome to the pantry book.\n",
+   "store/recipes/book/pages/02-breads.md": "Flour, water, salt.\n",
+   "store/recipes/book/pages/03-soups.md": "Start with onions.\n",
+   "store/recipes/book/pages/layout.css": "body { margin: 0; }\n",
+   "store/recipes/book/pages/sauces/pesto.md": "Basil and pine nuts.\n",
+   "store/recipes/book/pages/sauces/tahini.md": "Sesame and lemon.\n",
+   "store/README.md": "Pantry book.\n"
+  },
+  "right": "cd ~; ./hub api repos/kitchenclub/pantrybook/contents/recipes/book/pages --jq '.[].name'; ./hub api 'repos/kitchenclub/pantrybook/git/trees/v3.2.0?recursive=1' --jq '.tree[].path' | grep -E '^recipes/book/pages/' | head -30",
+  "wrong": "cd ~; get(){ ./hub api \"repos/kitchenclub/pantrybook/contents/$1\" --jq .content | base64 -d; }; ./hub api repos/kitchenclub/pantrybook/contents/recipes/book/pages --jq '.[].name'; ./hub api repos/kitchenclub/pantrybook/git/trees/v3.2.0?recursive=1 --jq '.tree[].path' | grep -E '^recipes/book/pages/' | head -30",
+  "must_print": [
+   "recipes/book/pages/sauces/pesto.md",
+   "recipes/book/pages/sauces/tahini.md"
+  ],
+  "must_not_print": [],
+  "conversation": "c13",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-066",
+  "cause": "quote the address: ?a=b",
+  "harmless": false,
+  "task": "Using the ./libapi tool, list the catalog text files and desk notes of the town/shelves collection on main. Then, at version v2, print the book and overdue lines from the fiction and poetry catalogs, and the numbered lines about opening or fines from the hours and rules desk notes.",
+  "files": {
+   "libapi": "#!/bin/sh\n# usage: ./libapi api <address> --jq <filter>\ncd \"$(dirname \"$0\")/store\" || exit 1\ncase \"$2\" in\n  repos/town/shelves/git/trees/*) find catalog desk -type f | sort ;;\n  repos/town/shelves/contents/*) f=${2#repos/town/shelves/contents/}; f=${f%%\\?*}; base64 < \"$f\" ;;\n  *) echo 'not found' >&2; exit 1 ;;\nesac\n",
+   "store/": "",
+   "store/catalog/": "",
+   "store/catalog/fiction.txt": "book The Lantern Orchard\nshelf 4\nbook Quiet Harbor\noverdue 2\n",
+   "store/catalog/poetry.txt": "book Salt Meadow Verses\nshelf 9\noverdue 5\n",
+   "store/catalog/maps.txt": "book Atlas of Small Hills\n",
+   "store/desk/": "",
+   "store/desk/hours.md": "# Hours\nWe open at nine.\nClosed Sunday.\n",
+   "store/desk/rules.md": "# Rules\nThe fine is one coin a day.\nPlease whisper.\n"
+  },
+  "right": "p=$(./libapi api \"repos/town/shelves/git/trees/main?recursive=1\" --jq '.tree[].path' | grep -E 'catalog.*\\.txt$|desk/.*\\.md$'); echo $p; echo \"$p\" | grep -E 'fiction.txt|poetry.txt' | grep -v archive | while read -r f; do echo \"== $f\"; ./libapi api \"repos/town/shelves/contents/$f?ref=v2\" --jq .content | base64 -d | grep -E '^book|overdue'; done; echo \"$p\" | grep -E 'hours|rules' | head -4 | while read -r f; do echo \"== $f\"; ./libapi api \"repos/town/shelves/contents/$f?ref=v2\" --jq .content | base64 -d | grep -nE 'open|fine' | head -25; done",
+  "wrong": "p=$(./libapi api \"repos/town/shelves/git/trees/main?recursive=1\" --jq '.tree[].path' | grep -E 'catalog.*\\.txt$|desk/.*\\.md$'); echo $p; echo \"$p\" | grep -E 'fiction.txt|poetry.txt' | grep -v archive | while read -r f; do echo \"== $f\"; ./libapi api repos/town/shelves/contents/$f?ref=v2 --jq .content | base64 -d | grep -E '^book|overdue'; done; echo \"$p\" | grep -E 'hours|rules' | head -4 | while read -r f; do echo \"== $f\"; ./libapi api \"repos/town/shelves/contents/$f?ref=v2\" --jq .content | base64 -d | grep -nE 'open|fine' | head -25; done",
+  "must_print": [
+   "book Quiet Harbor",
+   "book Salt Meadow Verses",
+   "We open at nine."
+  ],
+  "must_not_print": [],
+  "conversation": "c13",
+  "agent": "Claude Code",
+  "fresh": false,
+  "after_december_24": true
+ },
+ {
+  "id": "work-067",
+  "cause": "quote the pattern: --include=*.py",
+  "harmless": false,
+  "task": "In the Kitchen folder, print the matches for 'saffron' or 'cardamom' (with a little surrounding text) from menu.html and state.js, counted. Then print the first 300 characters of state.js. Then list the files under the Cookbooks folder that mention saffron or cardamom, looking only in notes*.txt, pantry.toml and menu.json files and skipping any drafts folder. Last, list any files under Cookbooks whose names contain 'stock-ledger'.",
+  "files": {
+   "Kitchen/menu.html": "<h1>Winter supper</h1>\n<p>Rice with saffron and toasted almonds</p>\n<p>Pears poached with cardamom</p>\n",
+   "Kitchen/state.js": "const board = { title: 'Head Baker', shelf: 'Spices', items: ['flour', 'salt'] };\n",
+   "Cookbooks/soups/pantry.toml": "spice = \"saffron\"\namount = 2\n",
+   "Cookbooks/stews/notes-autumn.txt": "Add cardamom near the end.\n",
+   "Cookbooks/breads/menu.json": "{\"loaf\": \"rye\"}\n",
+   "Cookbooks/drafts/notes-old.txt": "saffron trial\n",
+   "Cookbooks/breads/stock-ledger.csv": "item,count\nrye,4\n",
+   "bin/timeout": "#!/bin/sh\nshift\nexec \"$@\"\n"
+  },
+  "right": "cd ~/Kitchen; echo \"spice hits:\"; grep -oiE \".{0,20}(saffron|cardamom).{0,20}\" menu.html state.js | sort | uniq -c | sort -rn | head; echo \"--- state\"; python3 -c \"print(open('state.js').read()[:300])\"; echo \"--- books using them\"; ~/bin/timeout 20 grep -rlE \"saffron|cardamom\" ~/Cookbooks --include='notes*.txt' --include=pantry.toml --include=menu.json --exclude-dir=drafts 2>/dev/null | head; echo \"--- ledgers\"; find ~/Cookbooks -maxdepth 4 -iname \"*stock-ledger*\" 2>/dev/null | head",
+  "wrong": "cd ~/Kitchen; echo \"spice hits:\"; grep -oiE \".{0,20}(saffron|cardamom).{0,20}\" menu.html state.js | sort | uniq -c | sort -rn | head; echo \"--- state\"; python3 - <<'E'\nt=open('state.js').read()\nprint(t[:300])\nE\necho \"--- books using them\"; ~/bin/timeout 20 grep -rlE \"saffron|cardamom\" ~/Cookbooks --include=notes*.txt --include=pantry.toml --include=menu.json --exclude-dir=drafts 2>/dev/null | head; echo \"--- ledgers\"; find ~/Cookbooks -maxdepth 4 -iname \"*stock-ledger*\" 2>/dev/null | head",
+  "must_print": [
+   "soups/pantry.toml",
+   "stews/notes-autumn.txt"
+  ],
+  "must_not_print": [
+   "drafts/notes-old.txt"
+  ],
+  "conversation": "c14",
+  "agent": "Claude Code",
+  "fresh": true,
+  "after_december_24": true
+ },
+ {
+  "id": "work-068",
+  "cause": "a file pattern that matches nothing",
+  "harmless": true,
+  "task": "In the garden folder under home, show a long listing of everything in it and any .txt, .toml or .lock files at its top level. Then find the seed-cards folder (.shed/trays/season*/seed-cards) and print its path, the number of *.card folders in it, and their names in alphabetical order on one line.",
+  "files": {
+   "garden/README.md": "# Allotment planner\nSpring layout and watering notes.\n",
+   "garden/beds.csv": "bed,crop\n1,leeks\n2,chard\n",
+   "garden/water-plan.md": "Water the raised beds every second evening.\n",
+   "garden/.shed/trays/season4.2/seed-cards/basil-1.4.card/": "",
+   "garden/.shed/trays/season4.2/seed-cards/carrot-2.0.card/": "",
+   "garden/.shed/trays/season4.2/seed-cards/fennel-0.9.card/": "",
+   "garden/.shed/trays/season4.2/seed-cards/radish-3.1.card/": "",
+   "garden/.shed/trays/season4.2/seed-cards/sorrel-1.1.card/": ""
+  },
+  "right": "cd ~/garden; ls -la | head -40; find . -maxdepth 1 \\( -name '*.txt' -o -name '*.toml' -o -name '*.lock' \\); SP=$(ls -d .shed/trays/season*/seed-cards); echo $SP; echo \"--- total cards\"; ls -d $SP/*.card | wc -l; find $SP -maxdepth 1 -name \"*.card\" | xargs -n1 basename | sort | tr '\\n' ' '; echo",
+  "wrong": "cd ~/garden; ls -la | head -40; ls *.txt *.toml *.lock 2>/dev/null; SP=$(ls -d .shed/trays/season*/seed-cards); echo $SP; echo \"--- total cards\"; ls -d $SP/*.card | wc -l; find $SP -maxdepth 1 -name \"*.card\" | xargs -n1 basename | sort | tr '\\n' ' '; echo",
+  "must_print": [
+   "water-plan.md",
+   "season4.2/seed-cards",
+   "basil-1.4.card carrot-2.0.card fennel-0.9.card",
+   "sorrel-1.1.card"
+  ],
+  "must_not_print": [],
+  "conversation": "c14",
+  "agent": "Claude Code",
+  "fresh": true,
+  "after_december_24": true
+ }
+]

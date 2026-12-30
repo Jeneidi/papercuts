@@ -1,0 +1,837 @@
+{
+ "all": {
+  "tasks": 68,
+  "conversations": 14,
+  "harmless": 23,
+  "zsh": {
+   "did_the_job_first_time": 23,
+   "failed_with_exit_code_0": 31,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "22/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "0/4",
+    "quote the pattern: --include=*.py": "0/11"
+   }
+  },
+  "bash": {
+   "did_the_job_first_time": 46,
+   "failed_with_exit_code_0": 10,
+   "and_no_error_text_or_note_either": 1,
+   "good_commands_still_right": 65,
+   "by_cause": {
+    "a file pattern that matches nothing": "28/33",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "no_nomatch": {
+   "did_the_job_first_time": 45,
+   "failed_with_exit_code_0": 13,
+   "and_no_error_text_or_note_either": 3,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "30/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "gnu": {
+   "did_the_job_first_time": 44,
+   "failed_with_exit_code_0": 13,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 66,
+   "by_cause": {
+    "a file pattern that matches nothing": "28/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "11/11"
+   }
+  },
+  "guard": {
+   "did_the_job_first_time": 51,
+   "failed_with_exit_code_0": 11,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "31/33",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "2/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "guard minus zsh, points": {
+   "mean": 41.18,
+   "interval": [
+    31.25,
+    54.1
+   ]
+  },
+  "guard minus bash, points": {
+   "mean": 7.35,
+   "interval": [
+    1.79,
+    12.94
+   ]
+  },
+  "guard minus no_nomatch, points": {
+   "mean": 8.82,
+   "interval": [
+    3.03,
+    16.67
+   ]
+  },
+  "guard minus gnu, points": {
+   "mean": 10.29,
+   "interval": [
+    1.49,
+    19.51
+   ]
+  }
+ },
+ "a tool missing from the PATH left out": {
+  "tasks": 52,
+  "conversations": 14,
+  "harmless": 23,
+  "zsh": {
+   "did_the_job_first_time": 23,
+   "failed_with_exit_code_0": 23,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 52,
+   "by_cause": {
+    "a file pattern that matches nothing": "22/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "quote the address: ?a=b": "0/4",
+    "quote the pattern: --include=*.py": "0/11"
+   }
+  },
+  "bash": {
+   "did_the_job_first_time": 46,
+   "failed_with_exit_code_0": 2,
+   "and_no_error_text_or_note_either": 1,
+   "good_commands_still_right": 49,
+   "by_cause": {
+    "a file pattern that matches nothing": "28/33",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "no_nomatch": {
+   "did_the_job_first_time": 45,
+   "failed_with_exit_code_0": 5,
+   "and_no_error_text_or_note_either": 3,
+   "good_commands_still_right": 52,
+   "by_cause": {
+    "a file pattern that matches nothing": "30/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "gnu": {
+   "did_the_job_first_time": 44,
+   "failed_with_exit_code_0": 5,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 50,
+   "by_cause": {
+    "a file pattern that matches nothing": "28/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "11/11"
+   }
+  },
+  "guard": {
+   "did_the_job_first_time": 49,
+   "failed_with_exit_code_0": 3,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 52,
+   "by_cause": {
+    "a file pattern that matches nothing": "31/33",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "guard minus zsh, points": {
+   "mean": 50.0,
+   "interval": [
+    37.78,
+    62.5
+   ]
+  },
+  "guard minus bash, points": {
+   "mean": 5.77,
+   "interval": [
+    0.0,
+    10.53
+   ]
+  },
+  "guard minus no_nomatch, points": {
+   "mean": 7.69,
+   "interval": [
+    0.0,
+    17.31
+   ]
+  },
+  "guard minus gnu, points": {
+   "mean": 9.62,
+   "interval": [
+    0.0,
+    20.0
+   ]
+  }
+ },
+ "the real mistake did harm": {
+  "tasks": 45,
+  "conversations": 13,
+  "harmless": 0,
+  "zsh": {
+   "did_the_job_first_time": 0,
+   "failed_with_exit_code_0": 31,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 45,
+   "by_cause": {
+    "a file pattern that matches nothing": "0/11",
+    "a whole command kept in a variable": "0/3",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "0/4",
+    "quote the pattern: --include=*.py": "0/11"
+   }
+  },
+  "bash": {
+   "did_the_job_first_time": 24,
+   "failed_with_exit_code_0": 10,
+   "and_no_error_text_or_note_either": 1,
+   "good_commands_still_right": 43,
+   "by_cause": {
+    "a file pattern that matches nothing": "7/11",
+    "a whole command kept in a variable": "3/3",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "no_nomatch": {
+   "did_the_job_first_time": 22,
+   "failed_with_exit_code_0": 13,
+   "and_no_error_text_or_note_either": 3,
+   "good_commands_still_right": 45,
+   "by_cause": {
+    "a file pattern that matches nothing": "8/11",
+    "a whole command kept in a variable": "0/3",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "gnu": {
+   "did_the_job_first_time": 23,
+   "failed_with_exit_code_0": 12,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 45,
+   "by_cause": {
+    "a file pattern that matches nothing": "8/11",
+    "a whole command kept in a variable": "0/3",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "11/11"
+   }
+  },
+  "guard": {
+   "did_the_job_first_time": 28,
+   "failed_with_exit_code_0": 11,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 45,
+   "by_cause": {
+    "a file pattern that matches nothing": "9/11",
+    "a whole command kept in a variable": "3/3",
+    "command not on the PATH": "2/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "guard minus zsh, points": {
+   "mean": 62.22,
+   "interval": [
+    48.84,
+    78.38
+   ]
+  },
+  "guard minus bash, points": {
+   "mean": 8.89,
+   "interval": [
+    2.56,
+    14.29
+   ]
+  },
+  "guard minus no_nomatch, points": {
+   "mean": 13.33,
+   "interval": [
+    4.44,
+    26.19
+   ]
+  },
+  "guard minus gnu, points": {
+   "mean": 11.11,
+   "interval": [
+    0.0,
+    24.39
+   ]
+  }
+ },
+ "after December 24 only": {
+  "tasks": 68,
+  "conversations": 14,
+  "harmless": 23,
+  "zsh": {
+   "did_the_job_first_time": 23,
+   "failed_with_exit_code_0": 31,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "22/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "0/4",
+    "quote the pattern: --include=*.py": "0/11"
+   }
+  },
+  "bash": {
+   "did_the_job_first_time": 46,
+   "failed_with_exit_code_0": 10,
+   "and_no_error_text_or_note_either": 1,
+   "good_commands_still_right": 65,
+   "by_cause": {
+    "a file pattern that matches nothing": "28/33",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "no_nomatch": {
+   "did_the_job_first_time": 45,
+   "failed_with_exit_code_0": 13,
+   "and_no_error_text_or_note_either": 3,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "30/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "gnu": {
+   "did_the_job_first_time": 44,
+   "failed_with_exit_code_0": 13,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 66,
+   "by_cause": {
+    "a file pattern that matches nothing": "28/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "11/11"
+   }
+  },
+  "guard": {
+   "did_the_job_first_time": 51,
+   "failed_with_exit_code_0": 11,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "31/33",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "2/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "guard minus zsh, points": {
+   "mean": 41.18,
+   "interval": [
+    31.25,
+    54.1
+   ]
+  },
+  "guard minus bash, points": {
+   "mean": 7.35,
+   "interval": [
+    1.79,
+    12.94
+   ]
+  },
+  "guard minus no_nomatch, points": {
+   "mean": 8.82,
+   "interval": [
+    3.03,
+    16.67
+   ]
+  },
+  "guard minus gnu, points": {
+   "mean": 10.29,
+   "interval": [
+    1.49,
+    19.51
+   ]
+  }
+ },
+ "normal work, without the benchmark jobs": {
+  "tasks": 68,
+  "conversations": 14,
+  "harmless": 23,
+  "zsh": {
+   "did_the_job_first_time": 23,
+   "failed_with_exit_code_0": 31,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "22/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "0/4",
+    "quote the pattern: --include=*.py": "0/11"
+   }
+  },
+  "bash": {
+   "did_the_job_first_time": 46,
+   "failed_with_exit_code_0": 10,
+   "and_no_error_text_or_note_either": 1,
+   "good_commands_still_right": 65,
+   "by_cause": {
+    "a file pattern that matches nothing": "28/33",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "no_nomatch": {
+   "did_the_job_first_time": 45,
+   "failed_with_exit_code_0": 13,
+   "and_no_error_text_or_note_either": 3,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "30/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "gnu": {
+   "did_the_job_first_time": 44,
+   "failed_with_exit_code_0": 13,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 66,
+   "by_cause": {
+    "a file pattern that matches nothing": "28/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "11/11"
+   }
+  },
+  "guard": {
+   "did_the_job_first_time": 51,
+   "failed_with_exit_code_0": 11,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "31/33",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "2/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "guard minus zsh, points": {
+   "mean": 41.18,
+   "interval": [
+    31.25,
+    54.1
+   ]
+  },
+  "guard minus bash, points": {
+   "mean": 7.35,
+   "interval": [
+    1.79,
+    12.94
+   ]
+  },
+  "guard minus no_nomatch, points": {
+   "mean": 8.82,
+   "interval": [
+    3.03,
+    16.67
+   ]
+  },
+  "guard minus gnu, points": {
+   "mean": 10.29,
+   "interval": [
+    1.49,
+    19.51
+   ]
+  }
+ },
+ "conversations that gave nothing to an earlier set": {
+  "tasks": 3,
+  "conversations": 2,
+  "harmless": 1,
+  "zsh": {
+   "did_the_job_first_time": 1,
+   "failed_with_exit_code_0": 2,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 3,
+   "by_cause": {
+    "a file pattern that matches nothing": "1/1",
+    "quote the pattern: --include=*.py": "0/2"
+   }
+  },
+  "bash": {
+   "did_the_job_first_time": 3,
+   "failed_with_exit_code_0": 0,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 3,
+   "by_cause": {
+    "a file pattern that matches nothing": "1/1",
+    "quote the pattern: --include=*.py": "2/2"
+   }
+  },
+  "no_nomatch": {
+   "did_the_job_first_time": 3,
+   "failed_with_exit_code_0": 0,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 3,
+   "by_cause": {
+    "a file pattern that matches nothing": "1/1",
+    "quote the pattern: --include=*.py": "2/2"
+   }
+  },
+  "gnu": {
+   "did_the_job_first_time": 3,
+   "failed_with_exit_code_0": 0,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 3,
+   "by_cause": {
+    "a file pattern that matches nothing": "1/1",
+    "quote the pattern: --include=*.py": "2/2"
+   }
+  },
+  "guard": {
+   "did_the_job_first_time": 3,
+   "failed_with_exit_code_0": 0,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 3,
+   "by_cause": {
+    "a file pattern that matches nothing": "1/1",
+    "quote the pattern: --include=*.py": "2/2"
+   }
+  },
+  "guard minus zsh, points": {
+   "mean": 66.67,
+   "interval": [
+    50.0,
+    100.0
+   ]
+  },
+  "guard minus bash, points": {
+   "mean": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ]
+  },
+  "guard minus no_nomatch, points": {
+   "mean": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ]
+  },
+  "guard minus gnu, points": {
+   "mean": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "from Claude Code": {
+  "tasks": 68,
+  "conversations": 14,
+  "harmless": 23,
+  "zsh": {
+   "did_the_job_first_time": 23,
+   "failed_with_exit_code_0": 31,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "22/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "0/4",
+    "quote the pattern: --include=*.py": "0/11"
+   }
+  },
+  "bash": {
+   "did_the_job_first_time": 46,
+   "failed_with_exit_code_0": 10,
+   "and_no_error_text_or_note_either": 1,
+   "good_commands_still_right": 65,
+   "by_cause": {
+    "a file pattern that matches nothing": "28/33",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "no_nomatch": {
+   "did_the_job_first_time": 45,
+   "failed_with_exit_code_0": 13,
+   "and_no_error_text_or_note_either": 3,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "30/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "gnu": {
+   "did_the_job_first_time": 44,
+   "failed_with_exit_code_0": 13,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 66,
+   "by_cause": {
+    "a file pattern that matches nothing": "28/33",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "0/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "11/11"
+   }
+  },
+  "guard": {
+   "did_the_job_first_time": 51,
+   "failed_with_exit_code_0": 11,
+   "and_no_error_text_or_note_either": 2,
+   "good_commands_still_right": 68,
+   "by_cause": {
+    "a file pattern that matches nothing": "31/33",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "1/1",
+    "command not on the PATH": "2/16",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "10/11"
+   }
+  },
+  "guard minus zsh, points": {
+   "mean": 41.18,
+   "interval": [
+    31.25,
+    54.1
+   ]
+  },
+  "guard minus bash, points": {
+   "mean": 7.35,
+   "interval": [
+    1.79,
+    12.94
+   ]
+  },
+  "guard minus no_nomatch, points": {
+   "mean": 8.82,
+   "interval": [
+    3.03,
+    16.67
+   ]
+  },
+  "guard minus gnu, points": {
+   "mean": 10.29,
+   "interval": [
+    1.49,
+    19.51
+   ]
+  }
+ },
+ "weighted": {
+  "all": {
+   "all": {
+    "zsh": 41.07,
+    "bash": 78.54,
+    "no_nomatch": 78.93,
+    "gnu": 77.09,
+    "guard": 85.14,
+    "guard minus zsh": {
+     "mean": 44.07,
+     "interval": [
+      34.92,
+      49.93
+     ]
+    },
+    "guard minus bash": {
+     "mean": 6.61,
+     "interval": [
+      1.43,
+      11.64
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 6.21,
+     "interval": [
+      2.06,
+      9.46
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 8.05,
+     "interval": [
+      0.44,
+      13.3
+     ]
+    }
+   },
+   "without missing tools and timeout": {
+    "zsh": 46.22,
+    "bash": 88.38,
+    "no_nomatch": 88.82,
+    "gnu": 86.76,
+    "guard": 94.25,
+    "guard minus zsh": {
+     "mean": 48.02,
+     "interval": [
+      37.51,
+      55.04
+     ]
+    },
+    "guard minus bash": {
+     "mean": 5.87,
+     "interval": [
+      0.0,
+      10.81
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 5.42,
+     "interval": [
+      0.0,
+      9.38
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 7.49,
+     "interval": [
+      -0.61,
+      12.59
+     ]
+    }
+   },
+   "after December 24 only": {
+    "zsh": 41.07,
+    "bash": 78.54,
+    "no_nomatch": 78.93,
+    "gnu": 77.09,
+    "guard": 85.14,
+    "guard minus zsh": {
+     "mean": 44.07,
+     "interval": [
+      34.92,
+      49.93
+     ]
+    },
+    "guard minus bash": {
+     "mean": 6.61,
+     "interval": [
+      1.43,
+      11.64
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 6.21,
+     "interval": [
+      2.06,
+      9.46
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 8.05,
+     "interval": [
+      0.44,
+      13.3
+     ]
+    }
+   },
+   "normal work, without the benchmark jobs": {
+    "zsh": 41.07,
+    "bash": 78.54,
+    "no_nomatch": 78.93,
+    "gnu": 77.09,
+    "guard": 85.14,
+    "guard minus zsh": {
+     "mean": 44.07,
+     "interval": [
+      34.92,
+      49.93
+     ]
+    },
+    "guard minus bash": {
+     "mean": 6.61,
+     "interval": [
+      1.43,
+      11.64
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 6.21,
+     "interval": [
+      2.06,
+      9.46
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 8.05,
+     "interval": [
+      0.44,
+      13.3
+     ]
+    }
+   }
+  }
+ }
+}

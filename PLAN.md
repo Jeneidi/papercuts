@@ -265,3 +265,17 @@ The guard changed, so I draw a new set for it, this time from normal work only.
 - The agent test is not repeated.
 
 Listed price at most $3.
+
+## Result of the new final set
+
+Added December 30, 2026, after the runs. The guard is the one of commit e61fb8c, frozen before the draw. Nothing about it changed after.
+
+- **The draw:** 68 mistakes from 14 conversations, 68 fair tasks. 12 of the conversations had given other mistakes to an earlier set.
+- **First run (primary, weighted as planned):** zsh 41%, `no_nomatch` 79%, bash 79%, `no_nomatch` plus GNU tools 77%, guard 85%. Guard minus `no_nomatch` +6 points (2 to 9). Win. Minus the GNU tools +8 (0.4 to 13), minus bash +7 (1 to 12), minus zsh +44 (35 to 50). Without missing tools the lead over `no_nomatch` is +5 (0 to 9), so not clear.
+- **Plain counts:** 23, 45, 46, 44 and 51 of 68. Guard minus `no_nomatch` +9 (3 to 17). Correct commands broken: 0, 0, 3, 2 and 0.
+- **Where the lead comes from:** 3 commands kept in a variable, 2 tools in a folder outside the PATH and 1 glob qualifier. Only one Linux option was drawn, and it did no harm, so this set says almost nothing about them.
+- **What still fails:** 14 tools that were not installed, 2 patterns and 1 `--include`. In that last one the GNU tools pass and the guard does not.
+- **The older tasks again:** none of the 386 verdicts of the guard changed.
+- **Replay:** 142 shell mistakes in 2,826 commands, 6 left with `no_nomatch` and 3 with the guard, -0.11 per 100 commands (-0.21 to 0.00). The interval touches zero, so by the rule above this is not a win, and the README says that the lead is not shown there. 0 of 2,684 working commands changed.
+- After the runs I took the path of my test folder out of the saved output of the GNU shell.
+- Listed price: $1.89, all of it for writing the tasks.

@@ -1,0 +1,12 @@
+{
+ "all": {
+  "a file pattern that matches nothing": 242,
+  "quote the pattern: --include=*.py": 76,
+  "command not on the PATH": 47,
+  "quote the address: ?a=b": 32,
+  "a whole command kept in a variable": 13,
+  "timeout is not on a Mac": 12,
+  "an option the Mac's own tool does not have": 12,
+  "quoting or syntax": 9
+ }
+}
