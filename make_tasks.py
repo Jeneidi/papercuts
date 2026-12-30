@@ -1,7 +1,7 @@
 """Turn logged mistakes into public tasks: neutral story, made-up files, a right command, and the same kind of mistake.
 A model writes them from the private log. It is told nothing about the guard. Each task is checked by running it, and gets three attempts.
 
-python3 make_tasks.py tasks/held-out.json private/used.json private/later.jsonl private/codex.jsonl"""
+python3 make_tasks.py tasks/last.json private/used.json 3 12 private/later.jsonl     at most 3 per conversation, seed 12 (held-out.json: 2 and 11)"""
 import json
 import random
 import re
@@ -16,7 +16,7 @@ from importlib import import_module
 
 ask = import_module("try").ask
 LEFT_OUT = {"a word that starts with ="}  # cannot happen again: Claude Code 2.1.285 sets NO_EQUALS itself
-PER_CONVERSATION, SEED = 2, 11
+BUILT_UNTIL = "2026-12-24T13:06:06"  # the guard was built on Claude Code logs up to here
 FOLDERS = ".local/bin bin .claude/bin .cargo/bin go/bin .bun/bin .deno/bin .npm-global/bin .volta/bin .rbenv/shims .pyenv/shims".split()
 SYSTEM = """You turn a shell command that went wrong for a coding agent into a small, self-contained test task. Reply with one JSON object and nothing else.
 
@@ -86,15 +86,15 @@ def write(job: tuple[str, dict]) -> tuple[dict | None, float]:
     return None, spent
 
 
-def main(out: str, used: str, *calls: str) -> None:
-    """Draws from every conversation, at most two mistakes each, never one that an earlier set held."""
+def main(out: str, used: str, most: str, seed: str, *calls: str) -> None:
+    """Draws from every conversation, never a mistake that an earlier set held."""
     earlier = set(json.loads(Path(used).read_text()))  # ids of the calls behind the earlier sets
     found = [r for f in calls for r in map(json.loads, open(f)) if (c := cause(r["output"], r["command"])) and c not in LEFT_OUT]
     old = {r["conversation"] for r in found if r["id"] in earlier}
-    random.Random(SEED).shuffle(found)
+    random.Random(int(seed)).shuffle(found)
     rows, taken = [], Counter()
     for r in found:
-        if r["id"] not in earlier and taken[r["conversation"]] < PER_CONVERSATION:
+        if r["id"] not in earlier and taken[r["conversation"]] < int(most):
             taken[r["conversation"]] += 1
             rows.append(r)
     part = Path(out + ".part")  # saved as they come, so a stopped run goes on where it was
@@ -106,10 +106,10 @@ def main(out: str, used: str, *calls: str) -> None:
             f.write(json.dumps([n, result]) + "\n")
             f.flush()
     label = {c: f"c{n:02}" for n, c in enumerate(taken, 1)}
-    tasks = [{**t, "conversation": label[r["conversation"]], "agent": "Codex" if r["model"] == "codex" else "Claude Code", "fresh": r["conversation"] not in old}
+    tasks = [{**t, "conversation": label[r["conversation"]], "agent": "Codex" if r["model"] == "codex" else "Claude Code", "fresh": r["conversation"] not in old, "after_december_24": r["at"] > BUILT_UNTIL}
              for n, r in enumerate(rows, 1) if (t := got[n][0])]
     Path(out).write_text(json.dumps(tasks, indent=1, ensure_ascii=False) + "\n")
-    # how often each mistake really was, since two per conversation favours the kinds that are spread thin
+    # how often each mistake really was, since a few per conversation favour the kinds that are spread thin
     Path(out).with_name(Path(out).stem + "-causes.json").write_text(json.dumps(Counter(cause(r["output"], r["command"]) for r in found).most_common(), indent=1) + "\n")
     print(f"{len(found)} mistakes, {len(taken)} conversations, {len(rows)} drawn, {len(tasks)} tasks, ${sum(c for _, c in got.values()):.2f}")
     print("drawn, but no fair task after three attempts:", dict(Counter(cause(r["output"], r["command"]) for n, r in enumerate(rows, 1) if not got[n][0])))

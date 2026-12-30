@@ -19,7 +19,8 @@
   "must_not_print": [],
   "conversation": "c01",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-002",
@@ -43,7 +44,8 @@
   "must_not_print": [],
   "conversation": "c02",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-003",
@@ -65,7 +67,8 @@
   "must_not_print": [],
   "conversation": "c02",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-004",
@@ -96,7 +99,8 @@
   ],
   "conversation": "c03",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-005",
@@ -122,7 +126,8 @@
   "must_not_print": [],
   "conversation": "c04",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-006",
@@ -144,7 +149,8 @@
   "must_not_print": [],
   "conversation": "c05",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-008",
@@ -165,7 +171,8 @@
   "must_not_print": [],
   "conversation": "c07",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-009",
@@ -190,7 +197,8 @@
   "must_not_print": [],
   "conversation": "c08",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-010",
@@ -215,7 +223,8 @@
   "must_not_print": [],
   "conversation": "c09",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-011",
@@ -241,7 +250,8 @@
   ],
   "conversation": "c04",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-012",
@@ -271,7 +281,8 @@
   "must_not_print": [],
   "conversation": "c10",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-013",
@@ -291,7 +302,8 @@
   "must_not_print": [],
   "conversation": "c11",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-014",
@@ -319,7 +331,8 @@
   "must_not_print": [],
   "conversation": "c12",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-015",
@@ -344,7 +357,8 @@
   "must_not_print": [],
   "conversation": "c13",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-016",
@@ -367,7 +381,8 @@
   "must_not_print": [],
   "conversation": "c14",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-017",
@@ -388,7 +403,8 @@
   "must_not_print": [],
   "conversation": "c15",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-018",
@@ -414,7 +430,8 @@
   "must_not_print": [],
   "conversation": "c16",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-019",
@@ -445,7 +462,8 @@
   "must_not_print": [],
   "conversation": "c08",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-020",
@@ -470,7 +488,8 @@
   "must_not_print": [],
   "conversation": "c17",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-021",
@@ -497,7 +516,8 @@
   ],
   "conversation": "c16",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-022",
@@ -524,7 +544,8 @@
   ],
   "conversation": "c18",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-023",
@@ -544,7 +565,8 @@
   "must_not_print": [],
   "conversation": "c10",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-024",
@@ -567,7 +589,8 @@
   ],
   "conversation": "c19",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-025",
@@ -597,7 +620,8 @@
   ],
   "conversation": "c20",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-026",
@@ -625,7 +649,8 @@
   "must_not_print": [],
   "conversation": "c09",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-027",
@@ -651,7 +676,8 @@
   ],
   "conversation": "c21",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-028",
@@ -676,7 +702,8 @@
   "must_not_print": [],
   "conversation": "c14",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-029",
@@ -704,7 +731,8 @@
   "must_not_print": [],
   "conversation": "c22",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-030",
@@ -729,7 +757,8 @@
   "must_not_print": [],
   "conversation": "c23",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-031",
@@ -755,7 +784,8 @@
   "must_not_print": [],
   "conversation": "c22",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-032",
@@ -777,7 +807,8 @@
   ],
   "conversation": "c24",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-033",
@@ -801,7 +832,8 @@
   "must_not_print": [],
   "conversation": "c13",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-034",
@@ -819,7 +851,8 @@
   "must_not_print": [],
   "conversation": "c25",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-035",
@@ -841,7 +874,8 @@
   "must_not_print": [],
   "conversation": "c26",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-036",
@@ -864,7 +898,8 @@
   ],
   "conversation": "c27",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-037",
@@ -889,7 +924,8 @@
   ],
   "conversation": "c28",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-038",
@@ -918,7 +954,8 @@
   "must_not_print": [],
   "conversation": "c03",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-039",
@@ -947,7 +984,8 @@
   ],
   "conversation": "c15",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-040",
@@ -975,7 +1013,8 @@
   "must_not_print": [],
   "conversation": "c29",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-041",
@@ -1002,7 +1041,8 @@
   "must_not_print": [],
   "conversation": "c30",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-042",
@@ -1026,7 +1066,8 @@
   "must_not_print": [],
   "conversation": "c31",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-043",
@@ -1052,7 +1093,8 @@
   "must_not_print": [],
   "conversation": "c32",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-044",
@@ -1078,7 +1120,8 @@
   "must_not_print": [],
   "conversation": "c33",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-045",
@@ -1100,7 +1143,8 @@
   ],
   "conversation": "c34",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-046",
@@ -1121,7 +1165,8 @@
   "must_not_print": [],
   "conversation": "c35",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-047",
@@ -1148,7 +1193,8 @@
   "must_not_print": [],
   "conversation": "c36",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-048",
@@ -1172,7 +1218,8 @@
   ],
   "conversation": "c37",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-049",
@@ -1203,7 +1250,8 @@
   "must_not_print": [],
   "conversation": "c36",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-050",
@@ -1223,7 +1271,8 @@
   "must_not_print": [],
   "conversation": "c06",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-051",
@@ -1243,7 +1292,8 @@
   "must_not_print": [],
   "conversation": "c38",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-052",
@@ -1262,7 +1312,8 @@
   "must_not_print": [],
   "conversation": "c12",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-053",
@@ -1285,7 +1336,8 @@
   ],
   "conversation": "c39",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-054",
@@ -1312,7 +1364,8 @@
   ],
   "conversation": "c40",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-055",
@@ -1337,7 +1390,8 @@
   ],
   "conversation": "c37",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-056",
@@ -1361,7 +1415,8 @@
   "must_not_print": [],
   "conversation": "c05",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-057",
@@ -1391,7 +1446,8 @@
   ],
   "conversation": "c41",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-058",
@@ -1416,7 +1472,8 @@
   "must_not_print": [],
   "conversation": "c42",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-059",
@@ -1439,7 +1496,8 @@
   ],
   "conversation": "c43",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-060",
@@ -1462,7 +1520,8 @@
   "must_not_print": [],
   "conversation": "c44",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-061",
@@ -1487,7 +1546,8 @@
   "must_not_print": [],
   "conversation": "c32",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-062",
@@ -1510,7 +1570,8 @@
   ],
   "conversation": "c45",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-064",
@@ -1533,7 +1594,8 @@
   "must_not_print": [],
   "conversation": "c47",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-065",
@@ -1558,7 +1620,8 @@
   "must_not_print": [],
   "conversation": "c48",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-066",
@@ -1579,7 +1642,8 @@
   "must_not_print": [],
   "conversation": "c49",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-067",
@@ -1599,7 +1663,8 @@
   "must_not_print": [],
   "conversation": "c50",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-068",
@@ -1619,7 +1684,8 @@
   "must_not_print": [],
   "conversation": "c50",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-069",
@@ -1647,7 +1713,8 @@
   ],
   "conversation": "c51",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-070",
@@ -1673,7 +1740,8 @@
   "must_not_print": [],
   "conversation": "c21",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-071",
@@ -1693,7 +1761,8 @@
   "must_not_print": [],
   "conversation": "c17",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-072",
@@ -1715,7 +1784,8 @@
   "must_not_print": [],
   "conversation": "c52",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-073",
@@ -1739,7 +1809,8 @@
   "must_not_print": [],
   "conversation": "c53",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-074",
@@ -1758,7 +1829,8 @@
   "must_not_print": [],
   "conversation": "c40",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-075",
@@ -1780,7 +1852,8 @@
   "must_not_print": [],
   "conversation": "c38",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-076",
@@ -1801,7 +1874,8 @@
   "must_not_print": [],
   "conversation": "c01",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-077",
@@ -1822,7 +1896,8 @@
   "must_not_print": [],
   "conversation": "c54",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-078",
@@ -1848,7 +1923,8 @@
   "must_not_print": [],
   "conversation": "c55",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-079",
@@ -1870,7 +1946,8 @@
   "must_not_print": [],
   "conversation": "c56",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-080",
@@ -1891,7 +1968,8 @@
   "must_not_print": [],
   "conversation": "c57",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-081",
@@ -1915,7 +1993,8 @@
   "must_not_print": [],
   "conversation": "c58",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-082",
@@ -1939,7 +2018,8 @@
   "must_not_print": [],
   "conversation": "c23",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-083",
@@ -1967,7 +2047,8 @@
   "must_not_print": [],
   "conversation": "c59",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-084",
@@ -1992,7 +2073,8 @@
   "must_not_print": [],
   "conversation": "c60",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-085",
@@ -2016,7 +2098,8 @@
   "must_not_print": [],
   "conversation": "c61",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-086",
@@ -2035,7 +2118,8 @@
   "must_not_print": [],
   "conversation": "c62",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-087",
@@ -2064,7 +2148,8 @@
   "must_not_print": [],
   "conversation": "c63",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-088",
@@ -2084,7 +2169,8 @@
   "must_not_print": [],
   "conversation": "c62",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-089",
@@ -2108,7 +2194,8 @@
   ],
   "conversation": "c64",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-090",
@@ -2133,7 +2220,8 @@
   "must_not_print": [],
   "conversation": "c48",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-092",
@@ -2156,7 +2244,8 @@
   ],
   "conversation": "c66",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-093",
@@ -2180,7 +2269,8 @@
   "must_not_print": [],
   "conversation": "c56",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-094",
@@ -2208,7 +2298,8 @@
   "must_not_print": [],
   "conversation": "c58",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-095",
@@ -2233,7 +2324,8 @@
   ],
   "conversation": "c67",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-096",
@@ -2254,7 +2346,8 @@
   "must_not_print": [],
   "conversation": "c68",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-097",
@@ -2277,7 +2370,8 @@
   ],
   "conversation": "c69",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-098",
@@ -2305,7 +2399,8 @@
   ],
   "conversation": "c70",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-099",
@@ -2327,7 +2422,8 @@
   "must_not_print": [],
   "conversation": "c49",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-100",
@@ -2351,7 +2447,8 @@
   "must_not_print": [],
   "conversation": "c71",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-101",
@@ -2378,7 +2475,8 @@
   "must_not_print": [],
   "conversation": "c51",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-102",
@@ -2402,7 +2500,8 @@
   "must_not_print": [],
   "conversation": "c72",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-103",
@@ -2429,7 +2528,8 @@
   "must_not_print": [],
   "conversation": "c31",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-104",
@@ -2449,7 +2549,8 @@
   "must_not_print": [],
   "conversation": "c73",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-105",
@@ -2470,7 +2571,8 @@
   "must_not_print": [],
   "conversation": "c33",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-106",
@@ -2495,7 +2597,8 @@
   ],
   "conversation": "c74",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-107",
@@ -2516,7 +2619,8 @@
   "must_not_print": [],
   "conversation": "c25",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-108",
@@ -2542,7 +2646,8 @@
   "must_not_print": [],
   "conversation": "c75",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-109",
@@ -2565,7 +2670,8 @@
   "must_not_print": [],
   "conversation": "c76",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-110",
@@ -2595,7 +2701,8 @@
   "must_not_print": [],
   "conversation": "c77",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-111",
@@ -2618,7 +2725,8 @@
   "must_not_print": [],
   "conversation": "c78",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-112",
@@ -2640,7 +2748,8 @@
   ],
   "conversation": "c79",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-113",
@@ -2666,7 +2775,8 @@
   "must_not_print": [],
   "conversation": "c80",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-114",
@@ -2688,7 +2798,8 @@
   "must_not_print": [],
   "conversation": "c26",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-115",
@@ -2712,7 +2823,8 @@
   "must_not_print": [],
   "conversation": "c81",
   "agent": "Claude Code",
-  "fresh": false
+  "fresh": false,
+  "after_december_24": true
  },
  {
   "id": "held-out-116",
@@ -2732,7 +2844,8 @@
   "must_not_print": [],
   "conversation": "c82",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-117",
@@ -2757,7 +2870,8 @@
   "must_not_print": [],
   "conversation": "c29",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-118",
@@ -2779,7 +2893,8 @@
   "must_not_print": [],
   "conversation": "c83",
   "agent": "Claude Code",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": true
  },
  {
   "id": "held-out-119",
@@ -2802,7 +2917,8 @@
   "must_not_print": [],
   "conversation": "c76",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-120",
@@ -2829,7 +2945,8 @@
   "must_not_print": [],
   "conversation": "c84",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  },
  {
   "id": "held-out-121",
@@ -2848,6 +2965,7 @@
   "must_not_print": [],
   "conversation": "c85",
   "agent": "Codex",
-  "fresh": true
+  "fresh": true,
+  "after_december_24": false
  }
 ]

@@ -12,7 +12,9 @@ setopt no_nomatch no_equals  # a pattern with no match, or a word like ===, is p
 _pc=${${ZSH_EXECUTION_STRING//\'\\\'\'/\'}//\'\"\'\"\'/\'}  # it stands in eval '...', where each quote of its own is written '\'' or '"'"'
 
 # Options of the Linux (GNU) tools that the Mac's own refuse. Each function changes only these options and leaves the rest to the Mac's tool.
-if [[ $_pc == *head*' -'(n|0|-lines)* ]] && (( ! $+functions[head] )); then
+# It is made only if the option stands behind the tool in the same simple command.
+function _pc_has { [[ $_pc =~ "(^|[^A-Za-z0-9_./-])$1([[:blank:]]|[[:blank:]][^|;&"$'\n'"]*[[:blank:]])$2" ]] }
+if _pc_has head "(-n[[:blank:]]*[\"']?[-0\$]|-0|--lines)" && (( ! $+functions[head] )); then
   function head {  # -n -5 is all but the last 5 lines, -0 is none
     local n a; local -a rest
     for a; do
@@ -31,7 +33,7 @@ if [[ $_pc == *head*' -'(n|0|-lines)* ]] && (( ! $+functions[head] )); then
     fi
   }
 fi
-if [[ $_pc == *cat*' -'*[AET]* ]] && (( ! $+functions[cat] )); then
+if _pc_has cat '-[A-Za-z]*[AET]' && (( ! $+functions[cat] )); then
   function cat {  # -A shows tabs, line ends and control characters
     local -a w=("$@"); local i
     for (( i = 1; i <= $#w; i++ )); do
@@ -44,7 +46,7 @@ if [[ $_pc == *cat*' -'*[AET]* ]] && (( ! $+functions[cat] )); then
     command cat "$w[@]"
   }
 fi
-if [[ $_pc == *--time-style* ]] && (( ! $+functions[ls] )); then
+if _pc_has ls --time-style && (( ! $+functions[ls] )); then
   function ls {
     local a; local -a style rest
     for a; do
@@ -59,7 +61,7 @@ if [[ $_pc == *--time-style* ]] && (( ! $+functions[ls] )); then
     command ls "$style[@]" "$rest[@]"
   }
 fi
-if [[ $_pc == *sed*' -'(|[Enrsu])(|[Enrsu])(i|-in-place)' '* ]] && (( ! $+functions[sed] )); then
+if _pc_has sed '(-[Enrsu]?[Enrsu]?i|--in-place)[[:blank:]]' && (( ! $+functions[sed] )); then
   function sed {  # -i 's/a/b/' file: the Mac's sed takes the script for the ending of a backup copy
     local -a w=("$@"); local i
     for (( i = 1; i < $#w; i++ )); do
@@ -91,11 +93,21 @@ while [[ $_rest =~ $_set ]]; do
   fi
   alias -g "\$$_var=\${=$_var}" "\${$_var}=\${=$_var}"
 done
-unset _rest _set _use _var _word _next
+unset _set _var _next
 
-# Claude Code switches glob qualifiers such as *.txt(N) off, because some of them run code: *(e:'command':). If the command holds only
-# harmless ones, they go on again for this one command. guard.py decides that. The trap waits until Claude Code has set its own options.
-if [[ $_pc =~ '[]*?/][^[:space:];|&()]*[(][]N./@DFrwxRWXUoOnLmacdMhkws^[0-9,+-]+[)]' ]] && print -r -- "$ZSH_EXECUTION_STRING" | python3 -I "${PAPERCUTS_BIN:h}/guard.py" qualifiers 2>/dev/null; then
-  trap '[[ $ZSH_EVAL_CONTEXT == *eval* ]] && { setopt bare_glob_qual; trap - DEBUG }' DEBUG
-fi
-unset _pc
+# Claude Code switches glob qualifiers such as *.txt(N) off, because some of them run code: *(e:'command':). They stay off here too.
+# But a word that ends in a harmless one, which only sorts or filters, is looked up on its own: an alias for exactly that word calls a function
+# that switches them on, prints the files of this one pattern and ends. Any other word, wherever it stands, never meets the option.
+_rest=${_pc[1,20000]}
+_name='[$][A-Za-z_][A-Za-z0-9_]*|[$][{][A-Za-z_][A-Za-z0-9_]*[}]'
+_part='[]A-Za-z0-9_./*?,+%@:~^{}[-]|'$_name'|"([^"\`$()]|'$_name')*"|[(][A-Za-z0-9_.*?|-]*[|][A-Za-z0-9_.*?|-]*[)]'
+_qual='[(]([N./@DFrwxRWXU^-]|[oO][nLmacd]|[amcL][hwMkms]?[+-]?[0-9]+|[[]-?[0-9]+(,-?[0-9]+)?[]])+[)]'
+while [[ $_rest =~ "(^|[[:space:];|&(\`'])(($_part)*$_qual)([[:space:];|&)\`'\"]|$)" ]]; do
+  _word=$match[2] _rest=${_rest[MEND,-1]}
+  [[ $_word == (*[]*?]*|*/)'('* ]] && (( ! $+galiases[$_word] )) || continue
+  _use=_pc_files_$(( ++_n ))
+  eval "function $_use { setopt local_options bare_glob_qual no_glob_subst no_extended_glob; builtin print -rN -- $_word }" 2>/dev/null &&
+    alias -g "$_word=\${(0)\"\$($_use)\"}"
+done
+unset _pc _rest _name _part _qual _word _use _n
+unfunction _pc_has

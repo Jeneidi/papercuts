@@ -1,7 +1,7 @@
 """Run your own logged read-only commands again, with and without the guard, and count what changes.
 Nothing can be written, sent or signalled, and only the reading tools below may start. Prints counts, never text.
 
-python3 replay.py private/calls.jsonl [how many] [result file]"""
+python3 replay.py private/calls.jsonl [how many] [result file] [only commands since, such as 2026-12-24]"""
 import json
 import random
 import re
@@ -14,16 +14,18 @@ from pathlib import Path
 
 from causes import cause
 from first_run import interval
-from shell import GNU, GUARD, HARNESS, note, quote  # puts guard/ on the path
-from guard import QUALIFIER, QUOTED  # noqa: I001
+from shell import GNU, GUARD, HARNESS, note, quote
+
+QUOTED = re.compile(r"""<<-?\s*(['"]?)(\w+)\1.*?^\s*\2$|\$\(\(.*?\)\)|\\.|'[^']*'|"(?:\\.|[^"\\])*"|(?<!\S)\#.*?$""", re.S | re.M)
+QUALIFIER = re.compile(r"\((?:[N./@DFrwxRWXU^-]|[oO][nLmacd]|[amcL][hwMkms]?[+-]?\d+|\[-?\d+(?:,-?\d+)?\])+\)(?=[\s;|&)<>]|$)")
 
 TOOLS = "ls cat head tail grep egrep fgrep sed awk find wc sort uniq cut tr basename dirname stat file du md5 shasum diff comm paste nl rev seq jq column expr tac cmp strings date test echo printf".split()
 WORDS = set(TOOLS) | set("cd pwd true false [ [[ ]] for in do done if then else elif fi while read case esac : local export set unset typeset break continue".split())
 PATHS = [str(p) for t in TOOLS for d in ("/bin", "/usr/bin", "/sbin") if (p := Path(d, t)).exists()]
 PROFILE = f"""(version 1)(allow default)(deny network*)(deny mach-lookup)(deny signal)(deny file-write*)
 (allow file-write* (literal "/dev/null") (subpath (param "TEMP")))
-(deny process-exec*)(allow process-exec* {" ".join(f'(literal "{p}")' for p in [*PATHS, "/bin/zsh", "/bin/bash", "/usr/bin/python3", "/usr/bin/xcrun"])}
-  (subpath "/Library/Developer/CommandLineTools") (subpath "/Applications/Xcode.app") (subpath "{GNU}"))"""  # the last ones are for guard.py: reads_only() lets no command start Python
+(deny process-exec*)(allow process-exec* {" ".join(f'(literal "{p}")' for p in [*PATHS, "/bin/zsh", "/bin/bash"])}
+  (subpath "{GNU}"))"""
 # plain zsh runs first and last, so a file that changes meanwhile is not blamed on the guard
 SHELLS = {"zsh": HARNESS, "no_nomatch": "setopt no_nomatch; " + HARNESS, **({"gnu": f"PATH='{GNU}/bin':$PATH; setopt no_nomatch; " + HARNESS} if Path(GNU).is_dir() else {}),
           "guard": f"export PAPERCUTS_BIN='{GUARD}/bin'; source '{GUARD}/guard.zsh'; " + HARNESS, "bash": "", "zsh again": HARNESS}
@@ -79,8 +81,8 @@ def compare(r: dict) -> dict:
     return res
 
 
-def main(calls: str, limit: str = "3000", out: str = "") -> None:
-    rows = [r for r in map(json.loads, open(calls)) if r.get("cwd") and Path(r["cwd"]).is_dir() and reads_only(r["command"])]
+def main(calls: str, limit: str = "3000", out: str = "", since: str = "") -> None:
+    rows = [r for r in map(json.loads, open(calls)) if r["at"] >= since and r.get("cwd") and Path(r["cwd"]).is_dir() and reads_only(r["command"])]
     total = len(rows)
     rows = random.Random(7).sample(rows, min(int(limit), total))
     with ThreadPoolExecutor(3) as pool:

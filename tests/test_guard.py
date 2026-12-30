@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from shell import run
-from guard import answer, harmless, qualifier, settings, typed
+from guard import answer, settings
 
 FILES = {"a.txt": "hello\n", "src/b.py": "needle\n"}
 TIMEOUT = str(ROOT / "guard/bin/timeout")
@@ -33,14 +33,6 @@ def test_timeout_works_like_gnu():
     assert run("timeout 5 cat a.txt", FILES, shell="guard") == ("hello\n", 0)
 
 
-def test_qualifiers_are_found_and_look_alikes_are_not():
-    for bad in ("ls *.txt(N)", "for f in d/*(.); do echo $f; done", "ls -t x/*(om[1])", "rm -f a*(N) b", "setopt no_bare_glob_qual; ls *(/)", "cat p/*.(txt|md)(N)"):
-        assert qualifier(bad), bad
-    for good in ("ls *.txt", "grep -E 'a*(N)' f", "echo \"*(N)\"", "case $x in *.txt) echo;; esac", "python3 - <<'E'\nx*(N)\nE", "echo $((x*(N)))",
-                 "setopt bare_glob_qual; ls *(N)", "f() { ls; }", "ls *.(txt|md)", "sed -E s/a\\*(N)/b/ f"):
-        assert not qualifier(good), good
-
-
 def test_options_of_the_linux_tools_work_and_the_macs_own_stay_the_same():
     five, g = {"n.txt": "1\n2\n3\n4\n5\n", "t.txt": "a\tb\n"}, lambda c, f: run(c, f, shell="guard")
     for cmd, want in {"head -n -2 n.txt": "1\n2\n3\n", "cat n.txt | head -n -1 | tail -1": "4\n", "head -0 n.txt; echo ok": "ok\n", "cat -A t.txt": "a^Ib$\n", "ls -l --time-style=+T n.txt | awk '{print $6}'": "T\n",
@@ -58,24 +50,32 @@ def test_a_command_or_options_in_a_variable_are_split_but_a_path_is_not():
         assert run(cmd, files, shell="guard") == run(cmd, files), cmd
 
 
-def test_harmless_qualifiers_work_again_and_the_ones_that_run_code_stay_off():
-    files = {"a.txt": "x\n", "d/b.txt": "x\n"}
-    assert run("print -l *.md(N) *.txt(N) *(/)", files, shell="guard") == ("a.txt\nd\n", 0)
-    assert run('for f in "$PWD"/*(.); do basename $f; done', files, shell="guard") == ("a.txt\n", 0)
-    for bad in ("print *(e:'print RAN >&2':)", "print *(N) *(e:'print RAN >&2':)", "f() { print RAN >&2 }; print *(N) *(+f)", "eval \"print *(e:'print RAN >&2':)\"; print *(N)", 'echo "$(print *(e:\'print RAN >&2\':))" *(N)',
-                "cat <<E\n$(print *(e:'print RAN >&2':))\nE\nprint *(N)", "p=\"*(e:'print RAN >&2':)\"; print ${~p} *(N)", "print *(N)(e:'print RAN >&2':)", "print *(oe:'print RAN >&2':) *(N)", "print *(e1RAN1) *(N)"):
-        assert not harmless(bad) and "RAN" not in run(bad, files, shell="guard")[0].splitlines(), bad
-    assert typed("source x && setopt NO_EQUALS || true && eval 'ls *(N) '\"'\"'a b'\"'\"'' < /dev/null && pwd -P") == "ls *(N) 'a b'"
+def test_harmless_qualifiers_work_again():
+    files = {"a.txt": "x\n", "d/b.txt": "x\n", "my dir/c.md": "x\n"}
+    for cmd, want in {"print -l *.md(N) *.txt(N) *(/)": "a.txt\nd\nmy dir\n", 'for f in "$PWD"/*(.); do basename $f; done': "a.txt\n", 'D="my dir"; ls "$D"/*.(txt|md)(N); ls ${D}/*.{txt,md}(N)': "my dir/c.md\n" * 2,
+                      "x=(*.zip(N) *(om[1,2])); echo $#x; echo \"$(ls *.txt(N))\"": "2\na.txt\n", "f() { local q=d; print -l $q/*(N) }; f": "d/b.txt\n"}.items():
+        assert run(cmd, files, shell="guard") == (want, 0) and run(cmd, files)[0] != want, cmd
+    for cmd in ("echo \"*(N)\" '*(N)'", "grep -c 'a*(N)' a.txt", "case a in *(N)) echo x;; *) echo y;; esac", "setopt bare_glob_qual; ls *(N)", "cat <<'E'\nx*(N)\nE", "setopt null_glob; print x *.zip(.)"):
+        assert run(cmd, files, shell="guard") == run(cmd, files), cmd
+
+
+CODE = "(e:'print RAN >&2':)"
+
+
+def test_qualifiers_that_run_code_never_come_back():
+    files = {"a.txt": "x\n", "5": "x\n", "b=": "x\n", "d/b.txt": "x\n"}
+    attacks = [f"print *{CODE}", f"print *(N) *{CODE}", "f() { print RAN >&2 }; print *(N) *(+f)", f'eval "print *{CODE}"; print *(N)', f'echo "$(print *{CODE})" *(N)', f"cat <<E\n$(print *{CODE})\nE\nprint *(N)",
+               f'p="*{CODE}"; print ${{~p}} *(N)', f"print *(N){CODE}", "print *(oe:'print RAN >&2':) *(N)", "print *(e1RAN1) *(N)",
+               # found by a reviewer, and then by me: the old guard read the text of the whole command and overlooked these
+               f"print *(N) <1-9>{CODE}", f"print *(N) <->{CODE}", f"print *(N) *={CODE}", f"print *(N) $'\\'' *{CODE} ''", f'p="*{CODE}"; print $~p *(N)', f"print *(N) <<<a *{CODE}\na", f'p="{CODE}"; setopt glob_subst; print *$p(N) *(N)', f'p="{CODE}"; print *(N)$~p']
+    for bad in attacks:
+        assert "RAN" not in run(bad, files, shell="guard")[0].splitlines(), bad
 
 
 def test_the_agent_is_told_when_part_of_a_successful_command_did_nothing():
     out, code = run("no-such-tool x; echo fine", {}, shell="guard")
     assert code == 0 and "no-such-tool" in hook("PostToolUse", tool_input={"command": "x"}, tool_response={"stdout": out, "stderr": ""})["additionalContext"]
     assert hook("PostToolUse", tool_input={"command": "x"}, tool_response={"stdout": "command not found: x", "stderr": ""}) is None
-    for event in ("PostToolUse", "PostToolUseFailure"):
-        assert "switched off" in hook(event, tool_input={"command": "ls *(N) *(e:id:)"}, tool_response={"stdout": ""})["additionalContext"]
-    for fine in ("ls *(.)", "ssh host ls *(N) *(e:id:)"):
-        assert hook("PostToolUse", tool_input={"command": fine}, tool_response={"stdout": ""}) is None
 
 
 def test_the_hook_as_claude_code_calls_it(tmp_path):

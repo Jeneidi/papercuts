@@ -1,7 +1,7 @@
-"""Run each logged mistake once in every shell. Does the command do its job the first time? Writes first-run.jsonl and first-run-results.json.
+"""Run each logged mistake once in every shell. Does the command do its job the first time? Writes first-run-<name of the tests>.jsonl and ...-results.json.
 
-python3 first_run.py tasks/held-out.json          runs everything
-python3 first_run.py tasks/held-out.json score    counts the saved runs again"""
+python3 first_run.py tasks/last.json          runs everything
+python3 first_run.py tasks/last.json score    counts the saved runs again"""
 import json
 import random
 import re
@@ -39,26 +39,27 @@ def one(job: tuple[dict, str, str]) -> dict:
 
 
 def main(tests: str, again: str = "run") -> None:
-    tasks = json.loads(Path(tests).read_text())
+    tasks, saved = json.loads(Path(tests).read_text()), f"first-run-{Path(tests).stem}.jsonl"
     if again == "score":  # count the saved runs again without running anything
-        return score(tests, tasks, [json.loads(x) for x in Path("first-run.jsonl").read_text().splitlines()])
+        return score(tests, tasks, [json.loads(x) for x in Path(saved).read_text().splitlines()])
     with ThreadPoolExecutor(3) as pool:
         rows = list(pool.map(one, [(t, s, w) for t in tasks for w in ("wrong", "right") for s in SHELLS]))
-    Path("first-run.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    Path(saved).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     score(tests, tasks, rows)
 
 
 def score(tests: str, tasks: list[dict], rows: list[dict]) -> None:
     get = {(r["command"], r["shell"], r["id"]): r for r in rows}
     parts = {"all": tasks, "a tool missing from the PATH left out": [t for t in tasks if t["cause"] != PATH], "the real mistake did harm": [t for t in tasks if not t["harmless"]],
-             "conversations that gave nothing to an earlier set": [t for t in tasks if t.get("fresh")], **{f"from {a}": [t for t in tasks if t.get("agent") == a] for a in ("Claude Code", "Codex")}}
+             "after December 24 only": [t for t in tasks if t["after_december_24"]], "conversations that gave nothing to an earlier set": [t for t in tasks if t.get("fresh")], **{f"from {a}": [t for t in tasks if t.get("agent") == a] for a in ("Claude Code", "Codex")}}
     res = {name: summary(part, get) for name, part in parts.items() if part}
     if (often := Path(tests).with_name(Path(tests).stem + "-causes.json")).exists():
         value, counts = lambda s, i: 100 * get["wrong", s, i]["passed"], dict(json.loads(often.read_text()))
         res["weighted by how often each mistake was"] = weighted(tasks, value, counts, SHELLS)
         # neither my own tool folders nor an old macOS: what is left for someone else on a new Mac
         res["weighted, without missing tools and timeout"] = weighted([t for t in tasks if t["cause"] not in (PATH, "timeout is not on a Mac")], value, counts, SHELLS)
-    Path("first-run-results.json").write_text(json.dumps(res, indent=1) + "\n")
+        res["weighted, after December 24 only"] = weighted(parts["after December 24 only"], value, counts, SHELLS)
+    Path(f"first-run-{Path(tests).stem}-results.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res["all"], indent=1))
 
 

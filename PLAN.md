@@ -161,10 +161,46 @@ Listed price at most $20 on top of the $17 before.
 
 Added December 30, 2026, after the runs. The guard is the one of commit 70bd9d6, frozen before the draw.
 
-- **The draw:** 521 later mistakes in 85 conversations, 121 drawn, 118 fair tasks from 83 conversations (73 from Claude Code, 45 from Codex). 80 of them are from conversations that gave nothing to an earlier set. For 3 the writer found no fair task in three attempts.
+- **The draw:** 521 mistakes in 85 conversations (450 after December 24; the other 71 are Codex mistakes from December 15 to 24, which this section first called "later" too), 121 drawn, 118 fair tasks from 83 conversations (73 from Claude Code, 45 from Codex). 80 of them are from conversations that gave nothing to an earlier set. For 3 the writer found no fair task in three attempts.
 - **First run:** zsh 42, `no_nomatch` 70, bash 73, `no_nomatch` plus GNU tools 89, guard 98 of 118. Guard minus `no_nomatch` +24 points (16 to 32), minus the best rival +8 (3 to 13). Win.
 - **Weighted.** At most two per conversation gives rare mistakes more room than they have in the logs: Linux options are 31 of the 118 tasks but 39 of the 521 mistakes. I saw this in the result, so I added a second reading that weighs each kind by its share of the 521. It makes the lead smaller: +11 points (8 to 14) over `no_nomatch`, +6 (3 to 10) over the GNU tools. The README leads with it. Without missing tools and `timeout`, which say most about my Mac and older ones, it is +7 (4 to 9).
 - **Only conversations that gave nothing before (80 tasks):** guard 65, `no_nomatch` 45, GNU tools 62. Guard minus `no_nomatch` +25 (16 to 35), minus the GNU tools +4 (0 to 8). **Only Codex (45 tasks):** 35 against 32, +7 (0 to 14), so not clear.
 - **Replay:** 88 shell mistakes in 2,731 commands, 10 left with `no_nomatch` and 2 with the guard, -0.29 per 100 commands (-0.55 to -0.11). 0 of 2,643 working commands changed. Win.
 - **Agents:** 1.78 commands per task with `no_nomatch`, 1.46 with the guard, -0.32 (-0.46 to -0.18). Win by the rule above, but weighted as in the first run it is -0.15 (-0.32 to 0.06), so the README says that this saving is not clear.
 - Listed price: $9.04 (trial tasks $0.70, live check $0.02, tasks $3.19, agents $5.13).
+
+# Fourth plan: close the hole in the qualifiers, and measure again
+
+Written December 30, 2026, after a second review and before any task of the new set existed.
+
+## What the review found
+
+- **The guard could switch on a qualifier that runs code.** `ls *.txt(N) <1-9>(e:'touch x':)` did it in a live session. I looked for more and found three: after `*=`, after `$'\''`, and through `$~p`. The cause is not one missing form. The guard read the text of the whole command, tried to decide that nothing in it could run code, and then switched the option on for everything.
+- **28 of the 118 tasks are not later.** They are Codex mistakes from December 16 to 24, before the date up to which I built the guard on Claude Code logs. I had not used the Codex logs, except to learn their format and count causes. But "later mistakes" was wrong. Each task now says if it is from after December 24. On the 90 that are: guard 76, `no_nomatch` 50, GNU tools 68. Weighted 89% against 78%, +11 points (7 to 14).
+- The weighting was added after I saw the result. It lowers the lead over the one line from 24 to 11 points, and raises the guard's own share from 83% to 90%.
+
+## What I changed in the guard
+
+1. **Qualifiers stay off for the command, always.** A word that ends in a harmless one is looked up on its own: an alias for exactly that word calls a function that lists the files of this one pattern. The word may only hold letters, plain variables, wildcards and simple groups, and the qualifier only sorting and filtering letters. All 87 such words in the development logs fit. No Python is started any more.
+2. The functions for `head`, `cat`, `ls` and `sed` are made only if the Linux option stands behind the tool in the same simple command. On the development logs `cat` is replaced in 80 commands, not 18,970, and every mistake that was fixed before still is.
+3. The note about qualifiers is gone, since they work.
+
+A fuzz test runs random commands that mix harmless qualifiers with ones that run code. In 7,500 of them the new guard ran no code that plain zsh with `no_nomatch` did not run. The old guard did in 22 of 1,500. On the 28 trial tasks it still gets 26.
+
+## The last final set
+
+The guard changed after its final set, so that set is spent for it, although only 3 of the 118 tasks hold a qualifier.
+
+- **Where from:** only mistakes after December 24, 13:06 UTC, up to December 30, 04:19 UTC: 503 in the logs. Those of an earlier set are out, which leaves 213 from 34 conversations. I have only counted them by cause and by folder.
+- 53 of the 503 are from the night of December 30, mostly Claude Haiku at work on coding jobs in tests of another project. Repeated runs of one job count as one conversation.
+- **Which:** at most three per conversation, 78 in all, at random. Words starting with `=` stay out.
+- The guard is frozen with this commit.
+
+## Test and win rule
+
+- **Primary, chosen before the draw this time:** the share that does its job the first time, each kind of mistake weighted by its share of the 503. Guard minus `no_nomatch` alone, interval above zero. The plain share, bash and the GNU tools are shown next to it.
+- **The 118 older tasks** run again with the new guard. If any verdict changes, the README says so.
+- **Replay:** 3,000 random read-only commands from after December 24 only. Win: at most 5 in 1,000 working commands changed, and fewer mistakes left than with `no_nomatch`.
+- The agent test is not repeated. Its runs were made with the guard before this change.
+
+Listed price at most $20 for this round.
