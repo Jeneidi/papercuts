@@ -106,6 +106,31 @@ def note(command: str, out: str, code: int) -> str:
     return a["additionalContext"] if a else ""
 
 
+def watch(p: subprocess.Popen, seconds: float, top: Path) -> int:
+    """Wait for a command, and stop it when it takes too long or fills its folder. Its exit code, or CUT_OFF."""
+    end = time.monotonic() + seconds
+    try:
+        while True:
+            try:
+                # ponytail: a look every 0.1 s, so a fast burst can pass 200 MB for a moment. A small disk image per run would be a hard cap.
+                code = p.wait(timeout=min(0.1, max(0.01, end - time.monotonic())))
+                return CUT_OFF if too_big(top) else code
+            except subprocess.TimeoutExpired:
+                if time.monotonic() >= end or too_big(top):
+                    return CUT_OFF
+    finally:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)  # the command, or anything it left running
+        except (ProcessLookupError, PermissionError):
+            pass
+        p.wait()
+        stop_leftovers(top)
+
+
+def limits() -> str:
+    return f"ulimit -u {len(my_programs()) + 300}; " + LIMIT  # the Mac counts every program I have open, so 300 on top of those
+
+
 def quote(x: str) -> str:
     return "'" + x.replace("'", "'\\''") + "'"
 
@@ -125,34 +150,14 @@ def run(command: str, files: dict[str, str], seconds: int = 20, shell: str = "zs
         if shell == "guard":
             shutil.copytree(GUARD, top / "guard", ignore=shutil.ignore_patterns("__pycache__"))
         env = {"PATH": f"{tools()}:/bin:/usr/sbin:/sbin", "HOME": str(work), "TMPDIR": str(temp), "TMPPREFIX": str(temp / "zsh"), "LANG": "en_US.UTF-8"}
-        limit = f"ulimit -u {len(my_programs()) + 300}; " + LIMIT  # the Mac counts every program I have open, so 300 on top of those
+        limit = limits()
         with tempfile.TemporaryFile() as printed:
             p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={top}", "-D", f"GNU={GNU}", "-p", PROFILE, "/bin/sh", "-c", STEPS, "sh", *(["/bin/bash", "--norc"] if shell == "bash" else ["/bin/zsh", "-f"]),
                                   *(limit + MKTEMP + start + "eval " + quote(c) for c in steps)],
                                  cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=printed, stderr=subprocess.STDOUT, start_new_session=True)
-            try:
-                end = time.monotonic() + seconds
-                while True:
-                    try:
-                        # ponytail: a look every 0.1 s, so a fast burst can pass 200 MB for a moment. A small disk image per run would be a hard cap.
-                        code = p.wait(timeout=min(0.1, max(0.01, end - time.monotonic())))
-                        if too_big(top):
-                            code = CUT_OFF
-                        break
-                    except subprocess.TimeoutExpired:
-                        if time.monotonic() >= end or too_big(top):
-                            raise
-            except subprocess.TimeoutExpired:
-                os.killpg(p.pid, signal.SIGKILL)
-                p.wait()
-                code = CUT_OFF
+            code = watch(p, seconds, top)
             printed.seek(0)
             out = printed.read()
-        try:
-            os.killpg(p.pid, signal.SIGKILL)  # anything the command left running
-        except (ProcessLookupError, PermissionError):
-            pass
-        stop_leftovers(top)
         return out.decode(errors="replace").replace(str(work), ".").replace(str(temp), "$TMPDIR"), code
 
 

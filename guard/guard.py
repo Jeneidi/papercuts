@@ -11,6 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SHELL = re.compile(r"^\(eval\):(?:\d+:)? ?(.+)$", re.M)  # how zsh prefixes its own complaints
+KINDS = ("no matches found", "command not found", "no such file or directory", "permission denied", "bad pattern", "parse error", "read-only variable", "not an identifier", "bad substitution", "unknown file attribute", "not found")
 
 
 def answer(h: dict) -> dict | None:
@@ -21,8 +22,11 @@ def answer(h: dict) -> dict | None:
     elif event == "PostToolUse" and tool == "Bash":
         r = h.get("tool_response")
         out = "\n".join(str(r.get(k) or "") for k in ("stdout", "stderr")) if isinstance(r, dict) else str(r)
-        if lines := list(dict.fromkeys(SHELL.findall(out)))[:5]:
-            return {"additionalContext": "The exit code says success, but the output holds an error from the shell, so a part of this command may have done nothing: " + "; ".join("".join(c for c in x[:200] if c.isprintable()) for x in lines)}
+        if lines := SHELL.findall(out):
+            # Any program can print such a line, and the agent trusts this note. So it holds our own words only, never the printed text.
+            kinds = dict.fromkeys(k for x in lines if (k := next((k for k in KINDS if k in x), "")))
+            return {"additionalContext": "The exit code says success, but the output holds an error from the shell" + (f" ({', '.join(kinds)})" if kinds else "")
+                    + ", so a part of this command may have done nothing. See the lines that start with (eval)."}
     return None
 
 

@@ -84,7 +84,7 @@ So this set says almost nothing about Linux options, and nothing about `timeout`
 
 Per 100 commands that is 4.9 fewer mistakes than plain zsh (3.4 to 6.3). Against the one line it is only 0.1 fewer (0.0 to 0.2), so there the lead is not shown. Many of the 637 are only a different layout. The guard put a note on 53 working commands.
 
-**3. What the mistake costs.** Two models started from the mistake and worked on to an answer, one task per conversation of the 116, 162 tries per shell. The guard was an earlier version.
+**3. What the mistake costs.** Two models started from the mistake and worked on to an answer, one task per conversation of the 116, 162 tries per shell. The guard was an earlier version. Its note to the agent also quoted the error line. The note now holds only the guard's own words, since any program could print an order to the agent there. That change has not been tested with models.
 
 | | zsh | One line | The guard | Guard minus one line |
 |---|---:|---:|---:|---:|

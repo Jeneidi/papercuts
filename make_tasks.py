@@ -46,6 +46,7 @@ SECRET = re.compile(r"""-----BEGIN[^-]*PRIVATE\ KEY-----.*?(?:-----END[^-]*-----
   | \b(?:sk|pk|rk|gh[opsru]|github_pat|xox[a-z]|glpat|hf|npm|key|re)[-_][\w-]{12,} | \b(?:AKIA|AIza)[\w-]{12,} | \beyJ[\w-]+\.[\w.-]+   # well-known keys
   | (?i:\b(?:bearer|basic)\s+)[\w.~+/=-]{8,}
   | (?i:[\w-]*(?:token|secret|passw(?:or)?d|api[_-]?key|cookie|credential|authorization)[\w-]*["']?\s*[=:]\s*)(?:(?i:bearer|basic)\s+\S+|"[^"]*"|'[^']*'|[^\s"'$][^\s"']*)
+  | \b[A-Za-z][\w+.-]*://[^\s"'<>]*@   # name and password in an address, such as postgres://me:word@db
   | [\w.+-]+@[\w-]+(?:\.[\w-]+)+""", re.S | re.X)
 
 
@@ -111,7 +112,8 @@ def write(job: tuple[str, dict]) -> tuple[dict | None, float]:
 
 def main(out: str, used: str, most: str, seed: str, *calls: str) -> None:
     """Draws from every conversation, never a mistake that an earlier set held."""
-    if "private" not in Path(out).parts:
+    out = str(Path(out).resolve())  # no way out through .. or a link
+    if not Path(out).is_relative_to(Path(__file__).resolve().parent / "private"):
         sys.exit("Write the tasks to private/ first, read them, then move them to tasks/ yourself.")
     earlier = set(json.loads(Path(used).read_text()))  # ids of the calls behind the earlier sets
     found = [r for f in calls for r in map(json.loads, open(f)) if (c := cause(r["output"], r["command"])) and c not in LEFT_OUT]

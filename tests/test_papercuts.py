@@ -101,6 +101,16 @@ def test_a_replayed_command_cannot_leave_a_process_behind():
     assert mark not in subprocess.run(["/bin/ps", "-axo", "command"], capture_output=True, text=True).stdout
 
 
+def test_a_replayed_command_cannot_fill_the_disk_or_the_memory():
+    from replay import once, reads_only
+    many = "i=0; while :; do i=$((i+1)); head -c 9000000 /dev/zero > $TMPDIR/$i; done"
+    for body in (many, "while :; do printf xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx; done"):
+        with tempfile.TemporaryDirectory(dir="/private/tmp") as d:
+            command = f"find . -maxdepth 0 -exec zsh -c '{body}' \\;"
+            assert reads_only(command) and once(command, d, "zsh", str(Path(d).resolve())) is None, body
+            assert sum(p.stat().st_size for p in Path(d).iterdir()) < 1_000_000_000
+
+
 def test_secrets_are_taken_out_before_a_model_sees_the_log():
     import getpass
     from make_tasks import redact, shared
@@ -109,14 +119,17 @@ def test_secrets_are_taken_out_before_a_model_sees_the_log():
         assert "[REMOVED]" in redact(f"echo {secret}; ls"), secret
         assert not any(x in redact(f"echo {secret}; ls") for x in ("abc123", "hunter", "abcdefgh", "AAAABBBB", "0123456789", "me.too", "MIIE")), secret
     assert getpass.getuser() not in redact(str(Path.home()))
-    for fine in ("ls *.txt | sort", 'TOKEN=$(cat f); echo "$TOKEN"', "grep -n token a.py"):
+    for fine in ("ls *.txt | sort", 'TOKEN=$(cat f); echo "$TOKEN"', "grep -n token a.py", "curl https://db.example/app?x=1"):
         assert redact(fine) == fine
+    for address in ("postgres://alice:hunter@db:5432/app", "redis://:hunter@cache", "https://hunter@git.local/x"):
+        assert "hunter" not in redact(f"echo {address}; ls"), address
     assert shared({"task": "Print PRIVATE-9c7e and the boats"}, {"command": "echo boats", "output": "PRIVATE-9c7e"}) == ["private-9c7e"]
 
 
 def test_new_tasks_are_written_to_the_private_folder_only():
-    p = subprocess.run([sys.executable, "make_tasks.py", "tasks/new.json", "x", "1", "1"], cwd=ROOT, capture_output=True, text=True)
-    assert p.returncode == 1 and "private/ first" in p.stderr and not (ROOT / "tasks/new.json").exists()
+    for out in ("tasks/new.json", "private/../tasks/new.json", "/private/tmp/new.json"):
+        p = subprocess.run([sys.executable, "make_tasks.py", out, "x", "1", "1"], cwd=ROOT, capture_output=True, text=True)
+        assert p.returncode == 1 and "private/ first" in p.stderr and not (ROOT / out).exists()
 
 
 def test_python_works_in_the_sandbox():
