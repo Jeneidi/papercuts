@@ -17,7 +17,7 @@ def grade(job) -> dict:
     runs = [run(r["command"], t["files"], shell="old") for _ in range(3)]  # tasks with a 4 second limit depend on how busy the machine is
     ok = [passed(t, *x) for x in runs]
     out, code = runs[ok.index(sum(ok) > 1)]  # the majority decides
-    return {**r, "cause": t["cause"], "passed": sum(ok) > 1, "runs_passed": sum(ok), "mistake": cause(out), "exit": code, "output": out[:1000]}
+    return {**r, "cause": t["cause"], "passed": sum(ok) > 1, "runs_passed": sum(ok), "mistake": cause(out, r["command"]), "exit": code, "output": out[:1000]}
 
 
 def interval(diffs: list[float]) -> list[float]:

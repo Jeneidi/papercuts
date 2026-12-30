@@ -112,3 +112,47 @@ Added December 30, 2026, after the runs. Nothing about the guard changed after t
 - **Agents:** 2.15 commands per task to 1.33, a difference of -0.82 (-1.02 to -0.63). Right answers 97.4% to 100%, +2.6 points (0.6 to 5.1). Win.
 - The user name in saved `ls -l` output was replaced with `user`.
 - Listed price of all model calls: about $17, of which about $3.50 is an estimate for one run of the task writer that I stopped before it saved anything.
+
+# Third plan: fix what one zsh option cannot
+
+Written December 30, 2026, after a review of the second result and before any task of the new set existed.
+
+## What the review found
+
+- `setopt no_nomatch` alone did as well as the guard, or nearly, in all three tests. I had shown it in only one.
+- My 78 "sessions" were log files. 71 of them belonged to subagents, and all 78 came from 16 conversations. Drawing whole conversations, the lead of the guard over that one line was +5 points (0 to 14), so it was not shown.
+- "Nobody told" was wrong. In all 48 cases the error text of zsh was in the output.
+- Tools missing from the PATH were left out of the test, and the README did not say so.
+
+## What I changed in the guard, on development logs only (up to December 24, 13:06 UTC)
+
+I sorted the error texts again and found mistakes my list had missed: options that only the Linux (GNU) tools have (318, such as `head -n -1`, `cat -A`, `sed -i 's/a/b/' file`, `ls --time-style`), a whole command kept in a variable (36), and words that start with `=` (544, which Claude Code 2.1.285 has since fixed itself). The guard now also
+
+1. makes those GNU options of `head`, `cat`, `ls` and `sed` work, only when the command uses them,
+2. splits a variable that holds a command or options, as bash does, and leaves a path with a space alone,
+3. switches glob qualifiers back on for one command, if it holds only harmless ones.
+
+On 28 trial tasks from the development logs: plain zsh 7, `no_nomatch` 9, bash 14, `no_nomatch` plus GNU tools 17, guard 26.
+
+## The new final set
+
+- **Where from:** every later Claude Code conversation, and all my Codex logs, a second agent whose logs I had not used at all. I have only counted their mistakes by cause.
+- **Which:** at most two random mistakes per conversation, and none that was in an earlier set. Tools missing from the PATH are in. Only words starting with `=` are out, since that mistake can no longer happen.
+- A task says if its conversation gave something to an earlier set, and which agent it is from.
+- For a missing tool the task writer is told whether the tool is on my Mac and in which folder. It is still told nothing about the guard.
+
+## Tests
+
+1. **First run (primary).** Each logged mistake once in plain zsh, bash, zsh with `no_nomatch`, zsh with `no_nomatch` and the GNU tools first on the PATH (coreutils 9.12 and sed 4.10 from conda-forge), and the guard.
+2. **Replay.** 3,000 random later read-only commands of both agents, in the same shells. A mistake whose error text the command threw away is now looked for in every shell, not only in zsh.
+3. **Agents.** Haiku and Sonnet, one task per conversation, with plain zsh, `no_nomatch` alone and the guard.
+
+Error text in the output is looked for in the same way in every shell. All intervals draw whole conversations 10,000 times.
+
+## What counts as a win
+
+- First run: guard minus `no_nomatch` alone, the interval stays above zero. The same against the best of the four rivals.
+- Replay: fewer mistakes left than with `no_nomatch`, interval below zero, and at most 5 in 1,000 working commands changed.
+- Agents: fewer commands than with `no_nomatch`, interval below zero. If it includes zero, the README says that this is not shown.
+
+Listed price at most $20 on top of the $17 before.

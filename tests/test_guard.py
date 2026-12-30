@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from shell import run
-from guard import answer, qualifier, settings
+from guard import answer, harmless, qualifier, settings, typed
 
 FILES = {"a.txt": "hello\n", "src/b.py": "needle\n"}
 TIMEOUT = str(ROOT / "guard/bin/timeout")
@@ -39,15 +39,45 @@ def test_qualifiers_are_found_and_look_alikes_are_not():
         assert not qualifier(good), good
 
 
+def test_options_of_the_linux_tools_work_and_the_macs_own_stay_the_same():
+    five, g = {"n.txt": "1\n2\n3\n4\n5\n", "t.txt": "a\tb\n"}, lambda c, f: run(c, f, shell="guard")
+    for cmd, want in {"head -n -2 n.txt": "1\n2\n3\n", "cat n.txt | head -n -1 | tail -1": "4\n", "head -0 n.txt; echo ok": "ok\n", "cat -A t.txt": "a^Ib$\n", "ls -l --time-style=+T n.txt | awk '{print $6}'": "T\n",
+                      "sed -i 's/5/five/' n.txt; tail -1 n.txt; ls": "five\nn.txt\nt.txt\n", "sed -i -E 's/(5)/<\\1>/' n.txt; tail -1 n.txt; ls": "<5>\nn.txt\nt.txt\n"}.items():
+        assert g(cmd, five) == (want, 0) and run(cmd, five)[0] != want, cmd
+    for cmd in ("sed -i '' 's/5/five/' n.txt; tail -1 n.txt; ls", "sed -i .bak 's/5/five/' n.txt; ls", "sed -i.bak 's/5/five/' n.txt; ls", "head -n 2 n.txt; head -3 n.txt", "head -n -1 n.txt t.txt", "cat -n n.txt; cat -e t.txt"):
+        assert g(cmd, five) == run(cmd, five), cmd
+
+
+def test_a_command_or_options_in_a_variable_are_split_but_a_path_is_not():
+    files = {"tool": "#!/bin/sh\nprintf '<%s>' \"$@\"; echo\n", "my dir/run": "#!/bin/sh\necho ran\n"}
+    for cmd, want in {'T="./tool --s x"; $T "a b"': "<--s><x><a b>\n", 'cd . && T="./tool -q" && echo "$($T c)"': "<-q><c>\n", "S='--s x'; ./tool $S; ./tool \"$S\"": "<--s><x>\n<--s x>\n"}.items():
+        assert run(cmd, files, shell="guard") == (want, 0) and run(cmd, files)[0] != want, cmd
+    for cmd in ('D="my dir"; ls $D; ls "$D"', 'P="my dir/run"; $P', 'P="$PWD/my dir/run"; $P', 'M="echo is text"; echo $M', 'S="--s x"; [[ $S == "--s x" ]] && echo same', 'S="--s x"; [ $S = y ]; echo $?', 'X="nope a"; $X'):
+        assert run(cmd, files, shell="guard") == run(cmd, files), cmd
+
+
+def test_harmless_qualifiers_work_again_and_the_ones_that_run_code_stay_off():
+    files = {"a.txt": "x\n", "d/b.txt": "x\n"}
+    assert run("print -l *.md(N) *.txt(N) *(/)", files, shell="guard") == ("a.txt\nd\n", 0)
+    assert run('for f in "$PWD"/*(.); do basename $f; done', files, shell="guard") == ("a.txt\n", 0)
+    for bad in ("print *(e:'print RAN >&2':)", "print *(N) *(e:'print RAN >&2':)", "f() { print RAN >&2 }; print *(N) *(+f)", "eval \"print *(e:'print RAN >&2':)\"; print *(N)", 'echo "$(print *(e:\'print RAN >&2\':))" *(N)',
+                "cat <<E\n$(print *(e:'print RAN >&2':))\nE\nprint *(N)", "p=\"*(e:'print RAN >&2':)\"; print ${~p} *(N)", "print *(N)(e:'print RAN >&2':)", "print *(oe:'print RAN >&2':) *(N)", "print *(e1RAN1) *(N)"):
+        assert not harmless(bad) and "RAN" not in run(bad, files, shell="guard")[0].splitlines(), bad
+    assert typed("source x && setopt NO_EQUALS || true && eval 'ls *(N) '\"'\"'a b'\"'\"'' < /dev/null && pwd -P") == "ls *(N) 'a b'"
+
+
 def test_the_agent_is_told_when_part_of_a_successful_command_did_nothing():
     out, code = run("no-such-tool x; echo fine", {}, shell="guard")
     assert code == 0 and "no-such-tool" in hook("PostToolUse", tool_input={"command": "x"}, tool_response={"stdout": out, "stderr": ""})["additionalContext"]
     assert hook("PostToolUse", tool_input={"command": "x"}, tool_response={"stdout": "command not found: x", "stderr": ""}) is None
     for event in ("PostToolUse", "PostToolUseFailure"):
-        assert "switched off" in hook(event, tool_input={"command": "ls *(.)"}, tool_response={"stdout": ""})["additionalContext"]
+        assert "switched off" in hook(event, tool_input={"command": "ls *(N) *(e:id:)"}, tool_response={"stdout": ""})["additionalContext"]
+    for fine in ("ls *(.)", "ssh host ls *(N) *(e:id:)"):
+        assert hook("PostToolUse", tool_input={"command": fine}, tool_response={"stdout": ""}) is None
 
 
 def test_the_hook_as_claude_code_calls_it(tmp_path):
+    subprocess.run(["/usr/bin/python3", "-m", "py_compile", ROOT / "guard/guard.py"], check=True)  # the Mac's own Python is 3.9
     cmd = settings()["hooks"]["SessionStart"][0]["hooks"][0]["command"]
     env = {**os.environ, "CLAUDE_ENV_FILE": str(tmp_path / "env")}
     p = subprocess.run(cmd, shell=True, input=json.dumps({"hook_event_name": "SessionStart"}), text=True, capture_output=True, env=env)

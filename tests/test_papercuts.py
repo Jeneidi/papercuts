@@ -19,7 +19,7 @@ def test_every_task_and_its_known_mistake():
 def test_mistake_is_seen_even_when_the_exit_code_says_success():
     out, code = run("ls *.missing; echo done", FILES)
     out2, code2 = run("(ls *.missing); echo done", FILES)
-    assert cause(out) and cause(out2) and code2 == 0
+    assert cause(out, "ls") and cause(out2, "ls") and code2 == 0
 
 
 def test_paths_from_the_asking_step_still_work():

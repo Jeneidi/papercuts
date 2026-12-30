@@ -4,22 +4,34 @@ import re
 from collections import Counter, defaultdict
 
 SHELL = re.compile(r"^\(eval\):(?:\d+:)? ?(.+)$", re.M)  # how zsh prefixes its own complaints, so quoted text does not count
+PATH = "command not on the PATH"
 MISSING = re.compile(r"command not found: (\S+)")
 RULES = [
     ("quote the pattern: --include=*.py", re.compile(r"no matches found: --?\w")),
     ("quote the address: ?a=b", re.compile(r"no matches found: (?:https?:|\S*\?\w+=)")),
     ("a file pattern that matches nothing", re.compile(r"no matches found: ")),
+    ("a word that starts with =", re.compile(r"^=\S* not found")),
+    ("a whole command kept in a variable", re.compile(r"^(?:command not found|no such file or directory): \S+ +\S")),
     ("timeout is not on a Mac", re.compile(r"command not found: g?timeout$")),
-    ("command not on the PATH", MISSING),
+    (PATH, MISSING),
     ("quoting or syntax", re.compile(r"parse error|unmatched|bad substitution|bad pattern|unknown file attribute|read-only variable")),
 ]
 
 
-def cause(output: str) -> str | None:
+GNU = "an option the Mac's own tool does not have"
+# Agents know the GNU tools of Linux. The Mac's have the same names but fewer options. Not grep and find: Claude Code brings its own.
+TOOL = re.compile(r"^(head|tail|cat|ls|sed|stat|date|du|df|cut|mktemp|split|cp|mv|sort|uniq|wc|touch|readlink|xargs|tar|base64|ps): "
+                  r"(?:(?:illegal|invalid|unrecognized|unknown) (?:option|line count)|-\w+: unknown primary|-I or -i may not be used|\d+: \")", re.M)
+
+
+def cause(output: str, command: str) -> str | None:
     for line in SHELL.findall(output):
         for name, rule in RULES:
             if rule.search(line):
                 return name
+    for tool in TOOL.findall(output):  # the command must name the tool, so an old log that is only printed does not count
+        if re.search(rf"\b{tool}\b", command) and (tool != "sed" or re.search(r"\bsed\b[^|;\n]*\s-[Enrsu]*i", command)):
+            return GNU
     return None
 
 
@@ -33,13 +45,13 @@ def main() -> None:
             flagged += r["error"]
             days.append(r["at"][:10])
             everyone.add(r["session"])
-            if not (c := cause(r["output"])):
+            if not (c := cause(r["output"], r["command"])):
                 continue
             n[c] += 1
             quiet[c] += not r["error"]
             models[r["model"]] += 1
             sessions[c].add(r["session"])
-            if c == "command not on the PATH":
+            if c == PATH:
                 tools[MISSING.search(r["output"])[1]] += 1
             out.write(json.dumps({**r, "cause": c}) + "\n")
     print("private, tool names:", tools.most_common(8))

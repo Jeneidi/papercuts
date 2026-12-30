@@ -23,8 +23,7 @@ If something the task mentions is missing, the rest must still be done. Do not r
 
 def look(cmd: str, before: list[str], files: dict, shell: str) -> str:
     """What the agent sees. Earlier commands are run again first, silently, so their files are there."""
-    quote = lambda x: "'" + x.replace("'", "'\\''") + "'"
-    out, code = run("".join(f"(eval {quote(b)}) >/dev/null 2>&1\n" for b in before) + cmd, files, 40, shell)
+    out, code = run(cmd, files, 40, shell, tuple(before))
     told = note(cmd, out, code) if shell == "guard" else ""
     return (f"Exit code {code}\n" if code else "") + out[:6000] + (f"\n<system-reminder>{told}</system-reminder>" if told else "")
 
@@ -50,13 +49,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("tests")
     ap.add_argument("out")
-    ap.add_argument("--shells", nargs="+", default=["zsh", "guard"])
+    ap.add_argument("--shells", nargs="+", default=["zsh", "no_nomatch", "guard"])
     ap.add_argument("--models", nargs="+", default=["claude-haiku-5-5", "claude-sonnet-5-6"])
     ap.add_argument("--reps", type=int, default=1)
     a = ap.parse_args()
     out = Path(a.out)
     done = {(r["model"], r["shell"], r["id"], r["rep"]) for r in map(json.loads, out.read_text().splitlines())} if out.exists() else set()
-    jobs = [(m, s, t, r) for r in range(a.reps) for t in json.loads(Path(a.tests).read_text()) for m in a.models for s in a.shells if (m, s, t["id"], r) not in done]
+    tasks = json.loads(Path(a.tests).read_text())
+    group = {t["id"]: t.get("conversation", t["id"]) for t in tasks}
+    jobs = [(m, s, t, r) for r in range(a.reps) for t in tasks for m in a.models for s in a.shells if (m, s, t["id"], r) not in done]
     with ThreadPoolExecutor(3) as pool, open(out, "a") as f:
         for r in pool.map(lambda j: solve(*j), jobs):
             f.write(json.dumps(r) + "\n")
@@ -72,7 +73,8 @@ def main() -> None:
         for name, f in {"right": lambda r: 100 * r["right"], "commands": lambda r: len(r["commands"]), "cents": lambda r: 100 * r["cost"]}.items():
             mean = {s: {i: sum(map(f, rs)) / len(rs) for i, rs in per[s].items()} for s in a.shells}
             res[m][name] = {s: round(sum(v.values()) / len(v), 2) for s, v in mean.items()}
-            res[m][name]["guard minus zsh"] = interval([mean["guard"][i] - mean["zsh"][i] for i in mean["zsh"]])
+            for s in a.shells[:-1]:
+                res[m][name][f"guard minus {s}"] = interval([mean["guard"][i] - v for i, v in mean[s].items()], [group[i] for i in mean[s]])
     res["tasks"], res["tries"], res["cost"] = len({r["id"] for r in rows}), len(rows), round(sum(r["cost"] for r in rows), 2)
     out.with_name(out.stem + "-results.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))

@@ -1,20 +1,23 @@
 """Turn logged mistakes into public tasks: neutral story, made-up files, a right command, and the same kind of mistake.
 A model writes them from the private log. It is told nothing about the guard. Each task is checked by running it, and gets three attempts.
 
-python3 make_tasks.py private/later.jsonl tasks/final.json 100"""
+python3 make_tasks.py tasks/held-out.json private/used.json private/later.jsonl private/codex.jsonl"""
 import json
 import random
 import re
 import sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from causes import cause
+from causes import MISSING, PATH, cause
 from shell import passed, run
 from importlib import import_module
 
 ask = import_module("try").ask
-LEFT_OUT = {"command not on the PATH"}  # about one person's machine, not about the shell
+LEFT_OUT = {"a word that starts with ="}  # cannot happen again: Claude Code 2.1.285 sets NO_EQUALS itself
+PER_CONVERSATION, SEED = 2, 11
+FOLDERS = ".local/bin bin .claude/bin .cargo/bin go/bin .bun/bin .deno/bin .npm-global/bin .volta/bin .rbenv/shims .pyenv/shims".split()
 SYSTEM = """You turn a shell command that went wrong for a coding agent into a small, self-contained test task. Reply with one JSON object and nothing else.
 
 Keys:
@@ -28,6 +31,7 @@ Keys:
 
 Rules:
 - Private data: replace EVERY name, path, number, address, project, person and piece of text. Nothing from the original may be recognisable. Only standard tool names stay.
+- The folder with the files is also the home folder, so ~/x is the file "x".
 - Only tools that come with macOS (ls, grep, find, sed, awk, cat, python3, perl, ruby, jq, tar...). No network, no Homebrew, no git. If the original used another tool, put a small stand-in script in the files and call it by its path.
 - The wrong command must hit the same shell error as the original. If harmless is false, that error must be why a must_print string is missing. If harmless is true, everything in must_print must still be printed.
 - must_print holds content the user wants (from files, names, counts). Never an error message or a "none found" line, and the task never asks to see one.
@@ -35,13 +39,23 @@ Rules:
 - Keep it short: shorten the original to the part around the mistake, at most about 5 steps. Everything finishes within 5 seconds."""
 
 
+def where(tool: str) -> str:
+    """What the model needs to know about a missing tool: is it on this Mac at all?"""
+    for d in FOLDERS:
+        if Path.home().joinpath(d, tool).exists():
+            return f"Fact: this tool is installed in ~/{d}, which was not on the PATH. Give the files a stand-in script {d}/<neutral name>. The wrong command calls it by its bare name, the right one as ~/{d}/<neutral name>."
+    if any(Path(d, tool).exists() for d in ("/opt/homebrew/bin", "/usr/local/bin")):
+        return "Fact: this tool is installed in a Homebrew folder, which was not on the PATH. Homebrew is not in the test, so give the files a stand-in script .local/bin/<neutral name>. The wrong command calls it by its bare name, the right one as ~/.local/bin/<neutral name>."
+    return "Fact: nothing with this name is installed on that Mac. There is no stand-in script for it. The right command does without it."
+
+
 def faults(t: dict, kind: str) -> str:
     try:
         out, code = run(t["right"], t["files"])
-        if not passed(t, out, code) or cause(out):
+        if not passed(t, out, code) or cause(out, t["right"]):
             return f"the right command does not do the task: exit {code}, output {out[:500]!r}"
         out, code = run(t["wrong"], t["files"])
-        if cause(out) != kind:
+        if cause(out, t["wrong"]) != kind:
             return f"the wrong command must show the shell error '{kind}', but it gave exit {code}, output {out[:500]!r}"
         if passed(t, out, code) != t["harmless"]:
             return f"harmless is {t['harmless']}, but the wrong command gave: {out[:500]!r}. Change whichever of the two is not true to the original"
@@ -54,8 +68,9 @@ def faults(t: dict, kind: str) -> str:
 
 def write(job: tuple[str, dict]) -> tuple[dict | None, float]:
     name, r = job
-    kind = cause(r["output"])
-    prompt = f"Kind of mistake: {kind}\n\nOriginal command:\n{r['command'][:3000]}\n\nWhat it returned:\n{r['output'][:1500]}"
+    kind = cause(r["output"], r["command"])
+    fact = where(MISSING.search(r["output"])[1]) + "\n\n" if kind == PATH else ""
+    prompt = f"Kind of mistake: {kind}\n\n{fact}Original command:\n{r['command'][:3000]}\n\nWhat it returned:\n{r['output'][:1500]}"
     spent, extra = 0.0, ""
     for _ in range(3):
         reply, cost = ask("claude-sonnet-5-6", SYSTEM, prompt + extra)
@@ -71,15 +86,17 @@ def write(job: tuple[str, dict]) -> tuple[dict | None, float]:
     return None, spent
 
 
-def main(calls: str, out: str, many: str) -> None:
-    rows, sessions = [], set()
-    pool = [r for r in map(json.loads, open(calls)) if (c := cause(r["output"])) and c not in LEFT_OUT]
-    random.Random(7).shuffle(pool)
-    for r in pool:  # one per session, so the tasks are independent
-        if r["session"] not in sessions:
-            sessions.add(r["session"])
+def main(out: str, used: str, *calls: str) -> None:
+    """Draws from every conversation, at most two mistakes each, never one that an earlier set held."""
+    earlier = set(json.loads(Path(used).read_text()))  # ids of the calls behind the earlier sets
+    found = [r for f in calls for r in map(json.loads, open(f)) if (c := cause(r["output"], r["command"])) and c not in LEFT_OUT]
+    old = {r["conversation"] for r in found if r["id"] in earlier}
+    random.Random(SEED).shuffle(found)
+    rows, taken = [], Counter()
+    for r in found:
+        if r["id"] not in earlier and taken[r["conversation"]] < PER_CONVERSATION:
+            taken[r["conversation"]] += 1
             rows.append(r)
-    rows = rows[:int(many)]
     part = Path(out + ".part")  # saved as they come, so a stopped run goes on where it was
     got = dict(json.loads(x) for x in part.read_text().splitlines()) if part.exists() else {}
     todo = [j for j in enumerate(rows, 1) if j[0] not in got]
@@ -88,9 +105,12 @@ def main(calls: str, out: str, many: str) -> None:
             got[n] = result
             f.write(json.dumps([n, result]) + "\n")
             f.flush()
-    tasks = [t for _, (t, _) in sorted(got.items()) if t]
+    label = {c: f"c{n:02}" for n, c in enumerate(taken, 1)}
+    tasks = [{**t, "conversation": label[r["conversation"]], "agent": "Codex" if r["model"] == "codex" else "Claude Code", "fresh": r["conversation"] not in old}
+             for n, r in enumerate(rows, 1) if (t := got[n][0])]
     Path(out).write_text(json.dumps(tasks, indent=1, ensure_ascii=False) + "\n")
-    print(f"{len(pool)} mistakes, {len(sessions)} sessions, {len(rows)} drawn, {len(tasks)} tasks, ${sum(c for _, c in got.values()):.2f}")
+    print(f"{len(found)} mistakes, {len(taken)} conversations, {len(rows)} drawn, {len(tasks)} tasks, ${sum(c for _, c in got.values()):.2f}")
+    print("drawn, but no fair task after three attempts:", dict(Counter(cause(r["output"], r["command"]) for n, r in enumerate(rows, 1) if not got[n][0])))
 
 
 if __name__ == "__main__":

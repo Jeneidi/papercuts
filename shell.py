@@ -22,7 +22,7 @@ PROFILE = """(version 1)(allow default)(deny network*)(deny file-write*)
 (deny file-read-data (subpath "/private/tmp") (subpath "/private/var") (subpath "/Library/Preferences") (subpath "/Library/Keychains") (subpath "/Library/Logs") (subpath "/Library/Application Support"))
 (allow file-read-data (subpath "/private/var/db/dyld") (subpath "/private/var/db/timezone") (subpath "/private/var/select") (literal "/private/var/db/xcode_select_link")
   (literal "/Library/Preferences/com.apple.dt.Xcode.plist") (regex #"^/private/var/folders/.*/T/xcrun_db"))
-(allow file-read* file-read-data (subpath (param "WORK")))
+(allow file-read* file-read-data (subpath (param "WORK")) (subpath (param "GNU")))
 (deny process-exec (subpath "/opt/homebrew") (subpath "/usr/local"))
 (deny signal)(allow signal (target same-sandbox))"""
 
@@ -44,10 +44,12 @@ def build(files: dict[str, str], work: Path) -> None:
 ASKED_IN = re.compile(r"(?:/private)?/var/folders/[^/\s\"']+/[^/\s\"']+/T/tmp[a-z0-9_]{8}(?![\w.])")
 SCRATCH = re.compile(r"/private/tmp/claude-\d+/[^/\s\"']+/[0-9a-f-]{36}/scratchpad")
 HARNESS = "setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL NO_BRACE_CCL NO_MAGIC_EQUAL_SUBST NO_RC_QUOTES NO_EQUALS; "  # what Claude Code 2.1.285 sets before every zsh command
+GNU = os.environ.get("GNU_TOOLS", "/nonexistent")  # optional: a folder with bin/ holding GNU coreutils and sed, for the "gnu" rival
 GUARD = Path(__file__).resolve().parent / "guard"
 sys.path.insert(0, str(GUARD))
 CUT_OFF = -1  # the exit code when this file stops a command. Not 124: that is what `timeout` itself returns.
 LIMIT = "ulimit -f 40960; ulimit -t 60; "  # 20 MB a file, output included, and a minute of processor time a process
+STEPS = 'sh=$1 rc=$2; shift 2; while [ $# -gt 1 ]; do "$sh" $rc -c "$1" >/dev/null 2>&1; shift; done; exec "$sh" $rc -c "$1"'
 MKTEMP = 'mktemp() { command mktemp -p "$TMPDIR" "$@"; }; '  # the Mac's own temp folder is locked here
 
 
@@ -103,25 +105,29 @@ def note(command: str, out: str, code: int) -> str:
     return a["additionalContext"] if a else ""
 
 
-def run(command: str, files: dict[str, str], seconds: int = 20, shell: str = "zsh") -> tuple[str, int]:
-    """stdout and stderr together, as an agent sees them, plus the exit code.
-    shell: old (bare zsh), zsh (as Claude Code starts it), no_nomatch (plus that one option), timeout_only (plus only the guard's timeout), bash (the Mac's own), guard (Paper Cuts)."""
+def quote(x: str) -> str:
+    return "'" + x.replace("'", "'\\''") + "'"
+
+
+def run(command: str, files: dict[str, str], seconds: int = 20, shell: str = "zsh", before: tuple[str, ...] = ()) -> tuple[str, int]:
+    """stdout and stderr together, as an agent sees them, plus the exit code. Commands in `before` run first, each in its own shell, and print nothing.
+    shell: old (bare zsh), zsh (as Claude Code starts it), no_nomatch (plus that one option), gnu (that option, and GNU tools first on the PATH), bash (the Mac's own), guard (Paper Cuts)."""
     with tempfile.TemporaryDirectory(dir="/private/tmp") as d:
         top = Path(d).resolve()
         work, temp = top / "work", top / "temp"
         work.mkdir()
         temp.mkdir()
         build(files, work)
-        command = SCRATCH.sub(str(temp), ASKED_IN.sub(str(work), command))
-        start = {"old": "", "bash": "", "zsh": HARNESS, "no_nomatch": "setopt no_nomatch; " + HARNESS, "timeout_only": f"PATH=$PATH:{top}/guard/bin; " + HARNESS,
+        steps = [SCRATCH.sub(str(temp), ASKED_IN.sub(str(work), c)) for c in (*before, command)]
+        start = {"old": "", "bash": "", "zsh": HARNESS, "no_nomatch": "setopt no_nomatch; " + HARNESS, "gnu": f"PATH={GNU}/bin:$PATH; setopt no_nomatch; " + HARNESS,
                  "guard": f"export PAPERCUTS_BIN={top}/guard/bin; source {top}/guard/guard.zsh; " + HARNESS}[shell]
-        if shell in ("guard", "timeout_only"):
+        if shell == "guard":
             shutil.copytree(GUARD, top / "guard", ignore=shutil.ignore_patterns("__pycache__"))
         env = {"PATH": f"{tools()}:/bin:/usr/sbin:/sbin", "HOME": str(work), "TMPDIR": str(temp), "TMPPREFIX": str(temp / "zsh"), "LANG": "en_US.UTF-8"}
         limit = f"ulimit -u {len(my_programs()) + 300}; " + LIMIT  # the Mac counts every program I have open, so 300 on top of those
         with tempfile.TemporaryFile() as printed:
-            p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={top}", "-p", PROFILE, *(["/bin/bash", "--norc"] if shell == "bash" else ["/bin/zsh", "-f"]), "-c",
-                                  limit + MKTEMP + start + 'eval "$1"', "zsh", command],
+            p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"WORK={top}", "-D", f"GNU={GNU}", "-p", PROFILE, "/bin/sh", "-c", STEPS, "sh", *(["/bin/bash", "--norc"] if shell == "bash" else ["/bin/zsh", "-f"]),
+                                  *(limit + MKTEMP + start + "eval " + quote(c) for c in steps)],
                                  cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=printed, stderr=subprocess.STDOUT, start_new_session=True)
             try:
                 end = time.monotonic() + seconds
