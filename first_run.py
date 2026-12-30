@@ -1,6 +1,7 @@
 """Run each logged mistake once in every shell. Does the command do its job the first time? Writes first-run.jsonl and first-run-results.json.
 
-python3 first_run.py tasks/final.json"""
+python3 first_run.py tasks/held-out.json          runs everything
+python3 first_run.py tasks/held-out.json score    counts the saved runs again"""
 import json
 import random
 import re
@@ -12,7 +13,7 @@ from pathlib import Path
 from causes import PATH, cause
 from shell import GNU, note, passed, public, run
 
-SHELLS = ["zsh", "bash", "no_nomatch", *(["gnu"] if Path(GNU).is_dir() else []), "guard"]  # GNU_TOOLS=<folder> adds the rival with the Linux tools
+SHELLS = ["zsh", "bash", "no_nomatch", *(["gnu"] if Path(GNU).is_dir() or "score" in sys.argv else []), "guard"]  # GNU_TOOLS=<folder> adds the rival with the Linux tools
 
 
 def interval(diffs: list[float], groups: list[str]) -> dict:
