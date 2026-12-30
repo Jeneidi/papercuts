@@ -1,4 +1,5 @@
-"""Sort shell mistakes by cause. Writes counts only (causes.json), and private/failures.jsonl for building tests."""
+"""Sort shell mistakes by cause. Writes counts to private/causes.json, and private/failures.jsonl for building tests.
+The causes.json beside this file holds the published counts and is not touched."""
 import json
 import re
 from collections import Counter, defaultdict
@@ -59,7 +60,7 @@ def main() -> None:
          "shell_mistakes": sum(n.values()), "of_which_reported_success": sum(quiet.values()),
          "causes": [{"cause": c, "times": k, "reported_success": quiet[c], "sessions": len(sessions[c])} for c, k in n.most_common()],
          "per_1000_calls": {m: round(1000 * models[m] / k, 1) for m, k in total.most_common() if k >= 1000}}
-    json.dump(d, open("causes.json", "w"), indent=1)
+    json.dump(d, open("private/causes.json", "w"), indent=1)
     print(json.dumps(d, indent=1))
 
 

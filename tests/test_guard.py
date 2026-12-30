@@ -113,6 +113,7 @@ def test_the_hook_as_claude_code_calls_it():
 def test_published_numbers_match_the_saved_runs():
     load = lambda name: [json.loads(x) for x in (ROOT / name).read_text().splitlines()]
     text = (ROOT / "README.md").read_text().replace("**", "")
+    plan = (ROOT / "PLAN.md").read_text()
     show = lambda d: f"+{d['mean']:.0f} ({d['interval'][0]:.0f} to {d['interval'][1]:.0f})"
     for name, size, conversations, jobs in (("work", 68, 14, 0), ("last", 77, 33, 35), ("held-out", 116, 81, 34)):
         tasks = json.loads((ROOT / f"tasks/{name}.json").read_text())
@@ -124,7 +125,7 @@ def test_published_numbers_match_the_saved_runs():
             assert name != "work" or f"{n['wrong']} of 68 | {res['weighted']['all']['all'][shell]:.0f}% | {68 - n['right']}" in text
         for logs in ("normal work", "all") if name != "work" else ():
             x = res["weighted"][logs]["all"]
-            assert f"| {x['no_nomatch']:.0f}% | {x['gnu']:.0f}% | {x['guard']:.0f}% | {show(x['guard minus no_nomatch'])} |" in text, (name, logs)
+            assert f"| {x['no_nomatch']:.0f}% | {x['gnu']:.0f}% | {x['guard']:.0f}% | {show(x['guard minus no_nomatch'])} |" in plan, (name, logs)
         if name == "work":
             x = res["weighted"]["all"]["all"]
             assert f"| {x['zsh']:.0f}% | {x['no_nomatch']:.0f}% | {x['guard']:.0f}% |" in text and f"{show(x['guard minus no_nomatch'])[1:]}".replace(" (", " points (") in text

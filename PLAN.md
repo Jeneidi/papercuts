@@ -279,3 +279,22 @@ Added December 30, 2026, after the runs. The guard is the one of commit e61fb8c,
 - **Replay:** 142 shell mistakes in 2,826 commands, 6 left with `no_nomatch` and 3 with the guard, -0.11 per 100 commands (-0.21 to 0.00). The interval touches zero, so by the rule above this is not a win, and the README says that the lead is not shown there. 0 of 2,684 working commands changed.
 - After the runs I took the path of my test folder out of the saved output of the GNU shell.
 - Listed price: $1.89, all of it for writing the tasks.
+
+## The two older sets in full
+
+Moved here from README on December 30, 2026. No number changed.
+
+**The two sets before it,** with an almost identical guard, include benchmark jobs: Claude Haiku on the test jobs of another project of mine. Those hold most of the Linux options, which the one line cannot fix, so I show the result with their share in the weights and without it.
+
+| Set | Mix of mistakes | One line | Linux tools | The guard | Guard minus one line |
+|---|---|---:|---:|---:|---:|
+| 77 tasks, 35 from benchmark jobs | normal work | 78% | 84% | 87% | +9 (3 to 11) |
+| | benchmark jobs included | 73% | 84% | 87% | +14 (9 to 18) |
+| 116 tasks, 34 from benchmark jobs | normal work | 81% | 83% | 89% | +9 (5 to 11) |
+| | benchmark jobs included | 79% | 83% | 90% | +11 (8 to 14) |
+
+- Counting only the tasks from normal work, the guard passes 37 and the one line 32 of 42, and 66 against 55 of 82.
+- On the 77 tasks the lead over the Linux tools is not shown: +3 points (0 to 5). The guard's advantage there is that nothing has to be installed, and that it leaves working commands alone (the replay in README).
+- These sets were 78 and 118 tasks at first. A review found that 3 of them came from commands typed to test this guard. I took them out and counted the saved runs again. Before that I had reported a lead of 16 points on the 78.
+- 45 of the 116 are from Codex, a second agent. On those alone the lead is not clear: 35 against 32, +7 points (0 to 14). 28 of them are from December 16 to 24, so not later than the logs I built on.
+- After these tests I made the guard do a little less (the limits on variables in README). Run again with it, none of the 386 verdicts on both sets changed.
