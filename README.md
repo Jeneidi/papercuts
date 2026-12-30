@@ -143,7 +143,7 @@ agent logs -> mine.py        every shell command and how it ended
 
 ## Run it on your own logs
 
-Python 3.11 or newer, nothing to install. These steps keep everything private in `private/` and send nothing anywhere. Only `make_tasks.py`, which writes new test tasks, sends logged commands to Claude. It takes out keys, passwords, email addresses and your user name first, and asks you to read the tasks before you publish them.
+Python 3.11 or newer, nothing to install. These steps keep everything private in `private/` and send nothing anywhere. Only `make_tasks.py`, which writes new test tasks, sends logged commands to Claude. It first takes out what looks like a key, a password, an email address or your user name. It cannot know them all: a short password printed on its own gets through. So run it only on logs that Claude may see, and read the tasks before you publish them. A replayed command is stopped after 20 seconds, but until then nothing limits its memory.
 
 ```
 python3 mine.py ~/.claude/projects private/calls.jsonl     # or ~/.codex/sessions
