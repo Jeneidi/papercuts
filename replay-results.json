@@ -1,0 +1,93 @@
+{
+ "read_only_commands": 4744,
+ "tried": 3000,
+ "left_out": {
+  "not read-only": 68,
+  "changes by itself": 99,
+  "slow": 30
+ },
+ "compared": 2803,
+ "conversations": 191,
+ "mistakes_in_plain_zsh": {
+  "commands": 88,
+  "exit_code_says_success": 59,
+  "error_text_thrown_away_too": 0,
+  "by_cause": {
+   "an option the Mac's own tool does not have": 12,
+   "a file pattern that matches nothing": 59,
+   "quote the pattern: --include=*.py": 16,
+   "quoting or syntax": 1
+  }
+ },
+ "normal_commands": 2715,
+ "no_nomatch": {
+  "mistakes_left": 14,
+  "agent_told": 0,
+  "mistakes_where_more_was_found": 29,
+  "mistakes_where_a_line_was_lost": 0,
+  "normal_commands_changed": 0,
+  "normal_commands_that_lost_a_line": 0,
+  "normal_commands_with_a_new_mistake": 0,
+  "normal_commands_with_a_note": 0,
+  "mistakes_left_by_cause": {
+   "an option the Mac's own tool does not have": 12,
+   "a file pattern that matches nothing": 1,
+   "quoting or syntax": 1
+  }
+ },
+ "gnu": {
+  "mistakes_left": 1,
+  "agent_told": 0,
+  "mistakes_where_more_was_found": 43,
+  "mistakes_where_a_line_was_lost": 10,
+  "normal_commands_changed": 880,
+  "normal_commands_that_lost_a_line": 719,
+  "normal_commands_with_a_new_mistake": 0,
+  "normal_commands_with_a_note": 0,
+  "mistakes_left_by_cause": {
+   "quoting or syntax": 1
+  }
+ },
+ "guard": {
+  "mistakes_left": 1,
+  "agent_told": 5,
+  "mistakes_where_more_was_found": 36,
+  "mistakes_where_a_line_was_lost": 0,
+  "normal_commands_changed": 0,
+  "normal_commands_that_lost_a_line": 0,
+  "normal_commands_with_a_new_mistake": 0,
+  "normal_commands_with_a_note": 35,
+  "mistakes_left_by_cause": {
+   "quoting or syntax": 1
+  }
+ },
+ "bash": {
+  "mistakes_left": 18,
+  "agent_told": 0,
+  "mistakes_where_more_was_found": 32,
+  "mistakes_where_a_line_was_lost": 4,
+  "normal_commands_changed": 90,
+  "normal_commands_that_lost_a_line": 2,
+  "normal_commands_with_a_new_mistake": 9,
+  "normal_commands_with_a_note": 0,
+  "mistakes_left_by_cause": {
+   "an option the Mac's own tool does not have": 12,
+   "a file pattern that matches nothing": 5,
+   "quoting or syntax": 1
+  }
+ },
+ "guard_minus_zsh_mistakes_per_100": {
+  "mean": -3.1,
+  "interval": [
+   -4.43,
+   -1.81
+  ]
+ },
+ "guard_minus_no_nomatch_mistakes_per_100": {
+  "mean": -0.46,
+  "interval": [
+   -0.8,
+   -0.22
+  ]
+ }
+}

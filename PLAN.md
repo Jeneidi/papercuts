@@ -204,3 +204,17 @@ The guard changed after its final set, so that set is spent for it, although onl
 - The agent test is not repeated. Its runs were made with the guard before this change.
 
 Listed price at most $20 for this round.
+
+## Result of the last final set
+
+Added December 30, 2026, after the runs. The guard is the one of commit 784de25, frozen before the draw. Nothing about it changed after.
+
+- **The draw:** 503 mistakes, 78 drawn from 34 conversations, 78 fair tasks. 34 tasks from 17 conversations gave nothing to an earlier set.
+- **First run (primary, weighted as planned):** zsh 31%, `no_nomatch` 71%, bash 72%, `no_nomatch` plus GNU tools 82%, guard 87%. Guard minus `no_nomatch` +16 points (10 to 20), minus the best rival +5 (1 to 9). Win.
+- **Plain counts:** 23, 50, 52, 63 and 67 of 78. Guard minus `no_nomatch` +22 (10 to 35), minus the GNU tools +5 (1 to 10). Correct commands broken: 0, 0, 2, 3 and 0.
+- **Only conversations that gave nothing before (34 tasks):** guard 29, GNU tools 29, `no_nomatch` 18. So the lead over the GNU tools comes from the others.
+- **What still fails:** 7 calls of a tool that was not installed, 3 quoting mistakes such as `"$c:slot.py"`, where zsh reads `:s` as an edit of the variable, and 1 wrong folder.
+- **The 118 older tasks again:** none of the 1,180 verdicts changed.
+- **Replay:** 88 shell mistakes in 2,803 commands, 14 left with `no_nomatch` and 1 with the guard, -0.46 per 100 commands (-0.80 to -0.22). 0 of 2,715 working commands changed. Win.
+- One tool name of another project of mine was left in a task. I replaced it in the task and the saved output after the run. It is a missing tool under either name.
+- Listed price: $1.88 (tasks $1.87, live check $0.01).

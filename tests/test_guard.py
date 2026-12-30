@@ -91,14 +91,19 @@ def test_the_hook_as_claude_code_calls_it(tmp_path):
 
 def test_published_numbers_match_the_saved_runs():
     load = lambda name: [json.loads(x) for x in (ROOT / name).read_text().splitlines()]
-    tasks = json.loads((ROOT / "tasks/held-out.json").read_text())
-    text, res = (ROOT / "README.md").read_text(), json.loads((ROOT / "first-run-results.json").read_text())
-    assert len(tasks) == 118 and len({t["conversation"] for t in tasks}) == 83
-    rows = load("first-run.jsonl")
-    for shell in ("zsh", "bash", "no_nomatch", "gnu", "guard"):
-        n = {w: sum(r["passed"] for r in rows if r["shell"] == shell and r["command"] == w) for w in ("wrong", "right")}
-        real = res["weighted by how often each mistake was"][shell]
-        assert n["wrong"] == res["all"][shell]["did_the_job_first_time"] and f"{n['wrong']} of 118** | **{real:.0f}%** | **{118 - n['right']}" .replace("**", "") in text.replace("**", "")
+    text = (ROOT / "README.md").read_text().replace("**", "")
+    for name, size, conversations in (("last", 78, 34), ("held-out", 118, 83)):
+        tasks = json.loads((ROOT / f"tasks/{name}.json").read_text())
+        assert len(tasks) == size and len({t["conversation"] for t in tasks}) == conversations
+        rows, res = load(f"first-run-{name}.jsonl"), json.loads((ROOT / f"first-run-{name}-results.json").read_text())
+        for shell in ("zsh", "bash", "no_nomatch", "gnu", "guard"):
+            n = {w: sum(r["passed"] for r in rows if r["shell"] == shell and r["command"] == w) for w in ("wrong", "right")}
+            real = res["weighted by how often each mistake was"][shell]
+            assert n["wrong"] == res["all"][shell]["did_the_job_first_time"]
+            assert name != "last" or f"{n['wrong']} of 78 | {real:.0f}% | {78 - n['right']}" in text
+    assert all(t["after_december_24"] for t in json.loads((ROOT / "tasks/last.json").read_text())) and "guard passes 98, the one line 70 and the Linux tools 89" in text
+    later = res["after December 24 only"]
+    assert (later["guard"]["did_the_job_first_time"], later["no_nomatch"]["did_the_job_first_time"], later["tasks"]) == (76, 50, 90) and "76 against 50 of 90" in text
     tries = load("agents.jsonl")
     for shell in ("zsh", "no_nomatch", "guard"):
         mine = [len(r["commands"]) for r in tries if r["shell"] == shell]
