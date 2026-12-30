@@ -192,7 +192,7 @@ A fuzz test (`tests/fuzz_qualifiers.py`, added to the repo after the runs) tries
 The guard changed after its final set, so that set is spent for it, although only 3 of the 118 tasks hold a qualifier.
 
 - **Where from:** only mistakes after December 24, 13:06 UTC, up to December 30, 04:19 UTC: 503 in the logs. Those of an earlier set are out, which leaves 213 from 34 conversations. I have only counted them by cause and by folder.
-- 53 of the 503 are from the night of December 30, mostly Claude Haiku at work on coding jobs in tests of another project. Repeated runs of one job count as one conversation.
+- 53 of the 503 are from the night of December 30, mostly Claude Haiku at work on coding jobs in tests of another project. (Wrong, corrected in the fifth plan: 87 of the 503 are from such benchmark jobs.) Repeated runs of one job count as one conversation.
 - **Which:** at most three per conversation, 78 in all, at random. Words starting with `=` stay out.
 - The guard is frozen with this commit.
 
@@ -218,3 +218,50 @@ Added December 30, 2026, after the runs. The guard is the one of commit 784de25,
 - **Replay:** 88 shell mistakes in 2,803 commands, 14 left with `no_nomatch` and 1 with the guard, -0.46 per 100 commands (-0.80 to -0.22). 0 of 2,715 working commands changed. Win.
 - One tool name of another project of mine was left in a task. I replaced it in the task and the saved output after the run. It is a missing tool under either name.
 - Listed price: $1.88 (tasks $1.87, live check $0.01).
+
+# Fifth plan: take out what was not real work, and test on normal work only
+
+Written December 30, 2026, after a third review and before any task of the new set existed.
+
+## What the review found
+
+- **Commands typed to test this guard were in the logs, and I had counted them as mistakes.** An earlier live test ran in a folder that my filter missed. 5 of the 503 mistakes and 1 of the 78 tasks were such probes, and 5 of the 521 and 2 of the 118 before.
+- **Many mistakes come from benchmark jobs, not from normal work.** 87 of the 503 mistakes and 35 of the 78 tasks are Claude Haiku on the test jobs of another project of mine, in one night. I had written 53. They hold 40 of the 51 Linux options, the main thing the one line cannot fix, so they made the lead over it look bigger.
+
+## What I changed in the data
+
+The 3 probe tasks are out of the task files, the saved runs and the agent tries, and the 5 probes are out of both counts. No command ran again. Each task now says if it is from a benchmark job, and the counts are there with and without those jobs. `mine.py` skips the folders named in a private list.
+
+The same saved runs, counted again (77 tasks, the guard of commit 784de25):
+
+| Weights from | One line | Linux tools | Guard | Guard minus one line | Guard minus Linux tools |
+|---|---:|---:|---:|---:|---:|
+| all 498 mistakes | 73% | 84% | 87% | +14 (9 to 18) | +3 (0 to 6) |
+| the 411 of normal work | 78% | 84% | 87% | +9 (3 to 11) | +3 (0 to 5) |
+
+So the lead over the one line holds but is smaller, and the lead over the Linux tools is not shown. The "Win" against the best rival above no longer stands.
+
+## What I changed in the guard
+
+Both changes make it do less.
+
+1. The search for commands kept in a variable reads at most 20,000 characters and 20 variables. A long file inside a command could cost seconds.
+2. A variable that starts with an option is not split if it is only printed (`echo $msg`) or follows `--`.
+
+## The new final set
+
+The guard changed, so I draw a new set for it, this time from normal work only.
+
+- **Where from:** mistakes after December 24, 13:06 UTC, up to December 30, 11:48 UTC, without the benchmark jobs and every folder where the guard was tested: 443. Those of an earlier set are out, and so are 24 whose text I saw while I looked for probes. I have only counted the rest by cause.
+- **Which:** at random, at most 8 per conversation, since few conversations are left. No `timeout` and no quoting mistake is left, so the set cannot say anything about those two.
+- The guard is frozen with this commit.
+
+## Tests and win rules
+
+- **Primary:** the share that does its job the first time, each kind weighted by its share of the 443. Guard minus `no_nomatch` alone, 95% interval above zero, whole conversations drawn. The Linux tools, bash and plain counts are shown next to it.
+- **The README leads with the new set, whatever it shows,** with the 77 rescored tasks next to it.
+- **The 77 and 116 older tasks** run again with the changed guard. If a verdict changes, the README says so.
+- **Replay:** 3,000 random read-only commands from the same normal work. Win: at most 5 in 1,000 working commands changed, and fewer mistakes left than with `no_nomatch`, interval below zero.
+- The agent test is not repeated.
+
+Listed price at most $3.

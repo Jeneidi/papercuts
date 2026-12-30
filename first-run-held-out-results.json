@@ -1,15 +1,15 @@
 {
  "all": {
-  "tasks": 118,
-  "conversations": 83,
+  "tasks": 116,
+  "conversations": 81,
   "harmless": 42,
   "zsh": {
    "did_the_job_first_time": 42,
-   "failed_with_exit_code_0": 42,
+   "failed_with_exit_code_0": 40,
    "and_no_error_text_or_note_either": 0,
-   "good_commands_still_right": 118,
+   "good_commands_still_right": 116,
    "by_cause": {
-    "a file pattern that matches nothing": "26/46",
+    "a file pattern that matches nothing": "26/44",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "13/31",
     "command not on the PATH": "3/15",
@@ -20,12 +20,12 @@
    }
   },
   "bash": {
-   "did_the_job_first_time": 73,
+   "did_the_job_first_time": 71,
    "failed_with_exit_code_0": 19,
    "and_no_error_text_or_note_either": 2,
-   "good_commands_still_right": 112,
+   "good_commands_still_right": 110,
    "by_cause": {
-    "a file pattern that matches nothing": "42/46",
+    "a file pattern that matches nothing": "40/44",
     "a whole command kept in a variable": "3/3",
     "an option the Mac's own tool does not have": "13/31",
     "command not on the PATH": "3/15",
@@ -36,12 +36,12 @@
    }
   },
   "no_nomatch": {
-   "did_the_job_first_time": 70,
+   "did_the_job_first_time": 68,
    "failed_with_exit_code_0": 20,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 118,
+   "good_commands_still_right": 116,
    "by_cause": {
-    "a file pattern that matches nothing": "45/46",
+    "a file pattern that matches nothing": "43/44",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "13/31",
     "command not on the PATH": "3/15",
@@ -52,12 +52,12 @@
    }
   },
   "gnu": {
-   "did_the_job_first_time": 89,
+   "did_the_job_first_time": 87,
    "failed_with_exit_code_0": 10,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 106,
+   "good_commands_still_right": 104,
    "by_cause": {
-    "a file pattern that matches nothing": "44/46",
+    "a file pattern that matches nothing": "42/44",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "30/31",
     "command not on the PATH": "2/15",
@@ -68,12 +68,12 @@
    }
   },
   "guard": {
-   "did_the_job_first_time": 98,
+   "did_the_job_first_time": 96,
    "failed_with_exit_code_0": 5,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 118,
+   "good_commands_still_right": 116,
    "by_cause": {
-    "a file pattern that matches nothing": "45/46",
+    "a file pattern that matches nothing": "43/44",
     "a whole command kept in a variable": "3/3",
     "an option the Mac's own tool does not have": "30/31",
     "command not on the PATH": "6/15",
@@ -84,45 +84,45 @@
    }
   },
   "guard minus zsh, points": {
-   "mean": 47.46,
+   "mean": 46.55,
    "interval": [
-    37.7,
-    57.39
+    36.79,
+    56.64
    ]
   },
   "guard minus bash, points": {
-   "mean": 21.19,
+   "mean": 21.55,
    "interval": [
-    13.11,
-    29.66
+    13.45,
+    30.36
    ]
   },
   "guard minus no_nomatch, points": {
-   "mean": 23.73,
+   "mean": 24.14,
    "interval": [
-    16.07,
-    32.08
+    16.39,
+    32.74
    ]
   },
   "guard minus gnu, points": {
-   "mean": 7.63,
+   "mean": 7.76,
    "interval": [
-    3.23,
-    12.93
+    2.78,
+    13.27
    ]
   }
  },
  "a tool missing from the PATH left out": {
-  "tasks": 103,
-  "conversations": 78,
+  "tasks": 101,
+  "conversations": 76,
   "harmless": 39,
   "zsh": {
    "did_the_job_first_time": 39,
-   "failed_with_exit_code_0": 36,
+   "failed_with_exit_code_0": 34,
    "and_no_error_text_or_note_either": 0,
-   "good_commands_still_right": 103,
+   "good_commands_still_right": 101,
    "by_cause": {
-    "a file pattern that matches nothing": "26/46",
+    "a file pattern that matches nothing": "26/44",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "13/31",
     "quote the address: ?a=b": "0/4",
@@ -132,12 +132,12 @@
    }
   },
   "bash": {
-   "did_the_job_first_time": 70,
+   "did_the_job_first_time": 68,
    "failed_with_exit_code_0": 14,
    "and_no_error_text_or_note_either": 2,
-   "good_commands_still_right": 98,
+   "good_commands_still_right": 96,
    "by_cause": {
-    "a file pattern that matches nothing": "42/46",
+    "a file pattern that matches nothing": "40/44",
     "a whole command kept in a variable": "3/3",
     "an option the Mac's own tool does not have": "13/31",
     "quote the address: ?a=b": "4/4",
@@ -147,12 +147,12 @@
    }
   },
   "no_nomatch": {
-   "did_the_job_first_time": 67,
+   "did_the_job_first_time": 65,
    "failed_with_exit_code_0": 14,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 103,
+   "good_commands_still_right": 101,
    "by_cause": {
-    "a file pattern that matches nothing": "45/46",
+    "a file pattern that matches nothing": "43/44",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "13/31",
     "quote the address: ?a=b": "4/4",
@@ -162,12 +162,12 @@
    }
   },
   "gnu": {
-   "did_the_job_first_time": 87,
+   "did_the_job_first_time": 85,
    "failed_with_exit_code_0": 3,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 93,
+   "good_commands_still_right": 91,
    "by_cause": {
-    "a file pattern that matches nothing": "44/46",
+    "a file pattern that matches nothing": "42/44",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "30/31",
     "quote the address: ?a=b": "4/4",
@@ -177,12 +177,12 @@
    }
   },
   "guard": {
-   "did_the_job_first_time": 92,
+   "did_the_job_first_time": 90,
    "failed_with_exit_code_0": 2,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 103,
+   "good_commands_still_right": 101,
    "by_cause": {
-    "a file pattern that matches nothing": "45/46",
+    "a file pattern that matches nothing": "43/44",
     "a whole command kept in a variable": "3/3",
     "an option the Mac's own tool does not have": "30/31",
     "quote the address: ?a=b": "4/4",
@@ -192,45 +192,45 @@
    }
   },
   "guard minus zsh, points": {
-   "mean": 51.46,
+   "mean": 50.5,
    "interval": [
-    40.95,
-    62.0
+    40.19,
+    61.11
    ]
   },
   "guard minus bash, points": {
-   "mean": 21.36,
+   "mean": 21.78,
    "interval": [
-    12.75,
-    30.61
+    13.08,
+    31.25
    ]
   },
   "guard minus no_nomatch, points": {
-   "mean": 24.27,
+   "mean": 24.75,
    "interval": [
-    16.16,
-    33.33
+    16.5,
+    33.98
    ]
   },
   "guard minus gnu, points": {
-   "mean": 4.85,
+   "mean": 4.95,
    "interval": [
-    0.94,
-    10.28
+    0.96,
+    10.38
    ]
   }
  },
  "the real mistake did harm": {
-  "tasks": 76,
-  "conversations": 60,
+  "tasks": 74,
+  "conversations": 58,
   "harmless": 0,
   "zsh": {
    "did_the_job_first_time": 0,
-   "failed_with_exit_code_0": 42,
+   "failed_with_exit_code_0": 40,
    "and_no_error_text_or_note_either": 0,
-   "good_commands_still_right": 76,
+   "good_commands_still_right": 74,
    "by_cause": {
-    "a file pattern that matches nothing": "0/20",
+    "a file pattern that matches nothing": "0/18",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "0/18",
     "command not on the PATH": "0/12",
@@ -241,12 +241,12 @@
    }
   },
   "bash": {
-   "did_the_job_first_time": 32,
+   "did_the_job_first_time": 30,
    "failed_with_exit_code_0": 19,
    "and_no_error_text_or_note_either": 2,
-   "good_commands_still_right": 71,
+   "good_commands_still_right": 69,
    "by_cause": {
-    "a file pattern that matches nothing": "17/20",
+    "a file pattern that matches nothing": "15/18",
     "a whole command kept in a variable": "3/3",
     "an option the Mac's own tool does not have": "0/18",
     "command not on the PATH": "0/12",
@@ -257,12 +257,12 @@
    }
   },
   "no_nomatch": {
-   "did_the_job_first_time": 28,
+   "did_the_job_first_time": 26,
    "failed_with_exit_code_0": 20,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 76,
+   "good_commands_still_right": 74,
    "by_cause": {
-    "a file pattern that matches nothing": "19/20",
+    "a file pattern that matches nothing": "17/18",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "0/18",
     "command not on the PATH": "0/12",
@@ -273,12 +273,12 @@
    }
   },
   "gnu": {
-   "did_the_job_first_time": 49,
+   "did_the_job_first_time": 47,
    "failed_with_exit_code_0": 9,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 67,
+   "good_commands_still_right": 65,
    "by_cause": {
-    "a file pattern that matches nothing": "19/20",
+    "a file pattern that matches nothing": "17/18",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "17/18",
     "command not on the PATH": "0/12",
@@ -289,12 +289,12 @@
    }
   },
   "guard": {
-   "did_the_job_first_time": 56,
+   "did_the_job_first_time": 54,
    "failed_with_exit_code_0": 5,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 76,
+   "good_commands_still_right": 74,
    "by_cause": {
-    "a file pattern that matches nothing": "19/20",
+    "a file pattern that matches nothing": "17/18",
     "a whole command kept in a variable": "3/3",
     "an option the Mac's own tool does not have": "17/18",
     "command not on the PATH": "3/12",
@@ -305,45 +305,45 @@
    }
   },
   "guard minus zsh, points": {
-   "mean": 73.68,
+   "mean": 72.97,
    "interval": [
-    62.16,
-    84.72
+    61.54,
+    84.06
    ]
   },
   "guard minus bash, points": {
-   "mean": 31.58,
+   "mean": 32.43,
    "interval": [
-    19.23,
-    44.44
+    20.25,
+    45.59
    ]
   },
   "guard minus no_nomatch, points": {
-   "mean": 36.84,
+   "mean": 37.84,
    "interval": [
-    25.33,
-    48.68
+    26.32,
+    50.0
    ]
   },
   "guard minus gnu, points": {
-   "mean": 9.21,
+   "mean": 9.46,
    "interval": [
-    2.7,
-    16.88
+    2.78,
+    17.5
    ]
   }
  },
  "after December 24 only": {
-  "tasks": 90,
-  "conversations": 66,
+  "tasks": 88,
+  "conversations": 64,
   "harmless": 30,
   "zsh": {
    "did_the_job_first_time": 30,
-   "failed_with_exit_code_0": 33,
+   "failed_with_exit_code_0": 31,
    "and_no_error_text_or_note_either": 0,
-   "good_commands_still_right": 90,
+   "good_commands_still_right": 88,
    "by_cause": {
-    "a file pattern that matches nothing": "14/27",
+    "a file pattern that matches nothing": "14/25",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "13/31",
     "command not on the PATH": "3/12",
@@ -354,12 +354,12 @@
    }
   },
   "bash": {
-   "did_the_job_first_time": 52,
+   "did_the_job_first_time": 50,
    "failed_with_exit_code_0": 16,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 85,
+   "good_commands_still_right": 83,
    "by_cause": {
-    "a file pattern that matches nothing": "24/27",
+    "a file pattern that matches nothing": "22/25",
     "a whole command kept in a variable": "3/3",
     "an option the Mac's own tool does not have": "13/31",
     "command not on the PATH": "3/12",
@@ -370,12 +370,12 @@
    }
   },
   "no_nomatch": {
-   "did_the_job_first_time": 50,
+   "did_the_job_first_time": 48,
    "failed_with_exit_code_0": 18,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 90,
+   "good_commands_still_right": 88,
    "by_cause": {
-    "a file pattern that matches nothing": "26/27",
+    "a file pattern that matches nothing": "24/25",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "13/31",
     "command not on the PATH": "3/12",
@@ -386,12 +386,12 @@
    }
   },
   "gnu": {
-   "did_the_job_first_time": 68,
+   "did_the_job_first_time": 66,
    "failed_with_exit_code_0": 9,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 78,
+   "good_commands_still_right": 76,
    "by_cause": {
-    "a file pattern that matches nothing": "25/27",
+    "a file pattern that matches nothing": "23/25",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "30/31",
     "command not on the PATH": "2/12",
@@ -402,12 +402,12 @@
    }
   },
   "guard": {
-   "did_the_job_first_time": 76,
+   "did_the_job_first_time": 74,
    "failed_with_exit_code_0": 5,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 90,
+   "good_commands_still_right": 88,
    "by_cause": {
-    "a file pattern that matches nothing": "26/27",
+    "a file pattern that matches nothing": "24/25",
     "a whole command kept in a variable": "3/3",
     "an option the Mac's own tool does not have": "30/31",
     "command not on the PATH": "5/12",
@@ -418,45 +418,158 @@
    }
   },
   "guard minus zsh, points": {
-   "mean": 51.11,
+   "mean": 50.0,
    "interval": [
-    40.0,
-    62.35
+    38.64,
+    61.36
    ]
   },
   "guard minus bash, points": {
-   "mean": 26.67,
+   "mean": 27.27,
    "interval": [
-    17.07,
-    36.78
+    17.53,
+    37.5
    ]
   },
   "guard minus no_nomatch, points": {
-   "mean": 28.89,
+   "mean": 29.55,
    "interval": [
-    19.35,
-    39.51
+    19.78,
+    40.23
    ]
   },
   "guard minus gnu, points": {
-   "mean": 8.89,
+   "mean": 9.09,
    "interval": [
-    3.33,
-    15.62
+    3.41,
+    15.73
+   ]
+  }
+ },
+ "normal work, without the benchmark jobs": {
+  "tasks": 82,
+  "conversations": 49,
+  "harmless": 31,
+  "zsh": {
+   "did_the_job_first_time": 31,
+   "failed_with_exit_code_0": 30,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 82,
+   "by_cause": {
+    "a file pattern that matches nothing": "25/42",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "3/4",
+    "command not on the PATH": "3/13",
+    "quote the address: ?a=b": "0/4",
+    "quote the pattern: --include=*.py": "0/3",
+    "quoting or syntax": "0/9",
+    "timeout is not on a Mac": "0/4"
+   }
+  },
+  "bash": {
+   "did_the_job_first_time": 58,
+   "failed_with_exit_code_0": 10,
+   "and_no_error_text_or_note_either": 1,
+   "good_commands_still_right": 76,
+   "by_cause": {
+    "a file pattern that matches nothing": "39/42",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "3/4",
+    "command not on the PATH": "3/13",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "3/3",
+    "quoting or syntax": "3/9",
+    "timeout is not on a Mac": "0/4"
+   }
+  },
+  "no_nomatch": {
+   "did_the_job_first_time": 55,
+   "failed_with_exit_code_0": 11,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 82,
+   "by_cause": {
+    "a file pattern that matches nothing": "42/42",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "3/4",
+    "command not on the PATH": "3/13",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "3/3",
+    "quoting or syntax": "0/9",
+    "timeout is not on a Mac": "0/4"
+   }
+  },
+  "gnu": {
+   "did_the_job_first_time": 57,
+   "failed_with_exit_code_0": 8,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 79,
+   "by_cause": {
+    "a file pattern that matches nothing": "41/42",
+    "a whole command kept in a variable": "0/3",
+    "an option the Mac's own tool does not have": "3/4",
+    "command not on the PATH": "2/13",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "3/3",
+    "quoting or syntax": "0/9",
+    "timeout is not on a Mac": "4/4"
+   }
+  },
+  "guard": {
+   "did_the_job_first_time": 66,
+   "failed_with_exit_code_0": 3,
+   "and_no_error_text_or_note_either": 0,
+   "good_commands_still_right": 82,
+   "by_cause": {
+    "a file pattern that matches nothing": "42/42",
+    "a whole command kept in a variable": "3/3",
+    "an option the Mac's own tool does not have": "3/4",
+    "command not on the PATH": "6/13",
+    "quote the address: ?a=b": "4/4",
+    "quote the pattern: --include=*.py": "3/3",
+    "quoting or syntax": "1/9",
+    "timeout is not on a Mac": "4/4"
+   }
+  },
+  "guard minus zsh, points": {
+   "mean": 42.68,
+   "interval": [
+    30.26,
+    55.13
+   ]
+  },
+  "guard minus bash, points": {
+   "mean": 9.76,
+   "interval": [
+    1.28,
+    18.52
+   ]
+  },
+  "guard minus no_nomatch, points": {
+   "mean": 13.41,
+   "interval": [
+    5.95,
+    22.22
+   ]
+  },
+  "guard minus gnu, points": {
+   "mean": 10.98,
+   "interval": [
+    4.71,
+    18.42
    ]
   }
  },
  "conversations that gave nothing to an earlier set": {
-  "tasks": 80,
-  "conversations": 62,
+  "tasks": 78,
+  "conversations": 60,
   "harmless": 25,
   "zsh": {
    "did_the_job_first_time": 25,
-   "failed_with_exit_code_0": 29,
+   "failed_with_exit_code_0": 27,
    "and_no_error_text_or_note_either": 0,
-   "good_commands_still_right": 80,
+   "good_commands_still_right": 78,
    "by_cause": {
-    "a file pattern that matches nothing": "16/32",
+    "a file pattern that matches nothing": "16/30",
     "a whole command kept in a variable": "0/1",
     "an option the Mac's own tool does not have": "9/25",
     "command not on the PATH": "0/7",
@@ -467,12 +580,12 @@
    }
   },
   "bash": {
-   "did_the_job_first_time": 48,
+   "did_the_job_first_time": 46,
    "failed_with_exit_code_0": 14,
    "and_no_error_text_or_note_either": 2,
-   "good_commands_still_right": 78,
+   "good_commands_still_right": 76,
    "by_cause": {
-    "a file pattern that matches nothing": "30/32",
+    "a file pattern that matches nothing": "28/30",
     "a whole command kept in a variable": "1/1",
     "an option the Mac's own tool does not have": "9/25",
     "command not on the PATH": "0/7",
@@ -483,12 +596,12 @@
    }
   },
   "no_nomatch": {
-   "did_the_job_first_time": 45,
+   "did_the_job_first_time": 43,
    "failed_with_exit_code_0": 13,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 80,
+   "good_commands_still_right": 78,
    "by_cause": {
-    "a file pattern that matches nothing": "31/32",
+    "a file pattern that matches nothing": "29/30",
     "a whole command kept in a variable": "0/1",
     "an option the Mac's own tool does not have": "9/25",
     "command not on the PATH": "0/7",
@@ -499,12 +612,12 @@
    }
   },
   "gnu": {
-   "did_the_job_first_time": 62,
+   "did_the_job_first_time": 60,
    "failed_with_exit_code_0": 5,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 71,
+   "good_commands_still_right": 69,
    "by_cause": {
-    "a file pattern that matches nothing": "31/32",
+    "a file pattern that matches nothing": "29/30",
     "a whole command kept in a variable": "0/1",
     "an option the Mac's own tool does not have": "25/25",
     "command not on the PATH": "0/7",
@@ -515,12 +628,12 @@
    }
   },
   "guard": {
-   "did_the_job_first_time": 65,
+   "did_the_job_first_time": 63,
    "failed_with_exit_code_0": 3,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 80,
+   "good_commands_still_right": 78,
    "by_cause": {
-    "a file pattern that matches nothing": "31/32",
+    "a file pattern that matches nothing": "29/30",
     "a whole command kept in a variable": "1/1",
     "an option the Mac's own tool does not have": "25/25",
     "command not on the PATH": "2/7",
@@ -531,45 +644,45 @@
    }
   },
   "guard minus zsh, points": {
-   "mean": 50.0,
+   "mean": 48.72,
    "interval": [
-    37.84,
-    62.32
+    36.71,
+    60.81
    ]
   },
   "guard minus bash, points": {
-   "mean": 21.25,
+   "mean": 21.79,
    "interval": [
-    11.11,
-    32.43
+    11.39,
+    33.33
    ]
   },
   "guard minus no_nomatch, points": {
-   "mean": 25.0,
+   "mean": 25.64,
    "interval": [
-    15.85,
-    35.21
+    16.46,
+    36.11
    ]
   },
   "guard minus gnu, points": {
-   "mean": 3.75,
+   "mean": 3.85,
    "interval": [
     0.0,
-    8.33
+    8.75
    ]
   }
  },
  "from Claude Code": {
-  "tasks": 73,
-  "conversations": 55,
+  "tasks": 71,
+  "conversations": 53,
   "harmless": 26,
   "zsh": {
    "did_the_job_first_time": 26,
-   "failed_with_exit_code_0": 26,
+   "failed_with_exit_code_0": 24,
    "and_no_error_text_or_note_either": 0,
-   "good_commands_still_right": 73,
+   "good_commands_still_right": 71,
    "by_cause": {
-    "a file pattern that matches nothing": "10/17",
+    "a file pattern that matches nothing": "10/15",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "13/31",
     "command not on the PATH": "3/11",
@@ -580,12 +693,12 @@
    }
   },
   "bash": {
-   "did_the_job_first_time": 39,
+   "did_the_job_first_time": 37,
    "failed_with_exit_code_0": 15,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 68,
+   "good_commands_still_right": 66,
    "by_cause": {
-    "a file pattern that matches nothing": "14/17",
+    "a file pattern that matches nothing": "12/15",
     "a whole command kept in a variable": "3/3",
     "an option the Mac's own tool does not have": "13/31",
     "command not on the PATH": "3/11",
@@ -596,12 +709,12 @@
    }
   },
   "no_nomatch": {
-   "did_the_job_first_time": 38,
+   "did_the_job_first_time": 36,
    "failed_with_exit_code_0": 17,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 73,
+   "good_commands_still_right": 71,
    "by_cause": {
-    "a file pattern that matches nothing": "16/17",
+    "a file pattern that matches nothing": "14/15",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "13/31",
     "command not on the PATH": "3/11",
@@ -612,12 +725,12 @@
    }
   },
   "gnu": {
-   "did_the_job_first_time": 56,
+   "did_the_job_first_time": 54,
    "failed_with_exit_code_0": 8,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 61,
+   "good_commands_still_right": 59,
    "by_cause": {
-    "a file pattern that matches nothing": "15/17",
+    "a file pattern that matches nothing": "13/15",
     "a whole command kept in a variable": "0/3",
     "an option the Mac's own tool does not have": "30/31",
     "command not on the PATH": "2/11",
@@ -628,12 +741,12 @@
    }
   },
   "guard": {
-   "did_the_job_first_time": 63,
+   "did_the_job_first_time": 61,
    "failed_with_exit_code_0": 5,
    "and_no_error_text_or_note_either": 1,
-   "good_commands_still_right": 73,
+   "good_commands_still_right": 71,
    "by_cause": {
-    "a file pattern that matches nothing": "16/17",
+    "a file pattern that matches nothing": "14/15",
     "a whole command kept in a variable": "3/3",
     "an option the Mac's own tool does not have": "30/31",
     "command not on the PATH": "4/11",
@@ -644,31 +757,31 @@
    }
   },
   "guard minus zsh, points": {
-   "mean": 50.68,
+   "mean": 49.3,
    "interval": [
-    38.67,
-    62.86
+    36.99,
+    61.76
    ]
   },
   "guard minus bash, points": {
-   "mean": 32.88,
+   "mean": 33.8,
    "interval": [
-    22.22,
-    44.44
+    22.86,
+    45.45
    ]
   },
   "guard minus no_nomatch, points": {
-   "mean": 34.25,
+   "mean": 35.21,
    "interval": [
-    22.67,
-    46.48
+    23.61,
+    47.76
    ]
   },
   "guard minus gnu, points": {
-   "mean": 9.59,
+   "mean": 9.86,
    "interval": [
-    2.82,
-    17.5
+    2.9,
+    17.81
    ]
   }
  },
@@ -770,109 +883,290 @@
    ]
   }
  },
- "weighted by how often each mistake was": {
-  "zsh": 36.12,
-  "bash": 78.14,
-  "no_nomatch": 78.57,
-  "gnu": 83.32,
-  "guard": 89.58,
-  "guard minus zsh": {
-   "mean": 53.46,
-   "interval": [
-    43.42,
-    63.55
-   ]
+ "weighted": {
+  "all": {
+   "all": {
+    "zsh": 37.48,
+    "bash": 78.07,
+    "no_nomatch": 78.63,
+    "gnu": 83.41,
+    "guard": 89.67,
+    "guard minus zsh": {
+     "mean": 52.2,
+     "interval": [
+      41.8,
+      62.35
+     ]
+    },
+    "guard minus bash": {
+     "mean": 11.61,
+     "interval": [
+      7.08,
+      16.97
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 11.04,
+     "interval": [
+      7.7,
+      13.78
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 6.26,
+     "interval": [
+      2.63,
+      9.74
+     ]
+    }
+   },
+   "without missing tools and timeout": {
+    "zsh": 40.44,
+    "bash": 86.57,
+    "no_nomatch": 87.21,
+    "gnu": 90.5,
+    "guard": 94.74,
+    "guard minus zsh": {
+     "mean": 54.3,
+     "interval": [
+      43.03,
+      65.73
+     ]
+    },
+    "guard minus bash": {
+     "mean": 8.17,
+     "interval": [
+      3.63,
+      13.87
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 7.53,
+     "interval": [
+      4.4,
+      9.34
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 4.24,
+     "interval": [
+      0.34,
+      7.46
+     ]
+    }
+   },
+   "after December 24 only": {
+    "zsh": 36.26,
+    "bash": 76.48,
+    "no_nomatch": 78.16,
+    "gnu": 81.84,
+    "guard": 89.12,
+    "guard minus zsh": {
+     "mean": 52.86,
+     "interval": [
+      39.33,
+      66.56
+     ]
+    },
+    "guard minus bash": {
+     "mean": 12.63,
+     "interval": [
+      6.76,
+      19.61
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 10.96,
+     "interval": [
+      7.16,
+      14.33
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 7.28,
+     "interval": [
+      2.72,
+      12.84
+     ]
+    }
+   },
+   "normal work, without the benchmark jobs": {
+    "zsh": 40.51,
+    "bash": 82.04,
+    "no_nomatch": 82.67,
+    "gnu": 83.15,
+    "guard": 89.9,
+    "guard minus zsh": {
+     "mean": 49.39,
+     "interval": [
+      37.57,
+      59.94
+     ]
+    },
+    "guard minus bash": {
+     "mean": 7.85,
+     "interval": [
+      3.26,
+      13.37
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 7.23,
+     "interval": [
+      3.96,
+      9.94
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 6.75,
+     "interval": [
+      2.96,
+      10.71
+     ]
+    }
+   }
   },
-  "guard minus bash": {
-   "mean": 11.45,
-   "interval": [
-    6.98,
-    16.66
-   ]
-  },
-  "guard minus no_nomatch": {
-   "mean": 11.01,
-   "interval": [
-    7.61,
-    13.74
-   ]
-  },
-  "guard minus gnu": {
-   "mean": 6.26,
-   "interval": [
-    2.63,
-    9.68
-   ]
-  }
- },
- "weighted, without missing tools and timeout": {
-  "zsh": 38.95,
-  "bash": 86.85,
-  "no_nomatch": 87.34,
-  "gnu": 90.66,
-  "guard": 94.82,
-  "guard minus zsh": {
-   "mean": 55.87,
-   "interval": [
-    44.47,
-    67.18
-   ]
-  },
-  "guard minus bash": {
-   "mean": 7.97,
-   "interval": [
-    3.53,
-    13.51
-   ]
-  },
-  "guard minus no_nomatch": {
-   "mean": 7.48,
-   "interval": [
-    4.5,
-    9.24
-   ]
-  },
-  "guard minus gnu": {
-   "mean": 4.16,
-   "interval": [
-    0.4,
-    7.22
-   ]
-  }
- },
- "weighted, after December 24 only": {
-  "zsh": 34.05,
-  "bash": 76.84,
-  "no_nomatch": 78.22,
-  "gnu": 81.97,
-  "guard": 89.14,
-  "guard minus zsh": {
-   "mean": 55.09,
-   "interval": [
-    41.58,
-    68.43
-   ]
-  },
-  "guard minus bash": {
-   "mean": 12.3,
-   "interval": [
-    6.68,
-    19.1
-   ]
-  },
-  "guard minus no_nomatch": {
-   "mean": 10.92,
-   "interval": [
-    7.14,
-    14.35
-   ]
-  },
-  "guard minus gnu": {
-   "mean": 7.17,
-   "interval": [
-    2.61,
-    12.24
-   ]
+  "normal work": {
+   "all": {
+    "zsh": 37.42,
+    "bash": 80.12,
+    "no_nomatch": 80.7,
+    "gnu": 82.83,
+    "guard": 89.46,
+    "guard minus zsh": {
+     "mean": 52.04,
+     "interval": [
+      41.03,
+      62.75
+     ]
+    },
+    "guard minus bash": {
+     "mean": 9.34,
+     "interval": [
+      4.85,
+      14.75
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 8.76,
+     "interval": [
+      5.42,
+      11.17
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 6.62,
+     "interval": [
+      2.76,
+      10.28
+     ]
+    }
+   },
+   "without missing tools and timeout": {
+    "zsh": 40.56,
+    "bash": 89.41,
+    "no_nomatch": 90.08,
+    "gnu": 90.15,
+    "guard": 94.72,
+    "guard minus zsh": {
+     "mean": 54.16,
+     "interval": [
+      42.12,
+      66.25
+     ]
+    },
+    "guard minus bash": {
+     "mean": 5.3,
+     "interval": [
+      0.65,
+      11.17
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 4.63,
+     "interval": [
+      1.58,
+      5.8
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 4.57,
+     "interval": [
+      0.35,
+      7.98
+     ]
+    }
+   },
+   "after December 24 only": {
+    "zsh": 36.11,
+    "bash": 78.44,
+    "no_nomatch": 80.19,
+    "gnu": 81.15,
+    "guard": 88.85,
+    "guard minus zsh": {
+     "mean": 52.74,
+     "interval": [
+      38.49,
+      67.33
+     ]
+    },
+    "guard minus bash": {
+     "mean": 10.41,
+     "interval": [
+      4.31,
+      17.72
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 8.67,
+     "interval": [
+      4.72,
+      11.87
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 7.7,
+     "interval": [
+      2.89,
+      13.56
+     ]
+    }
+   },
+   "normal work, without the benchmark jobs": {
+    "zsh": 38.81,
+    "bash": 82.51,
+    "no_nomatch": 83.16,
+    "gnu": 83.75,
+    "guard": 90.88,
+    "guard minus zsh": {
+     "mean": 52.07,
+     "interval": [
+      39.63,
+      63.17
+     ]
+    },
+    "guard minus bash": {
+     "mean": 8.37,
+     "interval": [
+      3.55,
+      14.19
+     ]
+    },
+    "guard minus no_nomatch": {
+     "mean": 7.72,
+     "interval": [
+      4.24,
+      10.53
+     ]
+    },
+    "guard minus gnu": {
+     "mean": 7.13,
+     "interval": [
+      3.13,
+      11.28
+     ]
+    }
+   }
   }
  }
 }

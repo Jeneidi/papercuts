@@ -21,7 +21,8 @@
   "conversation": "c01",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-002",
@@ -43,7 +44,8 @@
   "conversation": "c02",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-003",
@@ -67,7 +69,8 @@
   "conversation": "c03",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-004",
@@ -92,7 +95,8 @@
   "conversation": "c01",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-005",
@@ -114,7 +118,8 @@
   "conversation": "c04",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-006",
@@ -142,7 +147,8 @@
   "conversation": "c05",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-007",
@@ -162,7 +168,8 @@
   "conversation": "c06",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-008",
@@ -189,7 +196,8 @@
   "conversation": "c07",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-009",
@@ -213,7 +221,8 @@
   "conversation": "c08",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-010",
@@ -245,7 +254,8 @@
   "conversation": "c09",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-011",
@@ -267,7 +277,8 @@
   "conversation": "c10",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-012",
@@ -293,7 +304,8 @@
   "conversation": "c11",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-013",
@@ -316,7 +328,8 @@
   "conversation": "c04",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-014",
@@ -341,7 +354,8 @@
   "conversation": "c04",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-015",
@@ -365,7 +379,8 @@
   "conversation": "c12",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-016",
@@ -390,7 +405,8 @@
   "conversation": "c13",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-017",
@@ -417,7 +433,8 @@
   "conversation": "c05",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-018",
@@ -446,7 +463,8 @@
   "conversation": "c02",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-019",
@@ -476,7 +494,8 @@
   "conversation": "c07",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-020",
@@ -496,7 +515,8 @@
   "conversation": "c14",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-021",
@@ -521,7 +541,8 @@
   "conversation": "c02",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-022",
@@ -545,7 +566,8 @@
   "conversation": "c01",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-023",
@@ -569,7 +591,8 @@
   "conversation": "c12",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-024",
@@ -595,7 +618,8 @@
   "conversation": "c07",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-025",
@@ -620,7 +644,8 @@
   "conversation": "c09",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-026",
@@ -648,7 +673,8 @@
   "conversation": "c08",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-027",
@@ -670,7 +696,8 @@
   "conversation": "c15",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-028",
@@ -707,7 +734,8 @@
   "conversation": "c16",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-029",
@@ -737,7 +765,8 @@
   "conversation": "c09",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-030",
@@ -766,7 +795,8 @@
   "conversation": "c08",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-031",
@@ -789,7 +819,8 @@
   "conversation": "c10",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-032",
@@ -816,7 +847,8 @@
   "conversation": "c17",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-033",
@@ -845,7 +877,8 @@
   "conversation": "c17",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-034",
@@ -868,7 +901,8 @@
   "conversation": "c18",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-035",
@@ -896,7 +930,8 @@
   "conversation": "c03",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-036",
@@ -919,7 +954,8 @@
   "conversation": "c13",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-037",
@@ -941,7 +977,8 @@
   "conversation": "c19",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-038",
@@ -968,7 +1005,8 @@
   "conversation": "c16",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-039",
@@ -1000,7 +1038,8 @@
   "conversation": "c05",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-040",
@@ -1027,7 +1066,8 @@
   "conversation": "c17",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-041",
@@ -1060,7 +1100,8 @@
   "conversation": "c16",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-042",
@@ -1090,7 +1131,8 @@
   "conversation": "c20",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-043",
@@ -1111,7 +1153,8 @@
   "conversation": "c21",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-044",
@@ -1138,7 +1181,8 @@
   "conversation": "c10",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-045",
@@ -1166,7 +1210,8 @@
   "conversation": "c19",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-046",
@@ -1190,7 +1235,8 @@
   "conversation": "c22",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-047",
@@ -1215,7 +1261,8 @@
   "conversation": "c20",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-048",
@@ -1240,7 +1287,8 @@
   "conversation": "c03",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-049",
@@ -1261,7 +1309,8 @@
   "conversation": "c14",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-050",
@@ -1285,7 +1334,8 @@
   "conversation": "c12",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-051",
@@ -1315,7 +1365,8 @@
   "conversation": "c20",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-052",
@@ -1336,7 +1387,8 @@
   "conversation": "c18",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-053",
@@ -1358,7 +1410,8 @@
   "conversation": "c18",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-054",
@@ -1382,7 +1435,8 @@
   "conversation": "c23",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-055",
@@ -1402,7 +1456,8 @@
   "conversation": "c21",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-056",
@@ -1430,7 +1485,8 @@
   "conversation": "c24",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-057",
@@ -1459,7 +1515,8 @@
   "conversation": "c25",
   "agent": "Codex",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-058",
@@ -1483,7 +1540,8 @@
   "conversation": "c26",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-059",
@@ -1509,7 +1567,8 @@
   "conversation": "c24",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-060",
@@ -1537,7 +1596,8 @@
   "conversation": "c27",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-061",
@@ -1559,31 +1619,8 @@
   "conversation": "c11",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
- },
- {
-  "id": "last-062",
-  "cause": "a file pattern that matches nothing",
-  "harmless": false,
-  "task": "List the names of the .txt files in this garden folder, then print the line 'garden-done'.",
-  "files": {
-   "tulip_beds.txt": "Plant 40 bulbs along the south fence.\n",
-   "compost_rota.txt": "Turn the heap every second Sunday.\n",
-   "shed_plan.md": "Shelves on the north wall.\n"
-  },
-  "right": "ls *.txt; echo garden-done",
-  "wrong": "ls *.txt(N); echo garden-done",
-  "must_print": [
-   "tulip_beds.txt",
-   "compost_rota.txt"
-  ],
-  "must_not_print": [
-   "shed_plan.md"
-  ],
-  "conversation": "c28",
-  "agent": "Claude Code",
-  "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-063",
@@ -1614,7 +1651,8 @@
   "conversation": "c27",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-064",
@@ -1636,7 +1674,8 @@
   "conversation": "c29",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-065",
@@ -1659,7 +1698,8 @@
   "conversation": "c30",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-066",
@@ -1681,7 +1721,8 @@
   "conversation": "c31",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-067",
@@ -1702,7 +1743,8 @@
   "conversation": "c21",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-068",
@@ -1726,7 +1768,8 @@
   "conversation": "c32",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-069",
@@ -1749,7 +1792,8 @@
   "conversation": "c13",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-070",
@@ -1781,7 +1825,8 @@
   "conversation": "c32",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-071",
@@ -1810,7 +1855,8 @@
   "conversation": "c15",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-072",
@@ -1834,7 +1880,8 @@
   "conversation": "c33",
   "agent": "Codex",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-073",
@@ -1859,7 +1906,8 @@
   "conversation": "c34",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-074",
@@ -1883,7 +1931,8 @@
   "conversation": "c24",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-075",
@@ -1909,7 +1958,8 @@
   "conversation": "c33",
   "agent": "Codex",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-076",
@@ -1934,7 +1984,8 @@
   "conversation": "c27",
   "agent": "Claude Code",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  },
  {
   "id": "last-077",
@@ -1961,7 +2012,8 @@
   "conversation": "c11",
   "agent": "Claude Code",
   "fresh": true,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": true
  },
  {
   "id": "last-078",
@@ -1986,6 +2038,7 @@
   "conversation": "c25",
   "agent": "Codex",
   "fresh": false,
-  "after_december_24": true
+  "after_december_24": true,
+  "benchmark_job": false
  }
 ]

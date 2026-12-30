@@ -22,7 +22,7 @@ def answer(h: dict) -> dict | None:
         r = h.get("tool_response")
         out = "\n".join(str(r.get(k) or "") for k in ("stdout", "stderr")) if isinstance(r, dict) else str(r)
         if lines := list(dict.fromkeys(SHELL.findall(out)))[:5]:
-            return {"additionalContext": "The exit code says success, but the output holds an error from the shell, so a part of this command may have done nothing: " + "; ".join(x[:200] for x in lines)}
+            return {"additionalContext": "The exit code says success, but the output holds an error from the shell, so a part of this command may have done nothing: " + "; ".join("".join(c for c in x[:200] if c.isprintable()) for x in lines)}
     return None
 
 

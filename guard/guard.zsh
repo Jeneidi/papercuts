@@ -81,19 +81,27 @@ fi
 
 # AB="agent-browser --session s"; $AB open      bash splits $AB into words, zsh looks for one program with the whole text as its name.
 # If the command keeps a command or options in a variable, a bare $AB is split here too. "$AB" stays whole, and so does a path with a space.
-_rest=$_pc
+# Only the first 20,000 characters and 20 such variables are read, so a long file inside a command costs little. A text that is only printed, or that follows --, stays whole: msg="-n is an option"; echo $msg
+_rest=${_pc[1,20000]} _scan=$_rest
+_start="(eval '|[;|&({\`"$'\n'"]|(do|then|else|if|while|!)[[:space:]])[[:space:]]*"
+_same="([^;|&(\`\"'"$'\n'"]|\"[^\"\`(]*\"|'[^']*')"  # what can stand between a tool and its argument, quoted text whole
 _set='(^|[^A-Za-z0-9_$])([A-Za-z_][A-Za-z0-9_]*)=["'\'']([^"'\''[:space:]]+)[[:space:]]+([^"'\''[:space:]][^"'\''[:space:]]?)'
-while [[ $_rest =~ $_set ]]; do
+while (( _n++ < 20 )) && [[ $_rest =~ $_set ]]; do
   _var=$match[2] _word=$match[3] _next=$match[4] _rest=${_rest[MEND+1,-1]}
   _use="[$]($_var|[{]${_var}[}])([[:space:];|&)']|$)"
   if [[ $_word == -[-A-Za-z]* ]]; then
-    [[ $_pc =~ "\\[[^]]*$_use" ]] && continue  # [ $AB = x ] compares it, so it is text
-  elif [[ $_next != -[-A-Za-z] && ! -x $_word ]] && { [[ $_word == */* ]] || ! whence -- $_word >/dev/null } || [[ ! $_pc =~ "(eval '|[;|&({\`"$'\n'"]|(do|then|else|if|while|!)[[:space:]])[[:space:]]*$_use" ]]; then
+    [[ $_scan =~ "\\[[^]]*$_use" ]] && continue  # [ $AB = x ] compares it, so it is text
+    _text=$_scan
+    while [[ $_text =~ "($_start(echo|print|printf)|[[:blank:]]--)[[:blank:]]$_same*$_use" ]]; do
+      _text=${_text[1,MBEGIN-1]}${_text[MEND,-1]}
+    done
+    [[ $_text =~ $_use ]] || continue
+  elif [[ $_next != -[-A-Za-z] && ! -x $_word ]] && { [[ $_word == */* ]] || ! whence -- $_word >/dev/null } || [[ ! $_scan =~ "$_start$_use" ]]; then
     continue  # a path with a space, or never used as a command
   fi
   alias -g "\$$_var=\${=$_var}" "\${$_var}=\${=$_var}"
 done
-unset _set _var _next
+unset _set _var _next _scan _start _same _text
 
 # Claude Code switches glob qualifiers such as *.txt(N) off, because some of them run code: *(e:'command':). They stay off here too.
 # But a word that ends in a harmless one, which only sorts or filters, is looked up on its own: an alias for exactly that word calls a function

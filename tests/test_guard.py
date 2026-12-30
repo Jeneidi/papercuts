@@ -2,13 +2,16 @@ import getpass
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from shell import run
+from shell import quote, run
 from guard import answer, settings
 
 FILES = {"a.txt": "hello\n", "src/b.py": "needle\n"}
@@ -46,8 +49,24 @@ def test_a_command_or_options_in_a_variable_are_split_but_a_path_is_not():
     files = {"tool": "#!/bin/sh\nprintf '<%s>' \"$@\"; echo\n", "my dir/run": "#!/bin/sh\necho ran\n"}
     for cmd, want in {'T="./tool --s x"; $T "a b"': "<--s><x><a b>\n", 'cd . && T="./tool -q" && echo "$($T c)"': "<-q><c>\n", "S='--s x'; ./tool $S; ./tool \"$S\"": "<--s><x>\n<--s x>\n"}.items():
         assert run(cmd, files, shell="guard") == (want, 0) and run(cmd, files)[0] != want, cmd
-    for cmd in ('D="my dir"; ls $D; ls "$D"', 'P="my dir/run"; $P', 'P="$PWD/my dir/run"; $P', 'M="echo is text"; echo $M', 'S="--s x"; [[ $S == "--s x" ]] && echo same', 'S="--s x"; [ $S = y ]; echo $?', 'X="nope a"; $X'):
+    # text that is only printed, or that follows --, is not split, but a tool in the same command still gets its options
+    for cmd, want in {'S="--s x"; echo "it;" $S; ./tool $S': "it; --s x\n<--s><x>\n", 'S="--s x"; echo "$(./tool $S)"': "<--s><x>\n"}.items():
+        assert run(cmd, files, shell="guard") == (want, 0), cmd
+    for cmd in ('M="-n hello there"; echo $M; printf "%s|" ${M}', 'F="-old name"; touch -- $F; ls', 'D="my dir"; ls $D; ls "$D"', 'P="my dir/run"; $P', 'P="$PWD/my dir/run"; $P', 'M="echo is text"; echo $M', 'S="--s x"; [[ $S == "--s x" ]] && echo same', 'S="--s x"; [ $S = y ]; echo $?', 'X="nope a"; $X'):
         assert run(cmd, files, shell="guard") == run(cmd, files), cmd
+
+
+def test_a_long_file_inside_a_command_costs_little():
+    long = "cat <<'E' > /dev/null\n" + "".join(f'export X{i}="hello words"; $X{i}\n' for i in range(2000)) + "E\n"
+    used = lambda src: min(cpu(f"{src}: || eval " + quote(long)) for _ in range(3))
+    assert used(f"source '{ROOT}/guard/guard.zsh'; ") - used("") < 1  # it was 6 seconds before the scan had a limit
+
+
+def cpu(script):
+    before = os.times()
+    subprocess.run(["/bin/zsh", "-f", "-c", script], check=True, capture_output=True, stdin=subprocess.DEVNULL)
+    after = os.times()
+    return after.children_user + after.children_system - before.children_user - before.children_system
 
 
 def test_harmless_qualifiers_work_again():
@@ -78,7 +97,8 @@ def test_the_agent_is_told_when_part_of_a_successful_command_did_nothing():
     assert hook("PostToolUse", tool_input={"command": "x"}, tool_response={"stdout": "command not found: x", "stderr": ""}) is None
 
 
-def test_the_hook_as_claude_code_calls_it(tmp_path):
+def test_the_hook_as_claude_code_calls_it():
+    tmp_path = Path(tempfile.mkdtemp())
     subprocess.run(["/usr/bin/python3", "-m", "py_compile", ROOT / "guard/guard.py"], check=True)  # the Mac's own Python is 3.9
     cmd = settings()["hooks"]["SessionStart"][0]["hooks"][0]["command"]
     env = {**os.environ, "CLAUDE_ENV_FILE": str(tmp_path / "env")}
@@ -86,6 +106,7 @@ def test_the_hook_as_claude_code_calls_it(tmp_path):
     assert (p.returncode, p.stdout, p.stderr) == (0, "", "")
     (tmp_path / "a.txt").write_text("hello\n")
     p = subprocess.run(["/bin/zsh", "-f", "-c", (tmp_path / "env").read_text() + "cat *.txt *.md 2>/dev/null; timeout 5 echo ok"], cwd=tmp_path, capture_output=True, text=True)
+    shutil.rmtree(tmp_path)
     assert p.stdout == "hello\nok\n"
 
 
@@ -118,3 +139,7 @@ def test_nothing_private_is_published():
     for p in [*ROOT.glob("*.json*"), *ROOT.glob("tasks/*.json")]:
         found = re.findall(r"var[/-]folders[/-](?!xx)\w\w[/-]\w+|/Users/(?!user\b|you\b|me\b|name\b|\$)\w+|\b%s\b" % re.escape(getpass.getuser()), p.read_text())
         assert not found, (p.name, found[:3])
+
+
+def load_tests(loader, tests, pattern):  # so Python's own unittest runs these files, with nothing to install. pytest works too.
+    return unittest.TestSuite(unittest.FunctionTestCase(f) for name, f in globals().items() if name.startswith("test_"))

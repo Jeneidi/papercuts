@@ -78,7 +78,7 @@ def main() -> None:
     often = Path(a.tests).with_name(Path(a.tests).stem + "-causes.json")
     if often.exists():
         n = {(s, i): sum(len(r["commands"]) for r in rs) / len(rs) for s in a.shells for i in group if (rs := [r for r in rows if r["shell"] == s and r["id"] == i])}
-        res["commands, weighted by how often each mistake was"] = weighted(tasks, lambda s, i: n[s, i], dict(json.loads(often.read_text())), a.shells)
+        res["commands, weighted"] = {logs: weighted(tasks, lambda s, i: n[s, i], counts, a.shells) for logs, counts in json.loads(often.read_text()).items()}
     res["tasks"], res["tries"], res["cost"] = len({r["id"] for r in rows}), len(rows), round(sum(r["cost"] for r in rows), 2)
     out.with_name(out.stem + "-results.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))

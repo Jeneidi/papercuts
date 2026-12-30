@@ -1,7 +1,9 @@
 """Read raw Claude Code or Codex logs and keep every shell command with how it ended. Output stays in private/.
 
 python3 mine.py ~/.claude/projects private/calls.jsonl
-python3 mine.py ~/.codex/sessions private/codex.jsonl"""
+python3 mine.py ~/.codex/sessions private/codex.jsonl
+
+private/leave_out.txt can name folders to skip, one pattern a line: where you test the guard, or where another tool's benchmark runs."""
 import hashlib
 import json
 import re
@@ -92,8 +94,13 @@ def codex_calls(path: Path):
     yield {"broken": broken, "unfinished": len(open_calls)}
 
 
+def folders_to_skip(file: Path = Path("private/leave_out.txt")) -> re.Pattern | None:
+    lines = file.read_text().split() if file.exists() else []
+    return re.compile("|".join(lines)) if lines else None
+
+
 def main(root: Path, out: Path) -> None:
-    seen, n = set(), dict(files=0, bytes=0, calls=0, repeats=0, broken=0, unfinished=0)
+    seen, n, skip = set(), dict(files=0, bytes=0, calls=0, repeats=0, left_out=0, broken=0, unfinished=0), folders_to_skip()
     with open(out, "w") as f:
         for p in sorted(root.rglob("*.jsonl")):
             n["files"] += 1
@@ -108,6 +115,9 @@ def main(root: Path, out: Path) -> None:
                     n["repeats"] += 1
                 else:
                     seen.add(r["id"])
+                    if skip and skip.search(r["cwd"]):
+                        n["left_out"] += 1
+                        continue
                     n["calls"] += 1
                     f.write(json.dumps(r) + "\n")
     print(json.dumps(n))

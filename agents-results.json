@@ -1,52 +1,52 @@
 {
  "both": {
   "right": {
-   "zsh": 96.39,
-   "no_nomatch": 95.78,
-   "guard": 98.19,
+   "zsh": 96.3,
+   "no_nomatch": 95.68,
+   "guard": 98.15,
    "guard minus zsh": {
-    "mean": 1.81,
+    "mean": 1.85,
     "interval": [
-     -0.6,
-     4.22
+     -0.62,
+     4.32
     ]
    },
    "guard minus no_nomatch": {
-    "mean": 2.41,
+    "mean": 2.47,
     "interval": [
      0.0,
-     5.42
+     5.56
     ]
    }
   },
   "commands": {
-   "zsh": 2.08,
-   "no_nomatch": 1.78,
-   "guard": 1.46,
+   "zsh": 2.07,
+   "no_nomatch": 1.8,
+   "guard": 1.47,
    "guard minus zsh": {
-    "mean": -0.62,
+    "mean": -0.6,
     "interval": [
-     -0.77,
-     -0.48
+     -0.76,
+     -0.46
     ]
    },
    "guard minus no_nomatch": {
-    "mean": -0.32,
+    "mean": -0.33,
     "interval": [
-     -0.46,
-     -0.18
+     -0.47,
+     -0.19
     ]
    }
   },
   "cents": {
-   "zsh": 1.25,
-   "no_nomatch": 0.97,
-   "guard": 0.87,
+   "zsh": 1.26,
+   "no_nomatch": 0.99,
+   "guard": 0.88,
    "guard minus zsh": {
     "mean": -0.38,
     "interval": [
      -0.51,
-     -0.26
+     -0.25
     ]
    },
    "guard minus no_nomatch": {
@@ -60,39 +60,39 @@
  },
  "claude-haiku-5-5": {
   "right": {
-   "zsh": 95.18,
-   "no_nomatch": 92.77,
-   "guard": 97.59,
+   "zsh": 95.06,
+   "no_nomatch": 92.59,
+   "guard": 97.53,
    "guard minus zsh": {
-    "mean": 2.41,
+    "mean": 2.47,
     "interval": [
      0.0,
-     6.02
+     6.17
     ]
    },
    "guard minus no_nomatch": {
-    "mean": 4.82,
+    "mean": 4.94,
     "interval": [
-     1.2,
-     9.64
+     1.23,
+     9.88
     ]
    }
   },
   "commands": {
-   "zsh": 2.18,
-   "no_nomatch": 1.9,
-   "guard": 1.49,
+   "zsh": 2.17,
+   "no_nomatch": 1.93,
+   "guard": 1.51,
    "guard minus zsh": {
-    "mean": -0.69,
+    "mean": -0.67,
     "interval": [
-     -0.88,
-     -0.51
+     -0.85,
+     -0.48
     ]
    },
    "guard minus no_nomatch": {
-    "mean": -0.41,
+    "mean": -0.42,
     "interval": [
-     -0.61,
+     -0.63,
      -0.23
     ]
    }
@@ -100,7 +100,7 @@
   "cents": {
    "zsh": 0.45,
    "no_nomatch": 0.39,
-   "guard": 0.31,
+   "guard": 0.32,
    "guard minus zsh": {
     "mean": -0.14,
     "interval": [
@@ -109,9 +109,9 @@
     ]
    },
    "guard minus no_nomatch": {
-    "mean": -0.07,
+    "mean": -0.08,
     "interval": [
-     -0.11,
+     -0.12,
      -0.04
     ]
    }
@@ -119,83 +119,104 @@
  },
  "claude-sonnet-5-6": {
   "right": {
-   "zsh": 97.59,
-   "no_nomatch": 98.8,
-   "guard": 98.8,
+   "zsh": 97.53,
+   "no_nomatch": 98.77,
+   "guard": 98.77,
    "guard minus zsh": {
-    "mean": 1.2,
+    "mean": 1.23,
     "interval": [
-     -2.41,
-     4.82
+     -2.47,
+     4.94
     ]
    },
    "guard minus no_nomatch": {
     "mean": 0.0,
     "interval": [
-     -3.61,
-     3.61
+     -3.7,
+     3.7
     ]
    }
   },
   "commands": {
    "zsh": 1.98,
-   "no_nomatch": 1.65,
-   "guard": 1.42,
+   "no_nomatch": 1.67,
+   "guard": 1.43,
    "guard minus zsh": {
-    "mean": -0.55,
+    "mean": -0.54,
     "interval": [
      -0.73,
-     -0.36
+     -0.35
     ]
    },
    "guard minus no_nomatch": {
     "mean": -0.23,
     "interval": [
-     -0.36,
+     -0.38,
      -0.07
     ]
    }
   },
   "cents": {
-   "zsh": 2.05,
-   "no_nomatch": 1.56,
-   "guard": 1.43,
+   "zsh": 2.07,
+   "no_nomatch": 1.58,
+   "guard": 1.44,
    "guard minus zsh": {
     "mean": -0.63,
     "interval": [
-     -0.86,
-     -0.38
+     -0.87,
+     -0.37
     ]
    },
    "guard minus no_nomatch": {
     "mean": -0.13,
     "interval": [
      -0.29,
-     0.06
+     0.07
     ]
    }
   }
  },
- "commands, weighted by how often each mistake was": {
-  "zsh": 2.13,
-  "no_nomatch": 1.62,
-  "guard": 1.47,
-  "guard minus zsh": {
-   "mean": -0.66,
-   "interval": [
-    -0.84,
-    -0.45
-   ]
+ "commands, weighted": {
+  "all": {
+   "zsh": 2.12,
+   "no_nomatch": 1.63,
+   "guard": 1.48,
+   "guard minus zsh": {
+    "mean": -0.64,
+    "interval": [
+     -0.83,
+     -0.43
+    ]
+   },
+   "guard minus no_nomatch": {
+    "mean": -0.15,
+    "interval": [
+     -0.33,
+     0.06
+    ]
+   }
   },
-  "guard minus no_nomatch": {
-   "mean": -0.15,
-   "interval": [
-    -0.32,
-    0.06
-   ]
+  "normal work": {
+   "zsh": 2.13,
+   "no_nomatch": 1.62,
+   "guard": 1.49,
+   "guard minus zsh": {
+    "mean": -0.64,
+    "interval": [
+     -0.84,
+     -0.43
+    ]
+   },
+   "guard minus no_nomatch": {
+    "mean": -0.13,
+    "interval": [
+     -0.31,
+     0.09
+    ]
+   }
   }
  },
- "tasks": 83,
- "tries": 498,
- "cost": 5.13
+ "tasks": 81,
+ "tries": 486,
+ "cost": 5.07
 }

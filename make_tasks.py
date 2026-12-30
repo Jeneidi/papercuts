@@ -1,7 +1,7 @@
 """Turn logged mistakes into public tasks: neutral story, made-up files, a right command, and the same kind of mistake.
 A model writes them from the private log. It is told nothing about the guard. Each task is checked by running it, and gets three attempts.
 
-python3 make_tasks.py tasks/last.json private/used.json 3 12 private/later.jsonl     at most 3 per conversation, seed 12 (held-out.json: 2 and 11)"""
+python3 make_tasks.py tasks/work.json private/used.json 8 13 private/work.jsonl     at most 8 per conversation, seed 13 (last.json: 3 and 12, held-out.json: 2 and 11)"""
 import json
 import random
 import re
@@ -110,7 +110,7 @@ def main(out: str, used: str, most: str, seed: str, *calls: str) -> None:
              for n, r in enumerate(rows, 1) if (t := got[n][0])]
     Path(out).write_text(json.dumps(tasks, indent=1, ensure_ascii=False) + "\n")
     # how often each mistake really was, since a few per conversation favour the kinds that are spread thin
-    Path(out).with_name(Path(out).stem + "-causes.json").write_text(json.dumps(Counter(cause(r["output"], r["command"]) for r in found).most_common(), indent=1) + "\n")
+    Path(out).with_name(Path(out).stem + "-causes.json").write_text(json.dumps({"all": dict(Counter(cause(r["output"], r["command"]) for r in found).most_common())}, indent=1) + "\n")
     print(f"{len(found)} mistakes, {len(taken)} conversations, {len(rows)} drawn, {len(tasks)} tasks, ${sum(c for _, c in got.values()):.2f}")
     print("drawn, but no fair task after three attempts:", dict(Counter(cause(r["output"], r["command"]) for n, r in enumerate(rows, 1) if not got[n][0])))
 

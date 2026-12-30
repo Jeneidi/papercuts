@@ -1,7 +1,7 @@
 """Run each logged mistake once in every shell. Does the command do its job the first time? Writes first-run-<name of the tests>.jsonl and ...-results.json.
 
-python3 first_run.py tasks/last.json          runs everything
-python3 first_run.py tasks/last.json score    counts the saved runs again"""
+python3 first_run.py tasks/work.json          runs everything
+python3 first_run.py tasks/work.json score    counts the saved runs again"""
 import json
 import random
 import re
@@ -51,14 +51,14 @@ def main(tests: str, again: str = "run") -> None:
 def score(tests: str, tasks: list[dict], rows: list[dict]) -> None:
     get = {(r["command"], r["shell"], r["id"]): r for r in rows}
     parts = {"all": tasks, "a tool missing from the PATH left out": [t for t in tasks if t["cause"] != PATH], "the real mistake did harm": [t for t in tasks if not t["harmless"]],
-             "after December 24 only": [t for t in tasks if t["after_december_24"]], "conversations that gave nothing to an earlier set": [t for t in tasks if t.get("fresh")], **{f"from {a}": [t for t in tasks if t.get("agent") == a] for a in ("Claude Code", "Codex")}}
+             "after December 24 only": [t for t in tasks if t["after_december_24"]], "normal work, without the benchmark jobs": [t for t in tasks if not t.get("benchmark_job")], "conversations that gave nothing to an earlier set": [t for t in tasks if t.get("fresh")], **{f"from {a}": [t for t in tasks if t.get("agent") == a] for a in ("Claude Code", "Codex")}}
     res = {name: summary(part, get) for name, part in parts.items() if part}
     if (often := Path(tests).with_name(Path(tests).stem + "-causes.json")).exists():
-        value, counts = lambda s, i: 100 * get["wrong", s, i]["passed"], dict(json.loads(often.read_text()))
-        res["weighted by how often each mistake was"] = weighted(tasks, value, counts, SHELLS)
-        # neither my own tool folders nor an old macOS: what is left for someone else on a new Mac
-        res["weighted, without missing tools and timeout"] = weighted([t for t in tasks if t["cause"] not in (PATH, "timeout is not on a Mac")], value, counts, SHELLS)
-        res["weighted, after December 24 only"] = weighted(parts["after December 24 only"], value, counts, SHELLS)
+        # missing tools and timeout are about my own tool folders and an old macOS. Without them: what is left for someone else on a new Mac
+        parts["without missing tools and timeout"] = [t for t in tasks if t["cause"] not in (PATH, "timeout is not on a Mac")]
+        # each kind of mistake counts as often as it was in all logs, or in the logs of normal work only
+        res["weighted"] = {logs: {name: weighted(parts[name], lambda s, i: 100 * get["wrong", s, i]["passed"], counts, SHELLS)
+                                  for name in ("all", "without missing tools and timeout", "after December 24 only", "normal work, without the benchmark jobs")} for logs, counts in json.loads(often.read_text()).items()}
     Path(f"first-run-{Path(tests).stem}-results.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res["all"], indent=1))
 

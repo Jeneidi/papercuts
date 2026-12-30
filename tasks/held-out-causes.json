@@ -1,34 +1,22 @@
-[
- [
-  "a file pattern that matches nothing",
-  286
- ],
- [
-  "quote the pattern: --include=*.py",
-  70
- ],
- [
-  "command not on the PATH",
-  51
- ],
- [
-  "an option the Mac's own tool does not have",
-  39
- ],
- [
-  "quote the address: ?a=b",
-  33
- ],
- [
-  "quoting or syntax",
-  18
- ],
- [
-  "timeout is not on a Mac",
-  13
- ],
- [
-  "a whole command kept in a variable",
-  11
- ]
-]
+{
+ "all": {
+  "a file pattern that matches nothing": 283,
+  "quote the pattern: --include=*.py": 70,
+  "command not on the PATH": 49,
+  "an option the Mac's own tool does not have": 39,
+  "quote the address: ?a=b": 33,
+  "quoting or syntax": 18,
+  "timeout is not on a Mac": 13,
+  "a whole command kept in a variable": 11
+ },
+ "normal work": {
+  "a file pattern that matches nothing": 277,
+  "quote the pattern: --include=*.py": 66,
+  "command not on the PATH": 47,
+  "quote the address: ?a=b": 33,
+  "quoting or syntax": 17,
+  "timeout is not on a Mac": 13,
+  "an option the Mac's own tool does not have": 12,
+  "a whole command kept in a variable": 11
+ }
+}
