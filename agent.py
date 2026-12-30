@@ -1,7 +1,7 @@
 """Does the mistake reach the user? A model gets a task, its first command is the logged mistake, and it carries on to a final answer.
 The arms differ only in the shell. Every command runs in the sandbox of shell.py. Finished tries are never repeated.
 
-python3 agent.py tasks/final.json agents.jsonl"""
+python3 agent.py tasks/held-out.json agents.jsonl"""
 import argparse
 import importlib
 import json
@@ -9,8 +9,8 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from first_run import interval
-from shell import note, run
+from first_run import interval, weighted
+from shell import note, public, run
 
 ask, command = (getattr(importlib.import_module("try"), n) for n in ("ask", "command"))
 TURNS = 6
@@ -25,7 +25,7 @@ def look(cmd: str, before: list[str], files: dict, shell: str) -> str:
     """What the agent sees. Earlier commands are run again first, silently, so their files are there."""
     out, code = run(cmd, files, 40, shell, tuple(before))
     told = note(cmd, out, code) if shell == "guard" else ""
-    return (f"Exit code {code}\n" if code else "") + out[:6000] + (f"\n<system-reminder>{told}</system-reminder>" if told else "")
+    return (f"Exit code {code}\n" if code else "") + public(out)[:6000] + (f"\n<system-reminder>{told}</system-reminder>" if told else "")
 
 
 def solve(model: str, shell: str, t: dict, rep: int) -> dict:
@@ -55,7 +55,7 @@ def main() -> None:
     a = ap.parse_args()
     out = Path(a.out)
     done = {(r["model"], r["shell"], r["id"], r["rep"]) for r in map(json.loads, out.read_text().splitlines())} if out.exists() else set()
-    tasks = json.loads(Path(a.tests).read_text())
+    tasks = list({t.get("conversation", t["id"]): t for t in reversed(json.loads(Path(a.tests).read_text()))}.values())[::-1]  # the first task of each conversation
     group = {t["id"]: t.get("conversation", t["id"]) for t in tasks}
     jobs = [(m, s, t, r) for r in range(a.reps) for t in tasks for m in a.models for s in a.shells if (m, s, t["id"], r) not in done]
     with ThreadPoolExecutor(3) as pool, open(out, "a") as f:
@@ -75,6 +75,10 @@ def main() -> None:
             res[m][name] = {s: round(sum(v.values()) / len(v), 2) for s, v in mean.items()}
             for s in a.shells[:-1]:
                 res[m][name][f"guard minus {s}"] = interval([mean["guard"][i] - v for i, v in mean[s].items()], [group[i] for i in mean[s]])
+    often = Path(a.tests).with_name(Path(a.tests).stem + "-causes.json")
+    if often.exists():
+        n = {(s, i): sum(len(r["commands"]) for r in rs) / len(rs) for s in a.shells for i in group if (rs := [r for r in rows if r["shell"] == s and r["id"] == i])}
+        res["commands, weighted by how often each mistake was"] = weighted(tasks, lambda s, i: n[s, i], dict(json.loads(often.read_text())), a.shells)
     res["tasks"], res["tries"], res["cost"] = len({r["id"] for r in rows}), len(rows), round(sum(r["cost"] for r in rows), 2)
     out.with_name(out.stem + "-results.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))

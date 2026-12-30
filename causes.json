@@ -4,20 +4,26 @@
  "first_day": "2026-10-21",
  "last_day": "2026-12-24",
  "reported_as_errors": 4186,
- "shell_mistakes": 3342,
- "of_which_reported_success": 2973,
+ "shell_mistakes": 4241,
+ "of_which_reported_success": 3274,
  "causes": [
   {
    "cause": "a file pattern that matches nothing",
-   "times": 1858,
+   "times": 1857,
    "reported_success": 1572,
-   "sessions": 1137
+   "sessions": 1136
   },
   {
    "cause": "command not on the PATH",
-   "times": 798,
-   "reported_success": 767,
-   "sessions": 766
+   "times": 768,
+   "reported_success": 744,
+   "sessions": 749
+  },
+  {
+   "cause": "a word that starts with =",
+   "times": 568,
+   "reported_success": 25,
+   "sessions": 425
   },
   {
    "cause": "timeout is not on a Mac",
@@ -26,10 +32,22 @@
    "sessions": 329
   },
   {
+   "cause": "an option the Mac's own tool does not have",
+   "times": 326,
+   "reported_success": 274,
+   "sessions": 272
+  },
+  {
    "cause": "quote the pattern: --include=*.py",
    "times": 296,
    "reported_success": 286,
    "sessions": 251
+  },
+  {
+   "cause": "a whole command kept in a variable",
+   "times": 36,
+   "reported_success": 25,
+   "sessions": 32
   },
   {
    "cause": "quote the address: ?a=b",
@@ -45,9 +63,9 @@
   }
  ],
  "per_1000_calls": {
-  "claude-opus-5-5": 26.4,
-  "claude-sonnet-5-5": 22.7,
-  "claude-opus-5-6": 31.4,
+  "claude-opus-5-5": 31.0,
+  "claude-sonnet-5-5": 39.0,
+  "claude-opus-5-6": 32.4,
   "claude-fable-5-2": 8.1
  }
 }

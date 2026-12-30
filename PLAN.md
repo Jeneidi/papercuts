@@ -156,3 +156,15 @@ Error text in the output is looked for in the same way in every shell. All inter
 - Agents: fewer commands than with `no_nomatch`, interval below zero. If it includes zero, the README says that this is not shown.
 
 Listed price at most $20 on top of the $17 before.
+
+## Result of the third final set
+
+Added December 30, 2026, after the runs. The guard is the one of commit 70bd9d6, frozen before the draw.
+
+- **The draw:** 521 later mistakes in 85 conversations, 121 drawn, 118 fair tasks from 83 conversations (73 from Claude Code, 45 from Codex). 80 of them are from conversations that gave nothing to an earlier set. For 3 the writer found no fair task in three attempts.
+- **First run:** zsh 42, `no_nomatch` 70, bash 73, `no_nomatch` plus GNU tools 89, guard 98 of 118. Guard minus `no_nomatch` +24 points (16 to 32), minus the best rival +8 (3 to 13). Win.
+- **Weighted.** At most two per conversation gives rare mistakes more room than they have in the logs: Linux options are 31 of the 118 tasks but 39 of the 521 mistakes. I saw this in the result, so I added a second reading that weighs each kind by its share of the 521. It makes the lead smaller: +11 points (8 to 14) over `no_nomatch`, +6 (3 to 10) over the GNU tools. The README leads with it. Without missing tools and `timeout`, which say most about my Mac and older ones, it is +7 (4 to 9).
+- **Only conversations that gave nothing before (80 tasks):** guard 65, `no_nomatch` 45, GNU tools 62. Guard minus `no_nomatch` +25 (16 to 35), minus the GNU tools +4 (0 to 8). **Only Codex (45 tasks):** 35 against 32, +7 (0 to 14), so not clear.
+- **Replay:** 88 shell mistakes in 2,731 commands, 10 left with `no_nomatch` and 2 with the guard, -0.29 per 100 commands (-0.55 to -0.11). 0 of 2,643 working commands changed. Win.
+- **Agents:** 1.78 commands per task with `no_nomatch`, 1.46 with the guard, -0.32 (-0.46 to -0.18). Win by the rule above, but weighted as in the first run it is -0.15 (-0.32 to 0.06), so the README says that this saving is not clear.
+- Listed price: $9.04 (trial tasks $0.70, live check $0.02, tasks $3.19, agents $5.13).

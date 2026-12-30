@@ -109,6 +109,8 @@ def main(out: str, used: str, *calls: str) -> None:
     tasks = [{**t, "conversation": label[r["conversation"]], "agent": "Codex" if r["model"] == "codex" else "Claude Code", "fresh": r["conversation"] not in old}
              for n, r in enumerate(rows, 1) if (t := got[n][0])]
     Path(out).write_text(json.dumps(tasks, indent=1, ensure_ascii=False) + "\n")
+    # how often each mistake really was, since two per conversation favours the kinds that are spread thin
+    Path(out).with_name(Path(out).stem + "-causes.json").write_text(json.dumps(Counter(cause(r["output"], r["command"]) for r in found).most_common(), indent=1) + "\n")
     print(f"{len(found)} mistakes, {len(taken)} conversations, {len(rows)} drawn, {len(tasks)} tasks, ${sum(c for _, c in got.values()):.2f}")
     print("drawn, but no fair task after three attempts:", dict(Counter(cause(r["output"], r["command"]) for n, r in enumerate(rows, 1) if not got[n][0])))
 

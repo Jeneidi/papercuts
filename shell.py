@@ -2,6 +2,7 @@
 import atexit
 import ctypes
 import functools
+import getpass
 import os
 import platform
 import re
@@ -153,6 +154,11 @@ def run(command: str, files: dict[str, str], seconds: int = 20, shell: str = "zs
             pass
         stop_leftovers(top)
         return out.decode(errors="replace").replace(str(work), ".").replace(str(temp), "$TMPDIR"), code
+
+
+def public(text: str) -> str:
+    """Output that can be published: without my user name and the name of my temporary folder, in both ways it is written."""
+    return re.sub(r"\b%s\b" % re.escape(getpass.getuser()), "user", re.sub(r"(var[/-]folders[/-])\w\w([/-])\w+", r"\1xx\2xxxxxxxx", text))
 
 
 def passed(task: dict, out: str, code: int) -> bool:

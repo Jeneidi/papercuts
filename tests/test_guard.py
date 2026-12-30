@@ -1,5 +1,7 @@
+import getpass
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -88,15 +90,26 @@ def test_the_hook_as_claude_code_calls_it(tmp_path):
 
 
 def test_published_numbers_match_the_saved_runs():
-    rows = [json.loads(x) for x in (ROOT / "first-run.jsonl").read_text().splitlines()]
-    res = json.loads((ROOT / "first-run-results.json").read_text())
-    text = (ROOT / "README.md").read_text()
-    for shell in ("zsh", "bash", "no_nomatch", "guard"):
-        n = sum(r["passed"] for r in rows if r["shell"] == shell and r["command"] == "wrong")
-        assert n == res[shell]["did_the_job_first_time"] and f"{n} of 78" in text
-    tries = [json.loads(x) for x in (ROOT / "agents.jsonl").read_text().splitlines()]
-    for shell in ("zsh", "guard"):
+    load = lambda name: [json.loads(x) for x in (ROOT / name).read_text().splitlines()]
+    tasks = json.loads((ROOT / "tasks/held-out.json").read_text())
+    text, res = (ROOT / "README.md").read_text(), json.loads((ROOT / "first-run-results.json").read_text())
+    assert len(tasks) == 118 and len({t["conversation"] for t in tasks}) == 83
+    rows = load("first-run.jsonl")
+    for shell in ("zsh", "bash", "no_nomatch", "gnu", "guard"):
+        n = {w: sum(r["passed"] for r in rows if r["shell"] == shell and r["command"] == w) for w in ("wrong", "right")}
+        real = res["weighted by how often each mistake was"][shell]
+        assert n["wrong"] == res["all"][shell]["did_the_job_first_time"] and f"{n['wrong']} of 118** | **{real:.0f}%** | **{118 - n['right']}" .replace("**", "") in text.replace("**", "")
+    tries = load("agents.jsonl")
+    for shell in ("zsh", "no_nomatch", "guard"):
         mine = [len(r["commands"]) for r in tries if r["shell"] == shell]
-        assert len(mine) == 156 and f"{sum(mine) / 156:.2f}" in text
+        assert len(mine) == 166 and f"{sum(mine) / 166:.2f}" in text
     replay = json.loads((ROOT / "replay-results.json").read_text())
     assert replay["guard"]["normal_commands_changed"] == 0 and f"{replay['normal_commands']:,}" in text
+    causes = json.loads((ROOT / "causes.json").read_text())
+    assert f"{causes['shell_mistakes']:,} commands hit a shell mistake" in text
+
+
+def test_nothing_private_is_published():
+    for p in [*ROOT.glob("*.json*"), *ROOT.glob("tasks/*.json")]:
+        found = re.findall(r"var[/-]folders[/-](?!xx)\w\w[/-]\w+|/Users/(?!user\b|you\b|me\b|name\b|\$)\w+|\b%s\b" % re.escape(getpass.getuser()), p.read_text())
+        assert not found, (p.name, found[:3])

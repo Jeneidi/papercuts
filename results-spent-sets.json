@@ -1,0 +1,406 @@
+{
+ "first": {
+  "why": "The first later set. It changed the guard, so it is spent: see PLAN.md.",
+  "first_run": {
+   "tasks": 120,
+   "harmless": 35,
+   "zsh": {
+    "did_the_job_first_time": 35,
+    "failed_but_exit_code_0": 73,
+    "good_commands_still_right": 120,
+    "by_cause": {
+     "a file pattern that matches nothing": "33/75",
+     "quote the address: ?a=b": "0/9",
+     "quote the pattern: --include=*.py": "2/31",
+     "quoting or syntax": "0/2",
+     "timeout is not on a Mac": "0/3"
+    }
+   },
+   "no_nomatch": {
+    "did_the_job_first_time": 110,
+    "failed_but_exit_code_0": 9,
+    "good_commands_still_right": 120,
+    "by_cause": {
+     "a file pattern that matches nothing": "70/75",
+     "quote the address: ?a=b": "9/9",
+     "quote the pattern: --include=*.py": "31/31",
+     "quoting or syntax": "0/2",
+     "timeout is not on a Mac": "0/3"
+    }
+   },
+   "timeout_only": {
+    "did_the_job_first_time": 38,
+    "failed_but_exit_code_0": 71,
+    "good_commands_still_right": 120,
+    "by_cause": {
+     "a file pattern that matches nothing": "33/75",
+     "quote the address: ?a=b": "0/9",
+     "quote the pattern: --include=*.py": "2/31",
+     "quoting or syntax": "0/2",
+     "timeout is not on a Mac": "3/3"
+    }
+   },
+   "bash": {
+    "did_the_job_first_time": 104,
+    "failed_but_exit_code_0": 6,
+    "good_commands_still_right": 117,
+    "by_cause": {
+     "a file pattern that matches nothing": "64/75",
+     "quote the address: ?a=b": "9/9",
+     "quote the pattern: --include=*.py": "31/31",
+     "quoting or syntax": "0/2",
+     "timeout is not on a Mac": "0/3"
+    }
+   },
+   "guard": {
+    "did_the_job_first_time": 107,
+    "failed_but_exit_code_0": 4,
+    "good_commands_still_right": 120,
+    "by_cause": {
+     "a file pattern that matches nothing": "64/75",
+     "quote the address: ?a=b": "9/9",
+     "quote the pattern: --include=*.py": "31/31",
+     "quoting or syntax": "0/2",
+     "timeout is not on a Mac": "3/3"
+    }
+   },
+   "guard minus zsh, points": {
+    "mean": 60.0,
+    "interval": [
+     50.83,
+     69.17
+    ]
+   },
+   "guard minus no_nomatch, points": {
+    "mean": -2.5,
+    "interval": [
+     -7.5,
+     2.5
+    ]
+   },
+   "guard minus timeout_only, points": {
+    "mean": 57.5,
+    "interval": [
+     48.33,
+     66.67
+    ]
+   },
+   "guard minus bash, points": {
+    "mean": 2.5,
+    "interval": [
+     -0.83,
+     5.83
+    ]
+   }
+  },
+  "agents_stopped_early": {
+   "tasks": 74,
+   "zsh": {
+    "right": 140,
+    "tries": 148,
+    "commands": 2.17
+   },
+   "guard": {
+    "right": 145,
+    "tries": 148,
+    "commands": 1.43
+   }
+  },
+  "replay": {
+   "read_only_commands": 3418,
+   "tried": 3000,
+   "left_out": {
+    "not read-only": 63,
+    "changes by itself": 68,
+    "slow": 26
+   },
+   "compared": 2843,
+   "sessions": 785,
+   "mistakes_in_plain_zsh": {
+    "commands": 100,
+    "exit_code_says_success": 59,
+    "error_text_thrown_away_too": 0
+   },
+   "normal_commands": 2743,
+   "bash": {
+    "mistakes_left": 1,
+    "told_before_running": 0,
+    "mistakes_where_more_was_found": 46,
+    "mistakes_where_a_line_was_lost": 0,
+    "normal_commands_changed": 107,
+    "normal_commands_that_lost_a_line": 0,
+    "normal_commands_with_a_new_mistake": 1
+   },
+   "guard": {
+    "mistakes_left": 5,
+    "told_before_running": 0,
+    "mistakes_where_more_was_found": 42,
+    "mistakes_where_a_line_was_lost": 0,
+    "normal_commands_changed": 0,
+    "normal_commands_that_lost_a_line": 0,
+    "normal_commands_with_a_new_mistake": 0
+   },
+   "guard_minus_plain_mistakes_per_100": {
+    "points": -3.3,
+    "interval": [
+     -4.8,
+     -2.3
+    ]
+   }
+  }
+ },
+ "second": {
+  "why": "78 later log files from 16 conversations (tasks/final.json). A review of this result led to the third plan, so it is spent. The intervals here draw single tasks, which made them too narrow.",
+  "first_run": {
+   "tasks": 78,
+   "harmless": 15,
+   "zsh": {
+    "did_the_job_first_time": 15,
+    "failed_with_exit_code_0": 48,
+    "and_no_note_from_the_guard": 48,
+    "good_commands_still_right": 78,
+    "by_cause": {
+     "a file pattern that matches nothing": "15/47",
+     "quote the address: ?a=b": "0/13",
+     "quote the pattern: --include=*.py": "0/13",
+     "quoting or syntax": "0/1",
+     "timeout is not on a Mac": "0/4"
+    }
+   },
+   "no_nomatch": {
+    "did_the_job_first_time": 67,
+    "failed_with_exit_code_0": 7,
+    "and_no_note_from_the_guard": 7,
+    "good_commands_still_right": 78,
+    "by_cause": {
+     "a file pattern that matches nothing": "41/47",
+     "quote the address: ?a=b": "13/13",
+     "quote the pattern: --include=*.py": "13/13",
+     "quoting or syntax": "0/1",
+     "timeout is not on a Mac": "0/4"
+    }
+   },
+   "timeout_only": {
+    "did_the_job_first_time": 19,
+    "failed_with_exit_code_0": 47,
+    "and_no_note_from_the_guard": 47,
+    "good_commands_still_right": 78,
+    "by_cause": {
+     "a file pattern that matches nothing": "15/47",
+     "quote the address: ?a=b": "0/13",
+     "quote the pattern: --include=*.py": "0/13",
+     "quoting or syntax": "0/1",
+     "timeout is not on a Mac": "4/4"
+    }
+   },
+   "bash": {
+    "did_the_job_first_time": 65,
+    "failed_with_exit_code_0": 3,
+    "and_no_note_from_the_guard": 3,
+    "good_commands_still_right": 76,
+    "by_cause": {
+     "a file pattern that matches nothing": "39/47",
+     "quote the address: ?a=b": "13/13",
+     "quote the pattern: --include=*.py": "13/13",
+     "quoting or syntax": "0/1",
+     "timeout is not on a Mac": "0/4"
+    }
+   },
+   "guard": {
+    "did_the_job_first_time": 71,
+    "failed_with_exit_code_0": 6,
+    "and_no_note_from_the_guard": 1,
+    "good_commands_still_right": 78,
+    "by_cause": {
+     "a file pattern that matches nothing": "41/47",
+     "quote the address: ?a=b": "13/13",
+     "quote the pattern: --include=*.py": "13/13",
+     "quoting or syntax": "0/1",
+     "timeout is not on a Mac": "4/4"
+    }
+   },
+   "guard minus zsh, points": {
+    "mean": 71.79,
+    "interval": [
+     61.54,
+     80.77
+    ]
+   },
+   "guard minus no_nomatch, points": {
+    "mean": 5.13,
+    "interval": [
+     1.28,
+     10.26
+    ]
+   },
+   "guard minus timeout_only, points": {
+    "mean": 66.67,
+    "interval": [
+     56.41,
+     76.92
+    ]
+   },
+   "guard minus bash, points": {
+    "mean": 7.69,
+    "interval": [
+     2.56,
+     14.1
+    ]
+   }
+  },
+  "replay": {
+   "read_only_commands": 3613,
+   "tried": 3613,
+   "left_out": {
+    "not read-only": 72,
+    "changes by itself": 91,
+    "slow": 31
+   },
+   "compared": 3419,
+   "sessions": 928,
+   "mistakes_in_plain_zsh": {
+    "commands": 110,
+    "exit_code_says_success": 64,
+    "error_text_thrown_away_too": 0
+   },
+   "normal_commands": 3309,
+   "bash": {
+    "mistakes_left": 1,
+    "agent_told": 0,
+    "mistakes_where_more_was_found": 48,
+    "mistakes_where_a_line_was_lost": 0,
+    "normal_commands_changed": 130,
+    "normal_commands_that_lost_a_line": 1,
+    "normal_commands_with_a_new_mistake": 2,
+    "normal_commands_with_a_note": 0
+   },
+   "guard": {
+    "mistakes_left": 1,
+    "agent_told": 7,
+    "mistakes_where_more_was_found": 48,
+    "mistakes_where_a_line_was_lost": 0,
+    "normal_commands_changed": 0,
+    "normal_commands_that_lost_a_line": 0,
+    "normal_commands_with_a_new_mistake": 0,
+    "normal_commands_with_a_note": 50
+   },
+   "guard_minus_plain_mistakes_per_100": {
+    "points": -3.2,
+    "interval": [
+     -4.6,
+     -2.1
+    ]
+   }
+  },
+  "agents": {
+   "both": {
+    "right": {
+     "zsh": 97.44,
+     "guard": 100.0,
+     "guard minus zsh": {
+      "mean": 2.56,
+      "interval": [
+       0.64,
+       5.13
+      ]
+     }
+    },
+    "commands": {
+     "zsh": 2.15,
+     "guard": 1.33,
+     "guard minus zsh": {
+      "mean": -0.82,
+      "interval": [
+       -1.02,
+       -0.63
+      ]
+     }
+    },
+    "cents": {
+     "zsh": 1.33,
+     "guard": 0.85,
+     "guard minus zsh": {
+      "mean": -0.47,
+      "interval": [
+       -0.6,
+       -0.34
+      ]
+     }
+    }
+   },
+   "claude-haiku-5-5": {
+    "right": {
+     "zsh": 94.87,
+     "guard": 100.0,
+     "guard minus zsh": {
+      "mean": 5.13,
+      "interval": [
+       1.28,
+       10.26
+      ]
+     }
+    },
+    "commands": {
+     "zsh": 2.27,
+     "guard": 1.38,
+     "guard minus zsh": {
+      "mean": -0.88,
+      "interval": [
+       -1.15,
+       -0.62
+      ]
+     }
+    },
+    "cents": {
+     "zsh": 0.48,
+     "guard": 0.29,
+     "guard minus zsh": {
+      "mean": -0.18,
+      "interval": [
+       -0.25,
+       -0.12
+      ]
+     }
+    }
+   },
+   "claude-sonnet-5-6": {
+    "right": {
+     "zsh": 100.0,
+     "guard": 100.0,
+     "guard minus zsh": {
+      "mean": 0.0,
+      "interval": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "commands": {
+     "zsh": 2.04,
+     "guard": 1.28,
+     "guard minus zsh": {
+      "mean": -0.76,
+      "interval": [
+       -0.92,
+       -0.58
+      ]
+     }
+    },
+    "cents": {
+     "zsh": 2.18,
+     "guard": 1.42,
+     "guard minus zsh": {
+      "mean": -0.76,
+      "interval": [
+       -0.98,
+       -0.53
+      ]
+     }
+    }
+   },
+   "tasks": 78,
+   "tries": 312,
+   "cost": 3.4
+  }
+ }
+}

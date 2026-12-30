@@ -5,13 +5,14 @@ import json
 import random
 import re
 import sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from causes import PATH, cause
-from shell import GNU, note, passed, run
+from shell import GNU, note, passed, public, run
 
-SHELLS = ["zsh", "bash", "no_nomatch", *(["gnu"] if Path(GNU).is_dir() else []), "guard"]
+SHELLS = ["zsh", "bash", "no_nomatch", *(["gnu"] if Path(GNU).is_dir() else []), "guard"]  # GNU_TOOLS=<folder> adds the rival with the Linux tools
 
 
 def interval(diffs: list[float], groups: list[str]) -> dict:
@@ -20,8 +21,8 @@ def interval(diffs: list[float], groups: list[str]) -> dict:
     for d, g in zip(diffs, groups, strict=True):
         n, total = per.get(g, (0, 0))
         per[g] = n + 1, total + d
-    mean = lambda x: sum(t for _, t in x) / sum(n for n, _ in x)
-    s = sorted(mean(rng.choices(list(per.values()), k=len(per))) for _ in range(10_000))
+    size, total = map(list, zip(*per.values()))
+    s = sorted(sum(map(total.__getitem__, i)) / sum(map(size.__getitem__, i)) for i in (rng.choices(range(len(per)), k=len(per)) for _ in range(10_000)))
     return {"mean": round(sum(diffs) / len(diffs), 2), "interval": [round(s[249], 2), round(s[9749], 2)]}
 
 
@@ -33,20 +34,56 @@ def one(job: tuple[dict, str, str]) -> dict:
     runs = [run(t[which], t["files"], shell=shell) for _ in range(3)]  # a busy Mac can make one run late, so two of three decide
     ok = [passed(t, *x) for x in runs]
     out, code = runs[ok.index(sum(ok) > 1)]
-    return {"id": t["id"], "cause": t["cause"], "command": which, "shell": shell, "passed": sum(ok) > 1, "exit": code, "mistake": cause(out, t[which]), "error_text": bool(SAYS_SO.search(out)), "note": shell == "guard" and bool(note(t[which], out, code)), "output": out[:1000]}
+    return {"id": t["id"], "cause": t["cause"], "command": which, "shell": shell, "passed": sum(ok) > 1, "exit": code, "mistake": cause(out, t[which]), "error_text": bool(SAYS_SO.search(out)), "note": shell == "guard" and bool(note(t[which], out, code)), "output": public(out)[:1000]}
 
 
-def main(tests: str) -> None:
+def main(tests: str, again: str = "run") -> None:
     tasks = json.loads(Path(tests).read_text())
+    if again == "score":  # count the saved runs again without running anything
+        return score(tests, tasks, [json.loads(x) for x in Path("first-run.jsonl").read_text().splitlines()])
     with ThreadPoolExecutor(3) as pool:
         rows = list(pool.map(one, [(t, s, w) for t in tasks for w in ("wrong", "right") for s in SHELLS]))
     Path("first-run.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    score(tests, tasks, rows)
+
+
+def score(tests: str, tasks: list[dict], rows: list[dict]) -> None:
     get = {(r["command"], r["shell"], r["id"]): r for r in rows}
     parts = {"all": tasks, "a tool missing from the PATH left out": [t for t in tasks if t["cause"] != PATH], "the real mistake did harm": [t for t in tasks if not t["harmless"]],
              "conversations that gave nothing to an earlier set": [t for t in tasks if t.get("fresh")], **{f"from {a}": [t for t in tasks if t.get("agent") == a] for a in ("Claude Code", "Codex")}}
     res = {name: summary(part, get) for name, part in parts.items() if part}
+    if (often := Path(tests).with_name(Path(tests).stem + "-causes.json")).exists():
+        value, counts = lambda s, i: 100 * get["wrong", s, i]["passed"], dict(json.loads(often.read_text()))
+        res["weighted by how often each mistake was"] = weighted(tasks, value, counts, SHELLS)
+        # neither my own tool folders nor an old macOS: what is left for someone else on a new Mac
+        res["weighted, without missing tools and timeout"] = weighted([t for t in tasks if t["cause"] not in (PATH, "timeout is not on a Mac")], value, counts, SHELLS)
     Path("first-run-results.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res["all"], indent=1))
+
+
+def weighted(tasks: list[dict], value, often: dict[str, int], shells: list[str]) -> dict:
+    """The mean of value(shell, task id) per cause, put together in the proportions of all mistakes in the logs. The interval draws whole conversations."""
+    groups = {}  # per conversation and cause: how many tasks, and the sum of the values of each shell
+    for t in tasks:
+        row = groups.setdefault(t["conversation"], {}).setdefault(t["cause"], [0] * (1 + len(shells)))
+        for i, v in enumerate([1, *(value(s, t["id"]) for s in shells)]):
+            row[i] += v
+
+    def shares(drawn: list[dict]) -> dict:
+        total = {}
+        for g in drawn:
+            for c, row in g.items():
+                total[c] = [a + b for a, b in zip(total[c], row)] if c in total else row
+        whole = sum(often[c] for c in total)
+        return {s: sum(often[c] * row[i] / row[0] for c, row in total.items()) / whole for i, s in enumerate(shells, 1)}
+
+    rng, real = random.Random(7), shares(groups.values())
+    draws = [shares(rng.choices(list(groups.values()), k=len(groups))) for _ in range(10_000)]
+    res = {s: round(v, 2) for s, v in real.items()}
+    for s in shells[:-1]:
+        d = sorted(x["guard"] - x[s] for x in draws)
+        res[f"guard minus {s}"] = {"mean": round(real["guard"] - real[s], 2), "interval": [round(d[249], 2), round(d[9749], 2)]}
+    return res
 
 
 def summary(tasks: list[dict], get: dict) -> dict:
@@ -64,4 +101,4 @@ def summary(tasks: list[dict], get: dict) -> dict:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])
