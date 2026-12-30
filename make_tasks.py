@@ -1,7 +1,10 @@
 """Turn logged mistakes into public tasks: neutral story, made-up files, a right command, and the same kind of mistake.
 A model writes them from the private log. It is told nothing about the guard. Each task is checked by running it, and gets three attempts.
+This sends the logged command and its output to Claude. Keys, passwords, email addresses and your user name are taken out first, other text is not.
+A model can still copy something private into a task. So the tasks go to private/, with a list of the unusual words they share with the log. Read them, then move them to tasks/ yourself.
 
-python3 make_tasks.py tasks/work.json private/used.json 8 13 private/work.jsonl     at most 8 per conversation, seed 13 (last.json: 3 and 12, held-out.json: 2 and 11)"""
+python3 make_tasks.py private/work.json private/used.json 8 13 private/work.jsonl     at most 8 per conversation, seed 13 (last.json: 3 and 12, held-out.json: 2 and 11)"""
+import getpass
 import json
 import random
 import re
@@ -39,6 +42,25 @@ Rules:
 - Keep it short: shorten the original to the part around the mistake, at most about 5 steps. Everything finishes within 5 seconds."""
 
 
+SECRET = re.compile(r"""-----BEGIN[^-]*PRIVATE\ KEY-----.*?(?:-----END[^-]*-----|\Z)
+  | \b(?:sk|pk|rk|gh[opsru]|github_pat|xox[a-z]|glpat|hf|npm|key|re)[-_][\w-]{12,} | \b(?:AKIA|AIza)[\w-]{12,} | \beyJ[\w-]+\.[\w.-]+   # well-known keys
+  | (?i:\b(?:bearer|basic)\s+)[\w.~+/=-]{8,}
+  | (?i:[\w-]*(?:token|secret|passw(?:or)?d|api[_-]?key|cookie|credential|authorization)[\w-]*["']?\s*[=:]\s*)(?:(?i:bearer|basic)\s+\S+|"[^"]*"|'[^']*'|[^\s"'$][^\s"']*)
+  | [\w.+-]+@[\w-]+(?:\.[\w-]+)+""", re.S | re.X)
+
+
+def redact(text: str) -> str:
+    return re.sub(r"\b%s\b" % re.escape(getpass.getuser()), "user", SECRET.sub("[REMOVED]", text))
+
+
+def shared(t: dict, r: dict) -> list[str]:
+    """Unusual words that a task has in common with the log it came from, for a person to look at."""
+    find = lambda text: {w.strip(".-").lower() for w in re.findall(r"[\w@.-]{5,}", text)}
+    common = {w.strip().lower() for w in open("/usr/share/dict/words")}
+    both = find(json.dumps(t, ensure_ascii=False).replace("\\n", " ")) & find(r["command"] + " " + r["output"])
+    return sorted(w for w in both if not all(p in common or p.rstrip("s") in common for p in re.split(r"[^a-z]+", w) if p) or re.search(r"\d", w))
+
+
 def where(tool: str) -> str:
     """What the model needs to know about a missing tool: is it on this Mac at all?"""
     for d in FOLDERS:
@@ -70,14 +92,15 @@ def write(job: tuple[str, dict]) -> tuple[dict | None, float]:
     name, r = job
     kind = cause(r["output"], r["command"])
     fact = where(MISSING.search(r["output"])[1]) + "\n\n" if kind == PATH else ""
-    prompt = f"Kind of mistake: {kind}\n\n{fact}Original command:\n{r['command'][:3000]}\n\nWhat it returned:\n{r['output'][:1500]}"
+    prompt = f"Kind of mistake: {kind}\n\n{fact}Original command:\n{redact(r['command'])[:3000]}\n\nWhat it returned:\n{redact(r['output'])[:1500]}"
     spent, extra = 0.0, ""
     for _ in range(3):
         reply, cost = ask("claude-sonnet-5-6", SYSTEM, prompt + extra)
         spent += cost
         try:
             t = json.loads(re.search(r"\{.*\}", reply, re.S)[0])
-            problem = faults(t, kind)
+            text = json.dumps(t, ensure_ascii=False)
+            problem = faults(t, kind) or ("it holds something that looks like a key, a password, an email address or a user name" if redact(text) != text else "")
         except (ValueError, TypeError) as e:
             t, problem = {}, f"not one JSON object: {e}"
         if not problem:
@@ -88,6 +111,8 @@ def write(job: tuple[str, dict]) -> tuple[dict | None, float]:
 
 def main(out: str, used: str, most: str, seed: str, *calls: str) -> None:
     """Draws from every conversation, never a mistake that an earlier set held."""
+    if "private" not in Path(out).parts:
+        sys.exit("Write the tasks to private/ first, read them, then move them to tasks/ yourself.")
     earlier = set(json.loads(Path(used).read_text()))  # ids of the calls behind the earlier sets
     found = [r for f in calls for r in map(json.loads, open(f)) if (c := cause(r["output"], r["command"])) and c not in LEFT_OUT]
     old = {r["conversation"] for r in found if r["id"] in earlier}
@@ -108,6 +133,9 @@ def main(out: str, used: str, most: str, seed: str, *calls: str) -> None:
     label = {c: f"c{n:02}" for n, c in enumerate(taken, 1)}
     tasks = [{**t, "conversation": label[r["conversation"]], "agent": "Codex" if r["model"] == "codex" else "Claude Code", "fresh": r["conversation"] not in old, "after_december_24": r["at"] > BUILT_UNTIL}
              for n, r in enumerate(rows, 1) if (t := got[n][0])]
+    for n, r in enumerate(rows, 1):
+        if got[n][0] and (words := shared(got[n][0], r)):
+            print(f"look at {got[n][0]['id']}, words also in the log: {', '.join(words)}")
     Path(out).write_text(json.dumps(tasks, indent=1, ensure_ascii=False) + "\n")
     # how often each mistake really was, since a few per conversation favour the kinds that are spread thin
     Path(out).with_name(Path(out).stem + "-causes.json").write_text(json.dumps({"all": dict(Counter(cause(r["output"], r["command"]) for r in found).most_common())}, indent=1) + "\n")

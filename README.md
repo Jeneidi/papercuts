@@ -143,7 +143,7 @@ agent logs -> mine.py        every shell command and how it ended
 
 ## Run it on your own logs
 
-Python 3.11 or newer, nothing to install. Everything private stays in `private/`.
+Python 3.11 or newer, nothing to install. These steps keep everything private in `private/` and send nothing anywhere. Only `make_tasks.py`, which writes new test tasks, sends logged commands to Claude. It takes out keys, passwords, email addresses and your user name first, and asks you to read the tasks before you publish them.
 
 ```
 python3 mine.py ~/.claude/projects private/calls.jsonl     # or ~/.codex/sessions

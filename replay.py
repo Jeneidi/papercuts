@@ -3,8 +3,10 @@ Nothing can be written, sent or signalled, and only the reading tools below may 
 
 python3 replay.py private/calls.jsonl [how many] [result file] [only commands since, such as 2026-12-24]"""
 import json
+import os
 import random
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -14,7 +16,7 @@ from pathlib import Path
 
 from causes import cause
 from first_run import interval
-from shell import GNU, GUARD, HARNESS, note, quote
+from shell import GNU, GUARD, HARNESS, note, quote, stop_leftovers
 
 QUOTED = re.compile(r"""<<-?\s*(['"]?)(\w+)\1.*?^\s*\2$|\$\(\(.*?\)\)|\\.|'[^']*'|"(?:\\.|[^"\\])*"|(?<!\S)\#.*?$""", re.S | re.M)
 QUALIFIER = re.compile(r"\((?:[N./@DFrwxRWXU^-]|[oO][nLmacd]|[amcL][hwMkms]?[+-]?\d+|\[-?\d+(?:,-?\d+)?\])+\)(?=[\s;|&)<>]|$)")
@@ -45,12 +47,22 @@ def reads_only(command: str) -> bool:
 def once(command: str, cwd: str, shell: str, temp: str) -> tuple[str, int] | None:
     start = ["/bin/bash", "--norc"] if shell == "bash" else ["/bin/zsh", "-f"]
     env = {"PATH": "/usr/bin:/bin:/sbin", "HOME": str(Path.home()), "TMPDIR": temp, "TMPPREFIX": temp + "/zsh", "LANG": "en_US.UTF-8"}
+    p = subprocess.Popen(["/usr/bin/sandbox-exec", "-D", f"TEMP={temp}", "-p", PROFILE, *start, "-c", "ulimit -t 20; " + SHELLS[shell] + "eval " + quote(command)],
+                         cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
     try:
-        p = subprocess.run(["/usr/bin/sandbox-exec", "-D", f"TEMP={temp}", "-p", PROFILE, *start, "-c", "ulimit -t 20; " + SHELLS[shell] + "eval " + quote(command)],
-                           cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
+        out = p.communicate(timeout=20)[0]
     except subprocess.TimeoutExpired:
+        out = None
+    finally:  # a quoted `sh -c` can start something in the background that would run on
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        stop_leftovers(Path(temp))
+    if out is None:
+        p.communicate()
         return None
-    return p.stdout.decode(errors="replace"), p.returncode
+    return out.decode(errors="replace"), p.returncode
 
 
 def compare(r: dict) -> dict:
