@@ -143,8 +143,9 @@ def test_published_numbers_match_the_saved_runs():
 
 
 def test_nothing_private_is_published():
+    me = getpass.getuser().replace("runner", "no such word")  # GitHub's own user name is an ordinary word in the commands
     for p in [*ROOT.glob("*.json*"), *ROOT.glob("tasks/*.json")]:
-        found = re.findall(r"var[/-]folders[/-](?!xx)\w\w[/-]\w+|/Users/(?!user\b|you\b|me\b|name\b|\$)\w+|\b%s\b" % re.escape(getpass.getuser()), p.read_text())
+        found = re.findall(r"var[/-]folders[/-](?!xx)\w\w[/-]\w+|/Users/(?!user\b|you\b|me\b|name\b|\$)\w+|\b%s\b" % re.escape(me), p.read_text())
         assert not found, (p.name, found[:3])
 
 
