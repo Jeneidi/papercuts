@@ -36,7 +36,7 @@ with      bye
 - **Linux options on the Mac's own tools** work: `head -n -1`, `cat -A`, `ls --time-style`, `sed -i 's/a/b/' file`.
 - **A command kept in a variable** is split into words: `AB="tool --session s"; $AB open`. A path with a space stays whole.
 - **Missing tools:** the usual tool folders go at the end of the PATH, and a `timeout` for Macs older than macOS 27.3.
-- **Glob qualifiers** such as `*.txt(N)` work again. Claude Code switches them off, because some of them run code: `*(e:'command':)`. They stay off for the command. The guard only looks up single words that end in a sorting or filtering one, each in its own function.
+- **Glob qualifiers** such as `*.txt(N)` work again. Claude Code switches them off, because some of them run code: `*(e:'command':)`. They stay off for the command. The guard only looks up single words that end in a sorting or filtering one, each in its own function. `tests/fuzz_qualifiers.py` tries thousands of random mixes to break that.
 - **After a command** it tells the agent if the output holds a shell error although the exit code says success.
 
 It reads the command, but never blocks or rewrites it. `head`, `cat`, `ls` and `sed` are replaced only if a Linux option stands behind them, and variables are split only if the command stores a command or options in one. That adds about 2 ms to a command, and the check after it takes about 35 ms.

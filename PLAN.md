@@ -185,7 +185,7 @@ Written December 30, 2026, after a second review and before any task of the new 
 2. The functions for `head`, `cat`, `ls` and `sed` are made only if the Linux option stands behind the tool in the same simple command. On the development logs `cat` is replaced in 80 commands, not 18,970, and every mistake that was fixed before still is.
 3. The note about qualifiers is gone, since they work.
 
-A fuzz test runs random commands that mix harmless qualifiers with ones that run code. In 7,500 of them the new guard ran no code that plain zsh with `no_nomatch` did not run. The old guard did in 22 of 1,500. On the 28 trial tasks it still gets 26.
+A fuzz test (`tests/fuzz_qualifiers.py`, added to the repo after the runs) tries random commands that mix harmless qualifiers with ones that run code. In 7,500 of them the new guard ran no code that plain zsh with `no_nomatch` did not run. The old guard did in 22 of 1,500. On the 28 trial tasks it still gets 26.
 
 ## The last final set
 
