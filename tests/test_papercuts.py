@@ -119,8 +119,10 @@ def test_secrets_are_taken_out_before_a_model_sees_the_log():
         assert "[REMOVED]" in redact(f"echo {secret}; ls"), secret
         assert not any(x in redact(f"echo {secret}; ls") for x in ("abc123", "hunter", "abcdefgh", "AAAABBBB", "0123456789", "me.too", "MIIE")), secret
     assert getpass.getuser() not in redact(str(Path.home()))
-    for fine in ("ls *.txt | sort", 'TOKEN=$(cat f); echo "$TOKEN"', "grep -n token a.py", "curl https://db.example/app?x=1"):
+    for fine in ("ls *.txt | sort", 'TOKEN=$(cat f); echo "$TOKEN"', "grep -n token a.py", "curl https://db.example/app?x=1", "sort --key=2 -t, a.csv", "ls a-very-long-name-without-any-digit.txt"):
         assert redact(fine) == fine
+    for unknown in ("sb_" + "secret_hunter0abcdefghijklmnop", "SUPABASE_SERVICE_ROLE_KEY=hunter", "'encryption_key': 'hunter'", "x9hunter8Zq7Lk2Vb4Nm6"):
+        assert "hunter" not in redact(f"echo {unknown}; ls"), unknown
     for address in ("postgres://alice:hunter@db:5432/app", "redis://:hunter@cache", "https://hunter@git.local/x"):
         assert "hunter" not in redact(f"echo {address}; ls"), address
     assert shared({"task": "Print PRIVATE-9c7e and the boats"}, {"command": "echo boats", "output": "PRIVATE-9c7e"}) == ["private-9c7e"]

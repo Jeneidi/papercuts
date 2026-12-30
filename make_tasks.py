@@ -45,8 +45,9 @@ Rules:
 SECRET = re.compile(r"""-----BEGIN[^-]*PRIVATE\ KEY-----.*?(?:-----END[^-]*-----|\Z)
   | \b(?:sk|pk|rk|gh[opsru]|github_pat|xox[a-z]|glpat|hf|npm|key|re)[-_][\w-]{12,} | \b(?:AKIA|AIza)[\w-]{12,} | \beyJ[\w-]+\.[\w.-]+   # well-known keys
   | (?i:\b(?:bearer|basic)\s+)[\w.~+/=-]{8,}
-  | (?i:[\w-]*(?:token|secret|passw(?:or)?d|api[_-]?key|cookie|credential|authorization)[\w-]*["']?\s*[=:]\s*)(?:(?i:bearer|basic)\s+\S+|"[^"]*"|'[^']*'|[^\s"'$][^\s"']*)
+  | (?i:[\w-]*(?:token|secret|passw(?:or)?d|passphrase|api[_-]?key|\w[_-]key|service[_-]?role|cookie|credential|authorization)[\w-]*["']?\s*[=:]\s*)(?:(?i:bearer|basic)\s+\S+|"[^"]*"|'[^']*'|[^\s"'$][^\s"']*)
   | \b[A-Za-z][\w+.-]*://[^\s"'<>]*@   # name and password in an address, such as postgres://me:word@db
+  | (?<![\w+-])(?=[\w+-]*\d)(?=[\w+-]*[A-Za-z])[\w+-]{20,}=*   # any other long mix of letters and digits: keys of services not named here
   | [\w.+-]+@[\w-]+(?:\.[\w-]+)+""", re.S | re.X)
 
 
