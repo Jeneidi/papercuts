@@ -12,7 +12,7 @@ FILES = {"a.txt": "hello\n"}
 
 def test_every_task_and_its_known_mistake():
     import subprocess
-    p = subprocess.run([sys.executable, "check_tasks.py", "tasks/late.json"], cwd=ROOT, capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "check_tasks.py", "tasks/late.json", "tasks/final.json"], cwd=ROOT, capture_output=True, text=True)
     assert p.returncode == 0 and " 0 bad" in p.stdout, p.stdout + p.stderr
 
 

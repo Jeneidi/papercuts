@@ -1,0 +1,44 @@
+{
+ "read_only_commands": 3613,
+ "tried": 3613,
+ "left_out": {
+  "not read-only": 72,
+  "changes by itself": 91,
+  "slow": 31
+ },
+ "compared": 3419,
+ "sessions": 928,
+ "mistakes_in_plain_zsh": {
+  "commands": 110,
+  "exit_code_says_success": 64,
+  "error_text_thrown_away_too": 0
+ },
+ "normal_commands": 3309,
+ "bash": {
+  "mistakes_left": 1,
+  "agent_told": 0,
+  "mistakes_where_more_was_found": 48,
+  "mistakes_where_a_line_was_lost": 0,
+  "normal_commands_changed": 130,
+  "normal_commands_that_lost_a_line": 1,
+  "normal_commands_with_a_new_mistake": 2,
+  "normal_commands_with_a_note": 0
+ },
+ "guard": {
+  "mistakes_left": 1,
+  "agent_told": 7,
+  "mistakes_where_more_was_found": 48,
+  "mistakes_where_a_line_was_lost": 0,
+  "normal_commands_changed": 0,
+  "normal_commands_that_lost_a_line": 0,
+  "normal_commands_with_a_new_mistake": 0,
+  "normal_commands_with_a_note": 50
+ },
+ "guard_minus_plain_mistakes_per_100": {
+  "points": -3.2,
+  "interval": [
+   -4.6,
+   -2.1
+  ]
+ }
+}

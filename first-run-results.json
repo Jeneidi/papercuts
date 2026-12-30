@@ -1,0 +1,97 @@
+{
+ "tasks": 78,
+ "harmless": 15,
+ "zsh": {
+  "did_the_job_first_time": 15,
+  "failed_with_exit_code_0": 48,
+  "and_no_note_from_the_guard": 48,
+  "good_commands_still_right": 78,
+  "by_cause": {
+   "a file pattern that matches nothing": "15/47",
+   "quote the address: ?a=b": "0/13",
+   "quote the pattern: --include=*.py": "0/13",
+   "quoting or syntax": "0/1",
+   "timeout is not on a Mac": "0/4"
+  }
+ },
+ "no_nomatch": {
+  "did_the_job_first_time": 67,
+  "failed_with_exit_code_0": 7,
+  "and_no_note_from_the_guard": 7,
+  "good_commands_still_right": 78,
+  "by_cause": {
+   "a file pattern that matches nothing": "41/47",
+   "quote the address: ?a=b": "13/13",
+   "quote the pattern: --include=*.py": "13/13",
+   "quoting or syntax": "0/1",
+   "timeout is not on a Mac": "0/4"
+  }
+ },
+ "timeout_only": {
+  "did_the_job_first_time": 19,
+  "failed_with_exit_code_0": 47,
+  "and_no_note_from_the_guard": 47,
+  "good_commands_still_right": 78,
+  "by_cause": {
+   "a file pattern that matches nothing": "15/47",
+   "quote the address: ?a=b": "0/13",
+   "quote the pattern: --include=*.py": "0/13",
+   "quoting or syntax": "0/1",
+   "timeout is not on a Mac": "4/4"
+  }
+ },
+ "bash": {
+  "did_the_job_first_time": 65,
+  "failed_with_exit_code_0": 3,
+  "and_no_note_from_the_guard": 3,
+  "good_commands_still_right": 76,
+  "by_cause": {
+   "a file pattern that matches nothing": "39/47",
+   "quote the address: ?a=b": "13/13",
+   "quote the pattern: --include=*.py": "13/13",
+   "quoting or syntax": "0/1",
+   "timeout is not on a Mac": "0/4"
+  }
+ },
+ "guard": {
+  "did_the_job_first_time": 71,
+  "failed_with_exit_code_0": 6,
+  "and_no_note_from_the_guard": 1,
+  "good_commands_still_right": 78,
+  "by_cause": {
+   "a file pattern that matches nothing": "41/47",
+   "quote the address: ?a=b": "13/13",
+   "quote the pattern: --include=*.py": "13/13",
+   "quoting or syntax": "0/1",
+   "timeout is not on a Mac": "4/4"
+  }
+ },
+ "guard minus zsh, points": {
+  "mean": 71.79,
+  "interval": [
+   61.54,
+   80.77
+  ]
+ },
+ "guard minus no_nomatch, points": {
+  "mean": 5.13,
+  "interval": [
+   1.28,
+   10.26
+  ]
+ },
+ "guard minus timeout_only, points": {
+  "mean": 66.67,
+  "interval": [
+   56.41,
+   76.92
+  ]
+ },
+ "guard minus bash, points": {
+  "mean": 7.69,
+  "interval": [
+   2.56,
+   14.1
+  ]
+ }
+}

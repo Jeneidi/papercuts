@@ -102,3 +102,13 @@ Written December 30, 2026, after the first later set and before the second.
 **Replay.** The first one tried 3,000 later commands: 100 shell mistakes in plain zsh, 5 with the guard, and 0 of 2,743 working commands changed. I looked at one of the 5: my test had left `/sbin` out of the PATH, so `md5` was missing in every shell. That is fixed, and the replay runs again on all later commands, with the newest ones added. The part of the guard it tests has not changed.
 
 **The win rules stay the same.** One is added: guard minus `no_nomatch` alone is shown next to the result, whatever it is. I expect a small lead or none, because nearly all of the gain comes from that one option.
+
+## Result of the second final set
+
+Added December 30, 2026, after the runs. Nothing about the guard changed after them.
+
+- **First run:** 15 of 78 in plain zsh, 71 of 78 with the guard: +72 points (62 to 81). Win. Guard minus `no_nomatch` alone: +5 points (1 to 10), all of it from 4 `timeout` tasks.
+- **Replay:** 110 shell mistakes to 1 in 3,419 commands, and 0 of 3,309 working commands changed. Win. About 3,000 of these commands were also in the first replay.
+- **Agents:** 2.15 commands per task to 1.33, a difference of -0.82 (-1.02 to -0.63). Right answers 97.4% to 100%, +2.6 points (0.6 to 5.1). Win.
+- The user name in saved `ls -l` output was replaced with `user`.
+- Listed price of all model calls: about $17, of which about $3.50 is an estimate for one run of the task writer that I stopped before it saved anything.

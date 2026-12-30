@@ -55,3 +55,18 @@ def test_the_hook_as_claude_code_calls_it(tmp_path):
     (tmp_path / "a.txt").write_text("hello\n")
     p = subprocess.run(["/bin/zsh", "-f", "-c", (tmp_path / "env").read_text() + "cat *.txt *.md 2>/dev/null; timeout 5 echo ok"], cwd=tmp_path, capture_output=True, text=True)
     assert p.stdout == "hello\nok\n"
+
+
+def test_published_numbers_match_the_saved_runs():
+    rows = [json.loads(x) for x in (ROOT / "first-run.jsonl").read_text().splitlines()]
+    res = json.loads((ROOT / "first-run-results.json").read_text())
+    text = (ROOT / "README.md").read_text()
+    for shell in ("zsh", "bash", "no_nomatch", "guard"):
+        n = sum(r["passed"] for r in rows if r["shell"] == shell and r["command"] == "wrong")
+        assert n == res[shell]["did_the_job_first_time"] and f"{n} of 78" in text
+    tries = [json.loads(x) for x in (ROOT / "agents.jsonl").read_text().splitlines()]
+    for shell in ("zsh", "guard"):
+        mine = [len(r["commands"]) for r in tries if r["shell"] == shell]
+        assert len(mine) == 156 and f"{sum(mine) / 156:.2f}" in text
+    replay = json.loads((ROOT / "replay-results.json").read_text())
+    assert replay["guard"]["normal_commands_changed"] == 0 and f"{replay['normal_commands']:,}" in text
